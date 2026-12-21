@@ -208,7 +208,7 @@ Grouping:
 ## 6. Model rules (verified with the Python prototype)
 
 `tools/prototype/model.py` (pyelftools) implements these rules;
-`testfirmware/expected/*.json` is its output for the three test ELFs and the
+`testfirmware/expected/*.json` is its output for the test ELFs and the
 reference for the C# tests.
 
 - **Variables:** `DW_TAG_variable` children of the unit's top DIE, and, with
@@ -220,9 +220,15 @@ reference for the C# tests.
   - `DW_OP_addrx` (0xa1) / `DW_OP_GNU_addr_index` (0xfb) followed by a ULEB128
     index into `.debug_addr` (`DwarfInfo.GetAddress(unit, index)`). clang uses
     this for DWARF 5: without it the DWARF 5 test ELF yields no variables.
-  Anything else (location lists, TLS, register locations) is skipped.
+  Anything else (location lists, TLS, register locations) is skipped, and so
+  are variables without a name (clang describes string literals this way).
+- **Static locals of unnamed functions:** clang puts the static locals of a
+  function that is inlined everywhere into a `DW_TAG_subprogram` without name
+  or link to the function. They become file-static variables of the unit.
 - **Declarations:** with `DW_AT_specification`, name and type come from the
   declaration DIE; with `DW_AT_abstract_origin` (inlined instances) likewise.
+  An attribute of the DIE itself comes first (`extern int a[]; int a[5];`). A
+  variable that both instances of an inlined function describe is taken once.
   Declarations without location (`extern`) are ignored; the defining unit
   provides the variable.
 - **Type chain:** `typedef`, `volatile`, `restrict`, `atomic` are skipped;
@@ -246,10 +252,15 @@ reference for the C# tests.
 - **Arrays:** one dimension per `DW_TAG_subrange_type`: `DW_AT_count`, else
   `DW_AT_upper_bound - DW_AT_lower_bound + 1` (lower bound default 0 for C);
   no bound means a flexible array (length 0, pointer-like access only).
+  An array of arrays (clang, for an array of an array typedef) is joined into
+  one array with all dimensions, as gcc writes it. `const` on the elements
+  (clang) counts as `const` of the variable, member or pointer target that
+  uses the array, as gcc writes it.
 - **Enums:** underlying size from `DW_AT_byte_size`, signedness from the
   `DW_AT_type` base type or a negative enumerator. ElfTools reads
-  `DW_FORM_dataN` as unsigned: sign-extend from N bytes when the enum is
-  signed (`MODE_FAULT = -1`).
+  `DW_FORM_dataN` as unsigned: when the enum is signed, a value beyond its
+  signed range was negative, so subtract 2^(8 * size). Do not sign-extend from
+  N bytes: gcc stores 40000 of a signed 4-byte enum as `DW_FORM_data2`.
 - **Pointers:** size from `DW_AT_byte_size`, else the unit's address size;
   target type or `void`; pointers to `DW_TAG_subroutine_type` are opaque
   (address only).
@@ -261,8 +272,17 @@ reference for the C# tests.
   with offsets, bit fields and member types, enumerators). Equal names with
   different layouts keep separate types; the projection resolves the name
   clash.
+- **Incomplete types:** a struct or union that one unit only declares
+  (`struct Foo;`) is replaced by its definition from another unit if all
+  definitions of that name are equal; otherwise a struct with a
+  `struct Foo *` member would appear twice. For this comparison pointers to
+  named structs and unions count by name. Without a definition the type stays
+  incomplete.
 - **Source location:** `DW_AT_decl_file` (through the line program's file
-  table) of every type, for `typePlacement: byHeader`.
+  table) and `DW_AT_decl_line` of every variable, member and type, for
+  `typePlacement: byHeader`. Paths use `/` and are relative to
+  `DW_AT_comp_dir`, or absolute if only the root is common (compiler headers).
+  Types in type units have no location.
 
 ---
 
@@ -364,7 +384,7 @@ SymbolInfo info = Firmware.Symbols["main.motor.speed"];
 ### M1 – Model
 - [x] 1.1 Model types (units, variables, static locals, type hierarchy) with
   XML docs; UML class diagram in `docs/`.
-- [ ] 1.2 Model builder over ElfTools: variables and locations (`DW_OP_addr`,
+- [x] 1.2 Model builder over ElfTools: variables and locations (`DW_OP_addr`,
   `DW_OP_addrx`), specification and abstract origin, type chain.
 - [ ] 1.3 Structs, unions, bit fields (both encodings), arrays, enums
   (sign extension), pointers, function pointers.
@@ -413,6 +433,14 @@ SymbolInfo info = Firmware.Symbols["main.motor.speed"];
 
 ## Open questions
 
+- 2026-12-21 – Variables removed by the linker (`--gc-sections`) usually stay
+  in the debug information with address 0. Skip variables whose address is in
+  no allocated section, or compare with the symbol table? Decide before M3.
+- 2026-12-21 – The projection keeps the C type spelling (section 2), but the
+  model skips typedef names (`uint32_t` is `unsigned int`). Record the
+  spelling in the model? Decide at M3.
+- 2026-12-21 – Type units in DWARF 5 (`-fdebug-types-section`) are not
+  supported by ElfTools.NET, as in pyelftools; DWARF 4 type units are.
 - 2026-12-21 – License of DwarfLink (MIT if published, otherwise none for
   now); ElfTools.NET has no `LICENSE` file either.
 - 2026-12-21 – JavaScript target as TypeScript? Decide at M7.
@@ -456,3 +484,13 @@ SymbolInfo info = Firmware.Symbols["main.motor.speed"];
   property of the variable, member or pointer target that uses a type. The
   model has its own `BaseTypeEncoding`, so its users need no reference to
   ElfTools.
+- 2026-12-21 – 1.2 – `FirmwareModel.Load`, `ModelBuilder`, `VariableLocation`,
+  `TypeBuilder` (type chain and base types; other types are opaque until 1.3).
+  Prototype completed first, because the expected files had no static locals,
+  source locations or merged types: section 6 now has the rules it was missing
+  (precedence of own attributes, variables without a name, joined arrays,
+  `const` of arrays, incomplete types). One rule was wrong: sign-extending
+  enumerators from N bytes turns gcc's 40000 in a signed enum into -25536.
+  New test ELFs `edge_*` for these cases; in the old expected files the only
+  changed fact is `table`, now `const`. Units have the source file as written
+  by the compiler, with paths computed independently of the platform.

@@ -15,6 +15,8 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Content Include="..\..\testfirmware\*.elf" LinkBase="testfirmware" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\..\testfirmware\expected\*.json" LinkBase="testfirmware\expected" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="..\..\docs\model-classes.md" LinkBase="docs" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 

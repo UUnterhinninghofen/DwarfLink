@@ -1,0 +1,929 @@
+{
+ "units": [
+  {
+   "path": "EdgeCases/first.c",
+   "variables": [
+    {
+     "name": "owner",
+     "address": 268632708,
+     "const": false,
+     "external": true,
+     "declared": "EdgeCases/first.c:6",
+     "type": {
+      "kind": "struct",
+      "name": "Owner",
+      "size": 8,
+      "declaration": false,
+      "declared": "EdgeCases/first.c:2",
+      "members": [
+       {
+        "name": "first",
+        "offset": 0,
+        "const": false,
+        "declared": "EdgeCases/first.c:2",
+        "type": {
+         "kind": "pointer",
+         "size": 4,
+         "const": false,
+         "target": {
+          "kind": "struct",
+          "name": "Node",
+          "size": 12,
+          "declaration": false,
+          "declared": "EdgeCases/edge.h:4",
+          "members": [
+           {
+            "name": "value",
+            "offset": 0,
+            "const": false,
+            "declared": "EdgeCases/edge.h:4",
+            "type": {
+             "kind": "base",
+             "name": "int",
+             "encoding": "signed",
+             "size": 4
+            }
+           },
+           {
+            "name": "next",
+            "offset": 4,
+            "const": false,
+            "declared": "EdgeCases/edge.h:4",
+            "type": {
+             "kind": "pointer",
+             "size": 4,
+             "const": false,
+             "target": {
+              "kind": "struct",
+              "name": "Node",
+              "ref": true
+             }
+            }
+           },
+           {
+            "name": "owner",
+            "offset": 8,
+            "const": false,
+            "declared": "EdgeCases/edge.h:4",
+            "type": {
+             "kind": "pointer",
+             "size": 4,
+             "const": false,
+             "target": {
+              "kind": "struct",
+              "name": "Owner",
+              "ref": true
+             }
+            }
+           }
+          ]
+         }
+        }
+       },
+       {
+        "name": "count",
+        "offset": 4,
+        "const": false,
+        "declared": "EdgeCases/first.c:2",
+        "type": {
+         "kind": "base",
+         "name": "unsigned char",
+         "encoding": "unsigned_char",
+         "size": 1
+        }
+       }
+      ]
+     }
+    },
+    {
+     "name": "bits",
+     "address": 268632716,
+     "const": false,
+     "external": true,
+     "declared": "EdgeCases/first.c:8",
+     "type": {
+      "kind": "struct",
+      "name": "Bits_t",
+      "size": 4,
+      "declaration": false,
+      "declared": "EdgeCases/edge.h:6",
+      "members": [
+       {
+        "name": "low",
+        "offset": 0,
+        "const": false,
+        "declared": "EdgeCases/edge.h:6",
+        "type": {
+         "kind": "base",
+         "name": "unsigned short",
+         "encoding": "unsigned",
+         "size": 2
+        },
+        "bits": {
+         "storage": 1,
+         "lsb": 5,
+         "size": 3
+        }
+       },
+       {
+        "name": "middle",
+        "offset": 0,
+        "const": false,
+        "declared": "EdgeCases/edge.h:6",
+        "type": {
+         "kind": "base",
+         "name": "unsigned short",
+         "encoding": "unsigned",
+         "size": 2
+        },
+        "bits": {
+         "storage": 2,
+         "lsb": 4,
+         "size": 9
+        }
+       },
+       {
+        "name": "high",
+        "offset": 1,
+        "const": false,
+        "declared": "EdgeCases/edge.h:6",
+        "type": {
+         "kind": "base",
+         "name": "short",
+         "encoding": "signed",
+         "size": 2
+        },
+        "bits": {
+         "storage": 1,
+         "lsb": 0,
+         "size": 4
+        }
+       },
+       {
+        "name": "after",
+        "offset": 2,
+        "const": false,
+        "declared": "EdgeCases/edge.h:6",
+        "type": {
+         "kind": "base",
+         "name": "unsigned char",
+         "encoding": "unsigned_char",
+         "size": 1
+        }
+       }
+      ]
+     }
+    },
+    {
+     "name": "tagged",
+     "address": 268632720,
+     "const": false,
+     "external": true,
+     "declared": "EdgeCases/first.c:10",
+     "type": {
+      "kind": "struct",
+      "name": "Tagged_t",
+      "size": 8,
+      "declaration": false,
+      "declared": "EdgeCases/edge.h:8",
+      "members": [
+       {
+        "name": null,
+        "offset": 0,
+        "const": false,
+        "declared": "EdgeCases/edge.h:8",
+        "type": {
+         "kind": "union",
+         "name": "Tagged_t_anon",
+         "size": 4,
+         "declaration": false,
+         "declared": "EdgeCases/edge.h:8",
+         "members": [
+          {
+           "name": "word",
+           "offset": 0,
+           "const": false,
+           "declared": "EdgeCases/edge.h:8",
+           "type": {
+            "kind": "base",
+            "name": "unsigned int",
+            "encoding": "unsigned",
+            "size": 4
+           }
+          },
+          {
+           "name": "bytes",
+           "offset": 0,
+           "const": false,
+           "declared": "EdgeCases/edge.h:8",
+           "type": {
+            "kind": "array",
+            "dims": [
+             4
+            ],
+            "element": {
+             "kind": "base",
+             "name": "unsigned char",
+             "encoding": "unsigned_char",
+             "size": 1
+            }
+           }
+          }
+         ]
+        }
+       },
+       {
+        "name": "label",
+        "offset": 4,
+        "const": false,
+        "declared": "EdgeCases/edge.h:8",
+        "type": {
+         "kind": "pointer",
+         "size": 4,
+         "const": true,
+         "target": {
+          "kind": "base",
+          "name": "char",
+          "encoding": "unsigned_char",
+          "size": 1
+         }
+        }
+       }
+      ]
+     }
+    },
+    {
+     "name": "declared_first",
+     "address": 268435772,
+     "const": true,
+     "external": true,
+     "declared": "EdgeCases/first.c:13",
+     "type": {
+      "kind": "array",
+      "dims": [
+       5
+      ],
+      "element": {
+       "kind": "base",
+       "name": "unsigned int",
+       "encoding": "unsigned",
+       "size": 4
+      }
+     }
+    },
+    {
+     "name": "handler",
+     "address": 268435792,
+     "const": true,
+     "external": true,
+     "declared": "EdgeCases/first.c:20",
+     "type": {
+      "kind": "pointer",
+      "size": 4,
+      "const": false,
+      "target": {
+       "kind": "function"
+      }
+     }
+    },
+    {
+     "name": "first_node",
+     "address": 268632732,
+     "const": false,
+     "external": true,
+     "declared": "EdgeCases/first.c:5",
+     "type": {
+      "kind": "struct",
+      "name": "Node",
+      "size": 12,
+      "declaration": false,
+      "declared": "EdgeCases/edge.h:4",
+      "members": [
+       {
+        "name": "value",
+        "offset": 0,
+        "const": false,
+        "declared": "EdgeCases/edge.h:4",
+        "type": {
+         "kind": "base",
+         "name": "int",
+         "encoding": "signed",
+         "size": 4
+        }
+       },
+       {
+        "name": "next",
+        "offset": 4,
+        "const": false,
+        "declared": "EdgeCases/edge.h:4",
+        "type": {
+         "kind": "pointer",
+         "size": 4,
+         "const": false,
+         "target": {
+          "kind": "struct",
+          "name": "Node",
+          "ref": true
+         }
+        }
+       },
+       {
+        "name": "owner",
+        "offset": 8,
+        "const": false,
+        "declared": "EdgeCases/edge.h:4",
+        "type": {
+         "kind": "pointer",
+         "size": 4,
+         "const": false,
+         "target": {
+          "kind": "struct",
+          "name": "Owner",
+          "size": 8,
+          "declaration": false,
+          "declared": "EdgeCases/first.c:2",
+          "members": [
+           {
+            "name": "first",
+            "offset": 0,
+            "const": false,
+            "declared": "EdgeCases/first.c:2",
+            "type": {
+             "kind": "pointer",
+             "size": 4,
+             "const": false,
+             "target": {
+              "kind": "struct",
+              "name": "Node",
+              "ref": true
+             }
+            }
+           },
+           {
+            "name": "count",
+            "offset": 4,
+            "const": false,
+            "declared": "EdgeCases/first.c:2",
+            "type": {
+             "kind": "base",
+             "name": "unsigned char",
+             "encoding": "unsigned_char",
+             "size": 1
+            }
+           }
+          ]
+         }
+        }
+       }
+      ]
+     }
+    },
+    {
+     "name": "local_first",
+     "address": 268632744,
+     "const": false,
+     "external": true,
+     "declared": "EdgeCases/first.c:7",
+     "type": {
+      "kind": "struct",
+      "name": "Local",
+      "size": 2,
+      "declaration": false,
+      "declared": "EdgeCases/first.c:4",
+      "members": [
+       {
+        "name": "a",
+        "offset": 0,
+        "const": false,
+        "declared": "EdgeCases/first.c:4",
+        "type": {
+         "kind": "base",
+         "name": "unsigned char",
+         "encoding": "unsigned_char",
+         "size": 1
+        }
+       },
+       {
+        "name": "b",
+        "offset": 1,
+        "const": false,
+        "declared": "EdgeCases/first.c:4",
+        "type": {
+         "kind": "base",
+         "name": "unsigned char",
+         "encoding": "unsigned_char",
+         "size": 1
+        }
+       }
+      ]
+     }
+    },
+    {
+     "name": "packet",
+     "address": 268632748,
+     "const": false,
+     "external": true,
+     "declared": "EdgeCases/first.c:9",
+     "type": {
+      "kind": "pointer",
+      "size": 4,
+      "const": false,
+      "target": {
+       "kind": "struct",
+       "name": "Packet_t",
+       "size": 2,
+       "declaration": false,
+       "declared": "EdgeCases/edge.h:7",
+       "members": [
+        {
+         "name": "length",
+         "offset": 0,
+         "const": false,
+         "declared": "EdgeCases/edge.h:7",
+         "type": {
+          "kind": "base",
+          "name": "unsigned char",
+          "encoding": "unsigned_char",
+          "size": 1
+         }
+        },
+        {
+         "name": "data",
+         "offset": 2,
+         "const": false,
+         "declared": "EdgeCases/edge.h:7",
+         "type": {
+          "kind": "array",
+          "dims": [
+           0
+          ],
+          "element": {
+           "kind": "base",
+           "name": "unsigned short",
+           "encoding": "unsigned",
+           "size": 2
+          }
+         }
+        }
+       ]
+      }
+     }
+    },
+    {
+     "name": "anonymous_target",
+     "address": 268632752,
+     "const": false,
+     "external": true,
+     "declared": "EdgeCases/first.c:11",
+     "type": {
+      "kind": "pointer",
+      "size": 4,
+      "const": false,
+      "target": {
+       "kind": "struct",
+       "name": "anonymous_target_t",
+       "size": 1,
+       "declaration": false,
+       "declared": "EdgeCases/first.c:11",
+       "members": [
+        {
+         "name": "x",
+         "offset": 0,
+         "const": false,
+         "declared": "EdgeCases/first.c:11",
+         "type": {
+          "kind": "base",
+          "name": "unsigned char",
+          "encoding": "unsigned_char",
+          "size": 1
+         }
+        }
+       ]
+      }
+     }
+    },
+    {
+     "name": "matrices",
+     "address": 268632756,
+     "const": false,
+     "external": true,
+     "declared": "EdgeCases/first.c:15",
+     "type": {
+      "kind": "array",
+      "dims": [
+       4,
+       2,
+       3
+      ],
+      "element": {
+       "kind": "base",
+       "name": "unsigned char",
+       "encoding": "unsigned_char",
+       "size": 1
+      }
+     }
+    },
+    {
+     "name": "plain_enum",
+     "address": 268632780,
+     "const": false,
+     "external": true,
+     "declared": "EdgeCases/first.c:16",
+     "type": {
+      "kind": "enum",
+      "name": "plain_enum_t",
+      "size": 4,
+      "signed": false,
+      "items": [
+       [
+        "PLAIN_A",
+        0
+       ],
+       [
+        "PLAIN_B",
+        7
+       ]
+      ],
+      "declared": "EdgeCases/first.c:16"
+     }
+    },
+    {
+     "name": "wide",
+     "address": 268632784,
+     "const": false,
+     "external": true,
+     "declared": "EdgeCases/first.c:18",
+     "type": {
+      "kind": "enum",
+      "name": "Wide_t",
+      "size": 4,
+      "signed": true,
+      "items": [
+       [
+        "WIDE_NEGATIVE",
+        -300
+       ],
+       [
+        "WIDE_POSITIVE",
+        40000
+       ]
+      ],
+      "declared": "EdgeCases/first.c:17"
+     }
+    },
+    {
+     "name": "untyped",
+     "address": 268632788,
+     "const": false,
+     "external": true,
+     "declared": "EdgeCases/first.c:19",
+     "type": {
+      "kind": "pointer",
+      "size": 4,
+      "const": false,
+      "target": {
+       "kind": "void"
+      }
+     }
+    },
+    {
+     "name": "inlined_static",
+     "address": 268632792,
+     "const": false,
+     "external": false,
+     "declared": "EdgeCases/first.c:23",
+     "type": {
+      "kind": "base",
+      "name": "int",
+      "encoding": "signed",
+      "size": 4
+     }
+    }
+   ],
+   "functions": [
+    {
+     "name": "use",
+     "variables": [
+      {
+       "name": "repeated",
+       "address": 268632728,
+       "const": false,
+       "external": false,
+       "declared": "EdgeCases/first.c:28",
+       "type": {
+        "kind": "base",
+        "name": "unsigned char",
+        "encoding": "unsigned_char",
+        "size": 1
+       }
+      },
+      {
+       "name": "repeated",
+       "address": 268632730,
+       "const": false,
+       "external": false,
+       "declared": "EdgeCases/first.c:29",
+       "type": {
+        "kind": "base",
+        "name": "unsigned short",
+        "encoding": "unsigned",
+        "size": 2
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "path": "EdgeCases/second.c",
+   "variables": [
+    {
+     "name": "second_node",
+     "address": 268632796,
+     "const": false,
+     "external": true,
+     "declared": "EdgeCases/second.c:3",
+     "type": {
+      "kind": "struct",
+      "name": "Node",
+      "size": 12,
+      "declaration": false,
+      "declared": "EdgeCases/edge.h:4",
+      "members": [
+       {
+        "name": "value",
+        "offset": 0,
+        "const": false,
+        "declared": "EdgeCases/edge.h:4",
+        "type": {
+         "kind": "base",
+         "name": "int",
+         "encoding": "signed",
+         "size": 4
+        }
+       },
+       {
+        "name": "next",
+        "offset": 4,
+        "const": false,
+        "declared": "EdgeCases/edge.h:4",
+        "type": {
+         "kind": "pointer",
+         "size": 4,
+         "const": false,
+         "target": {
+          "kind": "struct",
+          "name": "Node",
+          "ref": true
+         }
+        }
+       },
+       {
+        "name": "owner",
+        "offset": 8,
+        "const": false,
+        "declared": "EdgeCases/edge.h:4",
+        "type": {
+         "kind": "pointer",
+         "size": 4,
+         "const": false,
+         "target": {
+          "kind": "struct",
+          "name": "Owner",
+          "size": 8,
+          "declaration": false,
+          "declared": "EdgeCases/first.c:2",
+          "members": [
+           {
+            "name": "first",
+            "offset": 0,
+            "const": false,
+            "declared": "EdgeCases/first.c:2",
+            "type": {
+             "kind": "pointer",
+             "size": 4,
+             "const": false,
+             "target": {
+              "kind": "struct",
+              "name": "Node",
+              "ref": true
+             }
+            }
+           },
+           {
+            "name": "count",
+            "offset": 4,
+            "const": false,
+            "declared": "EdgeCases/first.c:2",
+            "type": {
+             "kind": "base",
+             "name": "unsigned char",
+             "encoding": "unsigned_char",
+             "size": 1
+            }
+           }
+          ]
+         }
+        }
+       }
+      ]
+     }
+    },
+    {
+     "name": "owner_ref",
+     "address": 268632808,
+     "const": false,
+     "external": true,
+     "declared": "EdgeCases/second.c:4",
+     "type": {
+      "kind": "pointer",
+      "size": 4,
+      "const": false,
+      "target": {
+       "kind": "struct",
+       "name": "Owner",
+       "size": 8,
+       "declaration": false,
+       "declared": "EdgeCases/first.c:2",
+       "members": [
+        {
+         "name": "first",
+         "offset": 0,
+         "const": false,
+         "declared": "EdgeCases/first.c:2",
+         "type": {
+          "kind": "pointer",
+          "size": 4,
+          "const": false,
+          "target": {
+           "kind": "struct",
+           "name": "Node",
+           "size": 12,
+           "declaration": false,
+           "declared": "EdgeCases/edge.h:4",
+           "members": [
+            {
+             "name": "value",
+             "offset": 0,
+             "const": false,
+             "declared": "EdgeCases/edge.h:4",
+             "type": {
+              "kind": "base",
+              "name": "int",
+              "encoding": "signed",
+              "size": 4
+             }
+            },
+            {
+             "name": "next",
+             "offset": 4,
+             "const": false,
+             "declared": "EdgeCases/edge.h:4",
+             "type": {
+              "kind": "pointer",
+              "size": 4,
+              "const": false,
+              "target": {
+               "kind": "struct",
+               "name": "Node",
+               "ref": true
+              }
+             }
+            },
+            {
+             "name": "owner",
+             "offset": 8,
+             "const": false,
+             "declared": "EdgeCases/edge.h:4",
+             "type": {
+              "kind": "pointer",
+              "size": 4,
+              "const": false,
+              "target": {
+               "kind": "struct",
+               "name": "Owner",
+               "ref": true
+              }
+             }
+            }
+           ]
+          }
+         }
+        },
+        {
+         "name": "count",
+         "offset": 4,
+         "const": false,
+         "declared": "EdgeCases/first.c:2",
+         "type": {
+          "kind": "base",
+          "name": "unsigned char",
+          "encoding": "unsigned_char",
+          "size": 1
+         }
+        }
+       ]
+      }
+     }
+    },
+    {
+     "name": "local_second",
+     "address": 268632812,
+     "const": false,
+     "external": true,
+     "declared": "EdgeCases/second.c:5",
+     "type": {
+      "kind": "struct",
+      "name": "Local",
+      "size": 4,
+      "declaration": false,
+      "declared": "EdgeCases/second.c:2",
+      "members": [
+       {
+        "name": "c",
+        "offset": 0,
+        "const": false,
+        "declared": "EdgeCases/second.c:2",
+        "type": {
+         "kind": "base",
+         "name": "unsigned int",
+         "encoding": "unsigned",
+         "size": 4
+        }
+       }
+      ]
+     }
+    }
+   ],
+   "functions": []
+  }
+ ],
+ "types": [
+  {
+   "kind": "struct",
+   "name": "Owner",
+   "size": 8,
+   "declared": "EdgeCases/first.c:2"
+  },
+  {
+   "kind": "struct",
+   "name": "Node",
+   "size": 12,
+   "declared": "EdgeCases/edge.h:4"
+  },
+  {
+   "kind": "struct",
+   "name": "Bits_t",
+   "size": 4,
+   "declared": "EdgeCases/edge.h:6"
+  },
+  {
+   "kind": "struct",
+   "name": "Tagged_t",
+   "size": 8,
+   "declared": "EdgeCases/edge.h:8"
+  },
+  {
+   "kind": "union",
+   "name": "Tagged_t_anon",
+   "size": 4,
+   "declared": "EdgeCases/edge.h:8"
+  },
+  {
+   "kind": "struct",
+   "name": "Local",
+   "size": 2,
+   "declared": "EdgeCases/first.c:4"
+  },
+  {
+   "kind": "struct",
+   "name": "Packet_t",
+   "size": 2,
+   "declared": "EdgeCases/edge.h:7"
+  },
+  {
+   "kind": "struct",
+   "name": "anonymous_target_t",
+   "size": 1,
+   "declared": "EdgeCases/first.c:11"
+  },
+  {
+   "kind": "enum",
+   "name": "plain_enum_t",
+   "size": 4,
+   "declared": "EdgeCases/first.c:16"
+  },
+  {
+   "kind": "enum",
+   "name": "Wide_t",
+   "size": 4,
+   "declared": "EdgeCases/first.c:17"
+  },
+  {
+   "kind": "struct",
+   "name": "Local",
+   "size": 4,
+   "declared": "EdgeCases/second.c:2"
+  }
+ ]
+}

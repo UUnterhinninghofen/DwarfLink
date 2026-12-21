@@ -1,4 +1,9 @@
+using System;
 using System.Collections.Generic;
+using System.IO;
+using ElfTools.Common;
+using ElfTools.Dwarf;
+using ElfTools.Elf;
 
 namespace DwarfLink.Model;
 
@@ -20,4 +25,40 @@ public sealed class FirmwareModel
     /// in the order of first use. Different types can have the same name.
     /// </summary>
     public required IReadOnlyList<NamedType> Types { get; init; }
+
+    /// <summary>Reads the model of a firmware from its ELF file.</summary>
+    /// <param name="path">The path of the ELF file.</param>
+    /// <returns>The model; the file is closed again.</returns>
+    /// <exception cref="ModelException">The file is not a valid ELF file or has no usable debug information.</exception>
+    /// <exception cref="IOException">The file cannot be read.</exception>
+    /// <example>
+    /// <code>
+    /// FirmwareModel model = FirmwareModel.Load("build/firmware.elf");
+    /// foreach (FirmwareUnit unit in model.Units)
+    /// {
+    ///     foreach (Variable variable in unit.Variables)
+    ///     {
+    ///         Console.WriteLine($"{unit.File.Path}: {variable.Name} at 0x{variable.Address:x}");
+    ///     }
+    /// }
+    /// </code>
+    /// </example>
+    public static FirmwareModel Load(string path)
+    {
+        ArgumentNullException.ThrowIfNull(path);
+        try
+        {
+            using ElfFile elf = ElfFile.Open(path);
+            if (!elf.HasDwarfInfo(strict: true))
+            {
+                throw new ModelException($"'{path}' has no DWARF debug information. Compile the firmware with -g and do not strip the ELF file.");
+            }
+
+            return new ModelBuilder(elf).Build();
+        }
+        catch (Exception exception) when (exception is ElfException or DwarfException or NotSupportedException or KeyNotFoundException)
+        {
+            throw new ModelException($"The debug information of '{path}' cannot be read: {exception.Message}", exception);
+        }
+    }
 }

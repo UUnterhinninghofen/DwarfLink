@@ -14,8 +14,8 @@ reference for the C# port in `src/DwarfLink.Model/`, not part of the product.
   python tools/prototype/golden.py testfirmware/fw_cm4_dwarf5.elf testfirmware/expected/fw_cm4_dwarf5.json
   ```
 
-  Unit paths are written relative to the unit's compilation directory, so the
-  output does not depend on where the ELF file is stored.
+  Unit and declaration paths are written relative to the unit's compilation
+  directory, so the output does not depend on where the ELF file is stored.
 
-When a model rule changes, change `model.py` and regenerate all three files in
+When a model rule changes, change `model.py` and regenerate all files in
 `testfirmware/expected/` (`CLAUDE.md`).

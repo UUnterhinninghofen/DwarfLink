@@ -1,447 +1,26 @@
-[
- {
-  "path": "Application/main.c",
-  "variables": [
-   {
-    "name": "motor",
-    "address": 4206592,
-    "const": false,
-    "external": true,
-    "type": {
-     "kind": "struct",
-     "name": "Motor",
-     "size": 96,
-     "members": [
-      {
-       "name": "speed",
-       "offset": 0,
-       "const": false,
-       "type": {
-        "kind": "base",
-        "name": "float",
-        "encoding": "float",
-        "size": 4
-       }
-      },
-      {
-       "name": "pole_pairs",
-       "offset": 4,
-       "const": true,
-       "type": {
-        "kind": "base",
-        "name": "short int",
-        "encoding": "signed",
-        "size": 2
-       }
-      },
-      {
-       "name": "mode",
-       "offset": 8,
-       "const": false,
-       "type": {
-        "kind": "enum",
-        "name": "Mode_t",
-        "size": 4,
-        "signed": true,
-        "items": [
-         [
-          "MODE_OFF",
-          0
-         ],
-         [
-          "MODE_IDLE",
-          1
-         ],
-         [
-          "MODE_RUN",
-          2
-         ],
-         [
-          "MODE_FAULT",
-          -1
-         ]
-        ]
-       }
-      },
-      {
-       "name": "pid",
-       "offset": 12,
-       "const": false,
-       "type": {
-        "kind": "struct",
-        "name": "Pid_t",
-        "size": 16,
-        "members": [
-         {
-          "name": "kp",
-          "offset": 0,
-          "const": false,
-          "type": {
-           "kind": "base",
-           "name": "float",
-           "encoding": "float",
-           "size": 4
-          }
-         },
-         {
-          "name": "ki",
-          "offset": 4,
-          "const": false,
-          "type": {
-           "kind": "base",
-           "name": "float",
-           "encoding": "float",
-           "size": 4
-          }
-         },
-         {
-          "name": "kd",
-          "offset": 8,
-          "const": false,
-          "type": {
-           "kind": "base",
-           "name": "float",
-           "encoding": "float",
-           "size": 4
-          }
-         },
-         {
-          "name": "integral",
-          "offset": 12,
-          "const": false,
-          "type": {
-           "kind": "base",
-           "name": "float",
-           "encoding": "float",
-           "size": 4
-          }
-         }
-        ]
-       }
-      },
-      {
-       "name": "flags",
-       "offset": 28,
-       "const": false,
-       "type": {
-        "kind": "struct",
-        "name": "Flags_t",
-        "size": 4,
-        "members": [
-         {
-          "name": "enable",
-          "offset": 0,
-          "const": false,
-          "type": {
-           "kind": "base",
-           "name": "unsigned int",
-           "encoding": "unsigned",
-           "size": 4
-          },
-          "bits": {
-           "storage": 4,
-           "lsb": 0,
-           "size": 1
-          }
-         },
-         {
-          "name": "dir",
-          "offset": 0,
-          "const": false,
-          "type": {
-           "kind": "base",
-           "name": "unsigned int",
-           "encoding": "unsigned",
-           "size": 4
-          },
-          "bits": {
-           "storage": 4,
-           "lsb": 1,
-           "size": 1
-          }
-         },
-         {
-          "name": "prescaler",
-          "offset": 0,
-          "const": false,
-          "type": {
-           "kind": "base",
-           "name": "unsigned int",
-           "encoding": "unsigned",
-           "size": 4
-          },
-          "bits": {
-           "storage": 4,
-           "lsb": 2,
-           "size": 6
-          }
-         },
-         {
-          "name": "trim",
-          "offset": 0,
-          "const": false,
-          "type": {
-           "kind": "base",
-           "name": "int",
-           "encoding": "signed",
-           "size": 4
-          },
-          "bits": {
-           "storage": 4,
-           "lsb": 8,
-           "size": 5
-          }
-         },
-         {
-          "name": "count",
-          "offset": 0,
-          "const": false,
-          "type": {
-           "kind": "base",
-           "name": "unsigned int",
-           "encoding": "unsigned",
-           "size": 4
-          },
-          "bits": {
-           "storage": 4,
-           "lsb": 16,
-           "size": 16
-          }
-         }
-        ]
-       }
-      },
-      {
-       "name": "raw",
-       "offset": 32,
-       "const": false,
-       "type": {
-        "kind": "union",
-        "name": "Raw_t",
-        "size": 4,
-        "members": [
-         {
-          "name": "word",
-          "offset": 0,
-          "const": false,
-          "type": {
-           "kind": "base",
-           "name": "unsigned int",
-           "encoding": "unsigned",
-           "size": 4
-          }
-         },
-         {
-          "name": "bytes",
-          "offset": 0,
-          "const": false,
-          "type": {
-           "kind": "array",
-           "dims": [
-            4
-           ],
-           "element": {
-            "kind": "base",
-            "name": "unsigned char",
-            "encoding": "unsigned_char",
-            "size": 1
-           }
-          }
-         },
-         {
-          "name": "f",
-          "offset": 0,
-          "const": false,
-          "type": {
-           "kind": "base",
-           "name": "float",
-           "encoding": "float",
-           "size": 4
-          }
-         }
-        ]
-       }
-      },
-      {
-       "name": "samples",
-       "offset": 36,
-       "const": false,
-       "type": {
-        "kind": "array",
-        "dims": [
-         8
-        ],
-        "element": {
-         "kind": "base",
-         "name": "short unsigned int",
-         "encoding": "unsigned",
-         "size": 2
-        }
-       }
-      },
-      {
-       "name": "matrix",
-       "offset": 52,
-       "const": false,
-       "type": {
-        "kind": "array",
-        "dims": [
-         2,
-         3
-        ],
-        "element": {
-         "kind": "base",
-         "name": "signed char",
-         "encoding": "signed_char",
-         "size": 1
-        }
-       }
-      },
-      {
-       "name": "anon",
-       "offset": 58,
-       "const": false,
-       "type": {
-        "kind": "struct",
-        "name": "Motor_anon",
-        "size": 4,
-        "members": [
-         {
-          "name": "a",
-          "offset": 0,
-          "const": false,
-          "type": {
-           "kind": "base",
-           "name": "unsigned char",
-           "encoding": "unsigned_char",
-           "size": 1
-          }
-         },
-         {
-          "name": "b",
-          "offset": 2,
-          "const": false,
-          "type": {
-           "kind": "base",
-           "name": "short unsigned int",
-           "encoding": "unsigned",
-           "size": 2
-          }
-         }
-        ]
-       }
-      },
-      {
-       "name": "active_pid",
-       "offset": 64,
-       "const": false,
-       "type": {
-        "kind": "pointer",
-        "size": 8,
-        "target": {
-         "kind": "struct",
-         "name": "Pid_t",
-         "size": 16,
-         "members": [
-          {
-           "name": "kp",
-           "offset": 0,
-           "const": false,
-           "type": {
-            "kind": "base",
-            "name": "float",
-            "encoding": "float",
-            "size": 4
-           }
-          },
-          {
-           "name": "ki",
-           "offset": 4,
-           "const": false,
-           "type": {
-            "kind": "base",
-            "name": "float",
-            "encoding": "float",
-            "size": 4
-           }
-          },
-          {
-           "name": "kd",
-           "offset": 8,
-           "const": false,
-           "type": {
-            "kind": "base",
-            "name": "float",
-            "encoding": "float",
-            "size": 4
-           }
-          },
-          {
-           "name": "integral",
-           "offset": 12,
-           "const": false,
-           "type": {
-            "kind": "base",
-            "name": "float",
-            "encoding": "float",
-            "size": 4
-           }
-          }
-         ]
-        }
-       }
-      },
-      {
-       "name": "callback",
-       "offset": 72,
-       "const": false,
-       "type": {
-        "kind": "pointer",
-        "size": 8,
-        "target": {
-         "kind": "function"
-        }
-       }
-      },
-      {
-       "name": "name",
-       "offset": 80,
-       "const": false,
-       "type": {
-        "kind": "array",
-        "dims": [
-         12
-        ],
-        "element": {
-         "kind": "base",
-         "name": "char",
-         "encoding": "signed_char",
-         "size": 1
-        }
-       }
-      }
-     ]
-    }
-   },
-   {
-    "name": "motors",
-    "address": 4206752,
-    "const": false,
-    "external": true,
-    "type": {
-     "kind": "array",
-     "dims": [
-      2
-     ],
-     "element": {
+{
+ "units": [
+  {
+   "path": "Application/main.c",
+   "variables": [
+    {
+     "name": "motor",
+     "address": 4206592,
+     "const": false,
+     "external": true,
+     "declared": "Application/main.c:2",
+     "type": {
       "kind": "struct",
       "name": "Motor",
       "size": 96,
+      "declaration": false,
+      "declared": "Application/types.h:15",
       "members": [
        {
         "name": "speed",
         "offset": 0,
         "const": false,
+        "declared": "Application/types.h:16",
         "type": {
          "kind": "base",
          "name": "float",
@@ -453,6 +32,7 @@
         "name": "pole_pairs",
         "offset": 4,
         "const": true,
+        "declared": "Application/types.h:17",
         "type": {
          "kind": "base",
          "name": "short int",
@@ -464,6 +44,7 @@
         "name": "mode",
         "offset": 8,
         "const": false,
+        "declared": "Application/types.h:18",
         "type": {
          "kind": "enum",
          "name": "Mode_t",
@@ -486,22 +67,27 @@
            "MODE_FAULT",
            -1
           ]
-         ]
+         ],
+         "declared": "Application/types.h:3"
         }
        },
        {
         "name": "pid",
         "offset": 12,
         "const": false,
+        "declared": "Application/types.h:19",
         "type": {
          "kind": "struct",
          "name": "Pid_t",
          "size": 16,
+         "declaration": false,
+         "declared": "Application/types.h:5",
          "members": [
           {
            "name": "kp",
            "offset": 0,
            "const": false,
+           "declared": "Application/types.h:5",
            "type": {
             "kind": "base",
             "name": "float",
@@ -513,6 +99,7 @@
            "name": "ki",
            "offset": 4,
            "const": false,
+           "declared": "Application/types.h:5",
            "type": {
             "kind": "base",
             "name": "float",
@@ -524,6 +111,7 @@
            "name": "kd",
            "offset": 8,
            "const": false,
+           "declared": "Application/types.h:5",
            "type": {
             "kind": "base",
             "name": "float",
@@ -535,6 +123,7 @@
            "name": "integral",
            "offset": 12,
            "const": false,
+           "declared": "Application/types.h:5",
            "type": {
             "kind": "base",
             "name": "float",
@@ -549,15 +138,19 @@
         "name": "flags",
         "offset": 28,
         "const": false,
+        "declared": "Application/types.h:20",
         "type": {
          "kind": "struct",
          "name": "Flags_t",
          "size": 4,
+         "declaration": false,
+         "declared": "Application/types.h:6",
          "members": [
           {
            "name": "enable",
            "offset": 0,
            "const": false,
+           "declared": "Application/types.h:7",
            "type": {
             "kind": "base",
             "name": "unsigned int",
@@ -574,6 +167,7 @@
            "name": "dir",
            "offset": 0,
            "const": false,
+           "declared": "Application/types.h:8",
            "type": {
             "kind": "base",
             "name": "unsigned int",
@@ -590,6 +184,7 @@
            "name": "prescaler",
            "offset": 0,
            "const": false,
+           "declared": "Application/types.h:9",
            "type": {
             "kind": "base",
             "name": "unsigned int",
@@ -606,6 +201,7 @@
            "name": "trim",
            "offset": 0,
            "const": false,
+           "declared": "Application/types.h:10",
            "type": {
             "kind": "base",
             "name": "int",
@@ -622,6 +218,7 @@
            "name": "count",
            "offset": 0,
            "const": false,
+           "declared": "Application/types.h:12",
            "type": {
             "kind": "base",
             "name": "unsigned int",
@@ -641,15 +238,19 @@
         "name": "raw",
         "offset": 32,
         "const": false,
+        "declared": "Application/types.h:21",
         "type": {
          "kind": "union",
          "name": "Raw_t",
          "size": 4,
+         "declaration": false,
+         "declared": "Application/types.h:14",
          "members": [
           {
            "name": "word",
            "offset": 0,
            "const": false,
+           "declared": "Application/types.h:14",
            "type": {
             "kind": "base",
             "name": "unsigned int",
@@ -661,6 +262,7 @@
            "name": "bytes",
            "offset": 0,
            "const": false,
+           "declared": "Application/types.h:14",
            "type": {
             "kind": "array",
             "dims": [
@@ -678,6 +280,7 @@
            "name": "f",
            "offset": 0,
            "const": false,
+           "declared": "Application/types.h:14",
            "type": {
             "kind": "base",
             "name": "float",
@@ -692,6 +295,7 @@
         "name": "samples",
         "offset": 36,
         "const": false,
+        "declared": "Application/types.h:22",
         "type": {
          "kind": "array",
          "dims": [
@@ -709,6 +313,7 @@
         "name": "matrix",
         "offset": 52,
         "const": false,
+        "declared": "Application/types.h:23",
         "type": {
          "kind": "array",
          "dims": [
@@ -727,15 +332,19 @@
         "name": "anon",
         "offset": 58,
         "const": false,
+        "declared": "Application/types.h:24",
         "type": {
          "kind": "struct",
          "name": "Motor_anon",
          "size": 4,
+         "declaration": false,
+         "declared": "Application/types.h:24",
          "members": [
           {
            "name": "a",
            "offset": 0,
            "const": false,
+           "declared": "Application/types.h:24",
            "type": {
             "kind": "base",
             "name": "unsigned char",
@@ -747,6 +356,7 @@
            "name": "b",
            "offset": 2,
            "const": false,
+           "declared": "Application/types.h:24",
            "type": {
             "kind": "base",
             "name": "short unsigned int",
@@ -761,18 +371,23 @@
         "name": "active_pid",
         "offset": 64,
         "const": false,
+        "declared": "Application/types.h:25",
         "type": {
          "kind": "pointer",
          "size": 8,
+         "const": false,
          "target": {
           "kind": "struct",
           "name": "Pid_t",
           "size": 16,
+          "declaration": false,
+          "declared": "Application/types.h:5",
           "members": [
            {
             "name": "kp",
             "offset": 0,
             "const": false,
+            "declared": "Application/types.h:5",
             "type": {
              "kind": "base",
              "name": "float",
@@ -784,6 +399,7 @@
             "name": "ki",
             "offset": 4,
             "const": false,
+            "declared": "Application/types.h:5",
             "type": {
              "kind": "base",
              "name": "float",
@@ -795,6 +411,7 @@
             "name": "kd",
             "offset": 8,
             "const": false,
+            "declared": "Application/types.h:5",
             "type": {
              "kind": "base",
              "name": "float",
@@ -806,6 +423,7 @@
             "name": "integral",
             "offset": 12,
             "const": false,
+            "declared": "Application/types.h:5",
             "type": {
              "kind": "base",
              "name": "float",
@@ -821,9 +439,11 @@
         "name": "callback",
         "offset": 72,
         "const": false,
+        "declared": "Application/types.h:26",
         "type": {
          "kind": "pointer",
          "size": 8,
+         "const": false,
          "target": {
           "kind": "function"
          }
@@ -833,6 +453,7 @@
         "name": "name",
         "offset": 80,
         "const": false,
+        "declared": "Application/types.h:27",
         "type": {
          "kind": "array",
          "dims": [
@@ -848,111 +469,826 @@
        }
       ]
      }
-    }
-   },
-   {
-    "name": "tick",
-    "address": 4206944,
-    "const": false,
-    "external": true,
-    "type": {
-     "kind": "base",
-     "name": "unsigned int",
-     "encoding": "unsigned",
-     "size": 4
-    }
-   },
-   {
-    "name": "big",
-    "address": 4206688,
-    "const": false,
-    "external": true,
-    "type": {
-     "kind": "base",
-     "name": "long int",
-     "encoding": "signed",
-     "size": 8
-    }
-   },
-   {
-    "name": "ratio",
-    "address": 4206696,
-    "const": false,
-    "external": true,
-    "type": {
-     "kind": "base",
-     "name": "double",
-     "encoding": "float",
-     "size": 8
-    }
-   },
-   {
-    "name": "ready",
-    "address": 4206704,
-    "const": false,
-    "external": true,
-    "type": {
-     "kind": "base",
-     "name": "_Bool",
-     "encoding": "bool",
-     "size": 1
-    }
-   },
-   {
-    "name": "letter",
-    "address": 4206705,
-    "const": false,
-    "external": true,
-    "type": {
-     "kind": "base",
-     "name": "char",
-     "encoding": "signed_char",
-     "size": 1
-    }
-   },
-   {
-    "name": "led",
-    "address": 4206708,
-    "const": false,
-    "external": true,
-    "type": {
-     "kind": "enum",
-     "name": "Led_t",
-     "size": 4,
-     "signed": false,
-     "items": [
-      [
-       "LED_RED",
-       1
-      ],
-      [
-       "LED_GREEN",
+    },
+    {
+     "name": "motors",
+     "address": 4206752,
+     "const": false,
+     "external": true,
+     "declared": "Application/main.c:3",
+     "type": {
+      "kind": "array",
+      "dims": [
        2
       ],
-      [
-       "LED_BLUE",
-       200
+      "element": {
+       "kind": "struct",
+       "name": "Motor",
+       "size": 96,
+       "declaration": false,
+       "declared": "Application/types.h:15",
+       "members": [
+        {
+         "name": "speed",
+         "offset": 0,
+         "const": false,
+         "declared": "Application/types.h:16",
+         "type": {
+          "kind": "base",
+          "name": "float",
+          "encoding": "float",
+          "size": 4
+         }
+        },
+        {
+         "name": "pole_pairs",
+         "offset": 4,
+         "const": true,
+         "declared": "Application/types.h:17",
+         "type": {
+          "kind": "base",
+          "name": "short int",
+          "encoding": "signed",
+          "size": 2
+         }
+        },
+        {
+         "name": "mode",
+         "offset": 8,
+         "const": false,
+         "declared": "Application/types.h:18",
+         "type": {
+          "kind": "enum",
+          "name": "Mode_t",
+          "size": 4,
+          "signed": true,
+          "items": [
+           [
+            "MODE_OFF",
+            0
+           ],
+           [
+            "MODE_IDLE",
+            1
+           ],
+           [
+            "MODE_RUN",
+            2
+           ],
+           [
+            "MODE_FAULT",
+            -1
+           ]
+          ],
+          "declared": "Application/types.h:3"
+         }
+        },
+        {
+         "name": "pid",
+         "offset": 12,
+         "const": false,
+         "declared": "Application/types.h:19",
+         "type": {
+          "kind": "struct",
+          "name": "Pid_t",
+          "size": 16,
+          "declaration": false,
+          "declared": "Application/types.h:5",
+          "members": [
+           {
+            "name": "kp",
+            "offset": 0,
+            "const": false,
+            "declared": "Application/types.h:5",
+            "type": {
+             "kind": "base",
+             "name": "float",
+             "encoding": "float",
+             "size": 4
+            }
+           },
+           {
+            "name": "ki",
+            "offset": 4,
+            "const": false,
+            "declared": "Application/types.h:5",
+            "type": {
+             "kind": "base",
+             "name": "float",
+             "encoding": "float",
+             "size": 4
+            }
+           },
+           {
+            "name": "kd",
+            "offset": 8,
+            "const": false,
+            "declared": "Application/types.h:5",
+            "type": {
+             "kind": "base",
+             "name": "float",
+             "encoding": "float",
+             "size": 4
+            }
+           },
+           {
+            "name": "integral",
+            "offset": 12,
+            "const": false,
+            "declared": "Application/types.h:5",
+            "type": {
+             "kind": "base",
+             "name": "float",
+             "encoding": "float",
+             "size": 4
+            }
+           }
+          ]
+         }
+        },
+        {
+         "name": "flags",
+         "offset": 28,
+         "const": false,
+         "declared": "Application/types.h:20",
+         "type": {
+          "kind": "struct",
+          "name": "Flags_t",
+          "size": 4,
+          "declaration": false,
+          "declared": "Application/types.h:6",
+          "members": [
+           {
+            "name": "enable",
+            "offset": 0,
+            "const": false,
+            "declared": "Application/types.h:7",
+            "type": {
+             "kind": "base",
+             "name": "unsigned int",
+             "encoding": "unsigned",
+             "size": 4
+            },
+            "bits": {
+             "storage": 4,
+             "lsb": 0,
+             "size": 1
+            }
+           },
+           {
+            "name": "dir",
+            "offset": 0,
+            "const": false,
+            "declared": "Application/types.h:8",
+            "type": {
+             "kind": "base",
+             "name": "unsigned int",
+             "encoding": "unsigned",
+             "size": 4
+            },
+            "bits": {
+             "storage": 4,
+             "lsb": 1,
+             "size": 1
+            }
+           },
+           {
+            "name": "prescaler",
+            "offset": 0,
+            "const": false,
+            "declared": "Application/types.h:9",
+            "type": {
+             "kind": "base",
+             "name": "unsigned int",
+             "encoding": "unsigned",
+             "size": 4
+            },
+            "bits": {
+             "storage": 4,
+             "lsb": 2,
+             "size": 6
+            }
+           },
+           {
+            "name": "trim",
+            "offset": 0,
+            "const": false,
+            "declared": "Application/types.h:10",
+            "type": {
+             "kind": "base",
+             "name": "int",
+             "encoding": "signed",
+             "size": 4
+            },
+            "bits": {
+             "storage": 4,
+             "lsb": 8,
+             "size": 5
+            }
+           },
+           {
+            "name": "count",
+            "offset": 0,
+            "const": false,
+            "declared": "Application/types.h:12",
+            "type": {
+             "kind": "base",
+             "name": "unsigned int",
+             "encoding": "unsigned",
+             "size": 4
+            },
+            "bits": {
+             "storage": 4,
+             "lsb": 16,
+             "size": 16
+            }
+           }
+          ]
+         }
+        },
+        {
+         "name": "raw",
+         "offset": 32,
+         "const": false,
+         "declared": "Application/types.h:21",
+         "type": {
+          "kind": "union",
+          "name": "Raw_t",
+          "size": 4,
+          "declaration": false,
+          "declared": "Application/types.h:14",
+          "members": [
+           {
+            "name": "word",
+            "offset": 0,
+            "const": false,
+            "declared": "Application/types.h:14",
+            "type": {
+             "kind": "base",
+             "name": "unsigned int",
+             "encoding": "unsigned",
+             "size": 4
+            }
+           },
+           {
+            "name": "bytes",
+            "offset": 0,
+            "const": false,
+            "declared": "Application/types.h:14",
+            "type": {
+             "kind": "array",
+             "dims": [
+              4
+             ],
+             "element": {
+              "kind": "base",
+              "name": "unsigned char",
+              "encoding": "unsigned_char",
+              "size": 1
+             }
+            }
+           },
+           {
+            "name": "f",
+            "offset": 0,
+            "const": false,
+            "declared": "Application/types.h:14",
+            "type": {
+             "kind": "base",
+             "name": "float",
+             "encoding": "float",
+             "size": 4
+            }
+           }
+          ]
+         }
+        },
+        {
+         "name": "samples",
+         "offset": 36,
+         "const": false,
+         "declared": "Application/types.h:22",
+         "type": {
+          "kind": "array",
+          "dims": [
+           8
+          ],
+          "element": {
+           "kind": "base",
+           "name": "short unsigned int",
+           "encoding": "unsigned",
+           "size": 2
+          }
+         }
+        },
+        {
+         "name": "matrix",
+         "offset": 52,
+         "const": false,
+         "declared": "Application/types.h:23",
+         "type": {
+          "kind": "array",
+          "dims": [
+           2,
+           3
+          ],
+          "element": {
+           "kind": "base",
+           "name": "signed char",
+           "encoding": "signed_char",
+           "size": 1
+          }
+         }
+        },
+        {
+         "name": "anon",
+         "offset": 58,
+         "const": false,
+         "declared": "Application/types.h:24",
+         "type": {
+          "kind": "struct",
+          "name": "Motor_anon",
+          "size": 4,
+          "declaration": false,
+          "declared": "Application/types.h:24",
+          "members": [
+           {
+            "name": "a",
+            "offset": 0,
+            "const": false,
+            "declared": "Application/types.h:24",
+            "type": {
+             "kind": "base",
+             "name": "unsigned char",
+             "encoding": "unsigned_char",
+             "size": 1
+            }
+           },
+           {
+            "name": "b",
+            "offset": 2,
+            "const": false,
+            "declared": "Application/types.h:24",
+            "type": {
+             "kind": "base",
+             "name": "short unsigned int",
+             "encoding": "unsigned",
+             "size": 2
+            }
+           }
+          ]
+         }
+        },
+        {
+         "name": "active_pid",
+         "offset": 64,
+         "const": false,
+         "declared": "Application/types.h:25",
+         "type": {
+          "kind": "pointer",
+          "size": 8,
+          "const": false,
+          "target": {
+           "kind": "struct",
+           "name": "Pid_t",
+           "size": 16,
+           "declaration": false,
+           "declared": "Application/types.h:5",
+           "members": [
+            {
+             "name": "kp",
+             "offset": 0,
+             "const": false,
+             "declared": "Application/types.h:5",
+             "type": {
+              "kind": "base",
+              "name": "float",
+              "encoding": "float",
+              "size": 4
+             }
+            },
+            {
+             "name": "ki",
+             "offset": 4,
+             "const": false,
+             "declared": "Application/types.h:5",
+             "type": {
+              "kind": "base",
+              "name": "float",
+              "encoding": "float",
+              "size": 4
+             }
+            },
+            {
+             "name": "kd",
+             "offset": 8,
+             "const": false,
+             "declared": "Application/types.h:5",
+             "type": {
+              "kind": "base",
+              "name": "float",
+              "encoding": "float",
+              "size": 4
+             }
+            },
+            {
+             "name": "integral",
+             "offset": 12,
+             "const": false,
+             "declared": "Application/types.h:5",
+             "type": {
+              "kind": "base",
+              "name": "float",
+              "encoding": "float",
+              "size": 4
+             }
+            }
+           ]
+          }
+         }
+        },
+        {
+         "name": "callback",
+         "offset": 72,
+         "const": false,
+         "declared": "Application/types.h:26",
+         "type": {
+          "kind": "pointer",
+          "size": 8,
+          "const": false,
+          "target": {
+           "kind": "function"
+          }
+         }
+        },
+        {
+         "name": "name",
+         "offset": 80,
+         "const": false,
+         "declared": "Application/types.h:27",
+         "type": {
+          "kind": "array",
+          "dims": [
+           12
+          ],
+          "element": {
+           "kind": "base",
+           "name": "char",
+           "encoding": "signed_char",
+           "size": 1
+          }
+         }
+        }
+       ]
+      }
+     }
+    },
+    {
+     "name": "tick",
+     "address": 4206944,
+     "const": false,
+     "external": true,
+     "declared": "Application/main.c:4",
+     "type": {
+      "kind": "base",
+      "name": "unsigned int",
+      "encoding": "unsigned",
+      "size": 4
+     }
+    },
+    {
+     "name": "big",
+     "address": 4206688,
+     "const": false,
+     "external": true,
+     "declared": "Application/main.c:5",
+     "type": {
+      "kind": "base",
+      "name": "long int",
+      "encoding": "signed",
+      "size": 8
+     }
+    },
+    {
+     "name": "ratio",
+     "address": 4206696,
+     "const": false,
+     "external": true,
+     "declared": "Application/main.c:6",
+     "type": {
+      "kind": "base",
+      "name": "double",
+      "encoding": "float",
+      "size": 8
+     }
+    },
+    {
+     "name": "ready",
+     "address": 4206704,
+     "const": false,
+     "external": true,
+     "declared": "Application/main.c:7",
+     "type": {
+      "kind": "base",
+      "name": "_Bool",
+      "encoding": "bool",
+      "size": 1
+     }
+    },
+    {
+     "name": "letter",
+     "address": 4206705,
+     "const": false,
+     "external": true,
+     "declared": "Application/main.c:8",
+     "type": {
+      "kind": "base",
+      "name": "char",
+      "encoding": "signed_char",
+      "size": 1
+     }
+    },
+    {
+     "name": "led",
+     "address": 4206708,
+     "const": false,
+     "external": true,
+     "declared": "Application/main.c:9",
+     "type": {
+      "kind": "enum",
+      "name": "Led_t",
+      "size": 4,
+      "signed": false,
+      "items": [
+       [
+        "LED_RED",
+        1
+       ],
+       [
+        "LED_GREEN",
+        2
+       ],
+       [
+        "LED_BLUE",
+        200
+       ]
+      ],
+      "declared": "Application/types.h:4"
+     }
+    },
+    {
+     "name": "pid_ptr",
+     "address": 4206712,
+     "const": false,
+     "external": true,
+     "declared": "Application/main.c:10",
+     "type": {
+      "kind": "pointer",
+      "size": 8,
+      "const": false,
+      "target": {
+       "kind": "struct",
+       "name": "Pid_t",
+       "size": 16,
+       "declaration": false,
+       "declared": "Application/types.h:5",
+       "members": [
+        {
+         "name": "kp",
+         "offset": 0,
+         "const": false,
+         "declared": "Application/types.h:5",
+         "type": {
+          "kind": "base",
+          "name": "float",
+          "encoding": "float",
+          "size": 4
+         }
+        },
+        {
+         "name": "ki",
+         "offset": 4,
+         "const": false,
+         "declared": "Application/types.h:5",
+         "type": {
+          "kind": "base",
+          "name": "float",
+          "encoding": "float",
+          "size": 4
+         }
+        },
+        {
+         "name": "kd",
+         "offset": 8,
+         "const": false,
+         "declared": "Application/types.h:5",
+         "type": {
+          "kind": "base",
+          "name": "float",
+          "encoding": "float",
+          "size": 4
+         }
+        },
+        {
+         "name": "integral",
+         "offset": 12,
+         "const": false,
+         "declared": "Application/types.h:5",
+         "type": {
+          "kind": "base",
+          "name": "float",
+          "encoding": "float",
+          "size": 4
+         }
+        }
+       ]
+      }
+     }
+    },
+    {
+     "name": "float_ptr",
+     "address": 4206952,
+     "const": false,
+     "external": true,
+     "declared": "Application/main.c:11",
+     "type": {
+      "kind": "pointer",
+      "size": 8,
+      "const": false,
+      "target": {
+       "kind": "base",
+       "name": "float",
+       "encoding": "float",
+       "size": 4
+      }
+     }
+    },
+    {
+     "name": "table",
+     "address": 4202496,
+     "const": true,
+     "external": true,
+     "declared": "Application/main.c:12",
+     "type": {
+      "kind": "array",
+      "dims": [
+       4
+      ],
+      "element": {
+       "kind": "base",
+       "name": "unsigned char",
+       "encoding": "unsigned_char",
+       "size": 1
+      }
+     }
+    },
+    {
+     "name": "static_counter",
+     "address": 4206720,
+     "const": false,
+     "external": false,
+     "declared": "Application/main.c:13",
+     "type": {
+      "kind": "base",
+      "name": "short unsigned int",
+      "encoding": "unsigned",
+      "size": 2
+     }
+    },
+    {
+     "name": "grid",
+     "address": 4206976,
+     "const": false,
+     "external": true,
+     "declared": "Application/main.c:14",
+     "type": {
+      "kind": "array",
+      "dims": [
+       3,
+       4
+      ],
+      "element": {
+       "kind": "base",
+       "name": "float",
+       "encoding": "float",
+       "size": 4
+      }
+     }
+    },
+    {
+     "name": "raw_value",
+     "address": 4207024,
+     "const": false,
+     "external": true,
+     "declared": "Application/main.c:15",
+     "type": {
+      "kind": "union",
+      "name": "Raw_t",
+      "size": 4,
+      "declaration": false,
+      "declared": "Application/types.h:14",
+      "members": [
+       {
+        "name": "word",
+        "offset": 0,
+        "const": false,
+        "declared": "Application/types.h:14",
+        "type": {
+         "kind": "base",
+         "name": "unsigned int",
+         "encoding": "unsigned",
+         "size": 4
+        }
+       },
+       {
+        "name": "bytes",
+        "offset": 0,
+        "const": false,
+        "declared": "Application/types.h:14",
+        "type": {
+         "kind": "array",
+         "dims": [
+          4
+         ],
+         "element": {
+          "kind": "base",
+          "name": "unsigned char",
+          "encoding": "unsigned_char",
+          "size": 1
+         }
+        }
+       },
+       {
+        "name": "f",
+        "offset": 0,
+        "const": false,
+        "declared": "Application/types.h:14",
+        "type": {
+         "kind": "base",
+         "name": "float",
+         "encoding": "float",
+         "size": 4
+        }
+       }
       ]
+     }
+    }
+   ],
+   "functions": [
+    {
+     "name": "main",
+     "variables": [
+      {
+       "name": "local_static",
+       "address": 4206724,
+       "const": false,
+       "external": false,
+       "declared": "Application/main.c:19",
+       "type": {
+        "kind": "base",
+        "name": "unsigned int",
+        "encoding": "unsigned",
+        "size": 4
+       }
+      }
      ]
     }
-   },
-   {
-    "name": "pid_ptr",
-    "address": 4206712,
-    "const": false,
-    "external": true,
-    "type": {
-     "kind": "pointer",
-     "size": 8,
-     "target": {
+   ]
+  },
+  {
+   "path": "Application/control.c",
+   "variables": [
+    {
+     "name": "shared_counter",
+     "address": 4207032,
+     "const": false,
+     "external": true,
+     "declared": "Application/control.c:2",
+     "type": {
+      "kind": "base",
+      "name": "unsigned int",
+      "encoding": "unsigned",
+      "size": 4
+     }
+    },
+    {
+     "name": "speed_pid",
+     "address": 4206736,
+     "const": false,
+     "external": true,
+     "declared": "Application/control.c:3",
+     "type": {
       "kind": "struct",
       "name": "Pid_t",
       "size": 16,
+      "declaration": false,
+      "declared": "Application/types.h:5",
       "members": [
        {
         "name": "kp",
         "offset": 0,
         "const": false,
+        "declared": "Application/types.h:5",
         "type": {
          "kind": "base",
          "name": "float",
@@ -964,6 +1300,7 @@
         "name": "ki",
         "offset": 4,
         "const": false,
+        "declared": "Application/types.h:5",
         "type": {
          "kind": "base",
          "name": "float",
@@ -975,6 +1312,7 @@
         "name": "kd",
         "offset": 8,
         "const": false,
+        "declared": "Application/types.h:5",
         "type": {
          "kind": "base",
          "name": "float",
@@ -986,6 +1324,7 @@
         "name": "integral",
         "offset": 12,
         "const": false,
+        "declared": "Application/types.h:5",
         "type": {
          "kind": "base",
          "name": "float",
@@ -995,547 +1334,96 @@
        }
       ]
      }
-    }
-   },
-   {
-    "name": "float_ptr",
-    "address": 4206952,
-    "const": false,
-    "external": true,
-    "type": {
-     "kind": "pointer",
-     "size": 8,
-     "target": {
-      "kind": "base",
-      "name": "float",
-      "encoding": "float",
-      "size": 4
-     }
-    }
-   },
-   {
-    "name": "table",
-    "address": 4202496,
-    "const": true,
-    "external": true,
-    "type": {
-     "kind": "array",
-     "dims": [
-      4
-     ],
-     "element": {
-      "kind": "base",
-      "name": "unsigned char",
-      "encoding": "unsigned_char",
-      "size": 1
-     }
-    }
-   },
-   {
-    "name": "static_counter",
-    "address": 4206720,
-    "const": false,
-    "external": false,
-    "type": {
-     "kind": "base",
-     "name": "short unsigned int",
-     "encoding": "unsigned",
-     "size": 2
-    }
-   },
-   {
-    "name": "grid",
-    "address": 4206976,
-    "const": false,
-    "external": true,
-    "type": {
-     "kind": "array",
-     "dims": [
-      3,
-      4
-     ],
-     "element": {
-      "kind": "base",
-      "name": "float",
-      "encoding": "float",
-      "size": 4
-     }
-    }
-   },
-   {
-    "name": "raw_value",
-    "address": 4207024,
-    "const": false,
-    "external": true,
-    "type": {
-     "kind": "union",
-     "name": "Raw_t",
-     "size": 4,
-     "members": [
-      {
-       "name": "word",
-       "offset": 0,
-       "const": false,
-       "type": {
-        "kind": "base",
-        "name": "unsigned int",
-        "encoding": "unsigned",
-        "size": 4
-       }
-      },
-      {
-       "name": "bytes",
-       "offset": 0,
-       "const": false,
-       "type": {
-        "kind": "array",
-        "dims": [
-         4
-        ],
-        "element": {
-         "kind": "base",
-         "name": "unsigned char",
-         "encoding": "unsigned_char",
-         "size": 1
-        }
-       }
-      },
-      {
-       "name": "f",
-       "offset": 0,
-       "const": false,
-       "type": {
-        "kind": "base",
-        "name": "float",
-        "encoding": "float",
-        "size": 4
-       }
-      }
-     ]
-    }
-   }
-  ]
- },
- {
-  "path": "Application/control.c",
-  "variables": [
-   {
-    "name": "shared_counter",
-    "address": 4207032,
-    "const": false,
-    "external": true,
-    "type": {
-     "kind": "base",
-     "name": "unsigned int",
-     "encoding": "unsigned",
-     "size": 4
-    }
-   },
-   {
-    "name": "speed_pid",
-    "address": 4206736,
-    "const": false,
-    "external": true,
-    "type": {
-     "kind": "struct",
-     "name": "Pid_t",
-     "size": 16,
-     "members": [
-      {
-       "name": "kp",
-       "offset": 0,
-       "const": false,
-       "type": {
-        "kind": "base",
-        "name": "float",
-        "encoding": "float",
-        "size": 4
-       }
-      },
-      {
-       "name": "ki",
-       "offset": 4,
-       "const": false,
-       "type": {
-        "kind": "base",
-        "name": "float",
-        "encoding": "float",
-        "size": 4
-       }
-      },
-      {
-       "name": "kd",
-       "offset": 8,
-       "const": false,
-       "type": {
-        "kind": "base",
-        "name": "float",
-        "encoding": "float",
-        "size": 4
-       }
-      },
-      {
-       "name": "integral",
-       "offset": 12,
-       "const": false,
-       "type": {
-        "kind": "base",
-        "name": "float",
-        "encoding": "float",
-        "size": 4
-       }
-      }
-     ]
-    }
-   },
-   {
-    "name": "motor_ref",
-    "address": 4207040,
-    "const": false,
-    "external": true,
-    "type": {
-     "kind": "pointer",
-     "size": 8,
-     "target": {
-      "kind": "struct",
-      "name": "Motor",
-      "size": 96,
-      "members": [
-       {
-        "name": "speed",
-        "offset": 0,
-        "const": false,
-        "type": {
-         "kind": "base",
-         "name": "float",
-         "encoding": "float",
-         "size": 4
-        }
-       },
-       {
-        "name": "pole_pairs",
-        "offset": 4,
-        "const": true,
-        "type": {
-         "kind": "base",
-         "name": "short int",
-         "encoding": "signed",
-         "size": 2
-        }
-       },
-       {
-        "name": "mode",
-        "offset": 8,
-        "const": false,
-        "type": {
-         "kind": "enum",
-         "name": "Mode_t",
-         "size": 4,
-         "signed": true,
-         "items": [
-          [
-           "MODE_OFF",
-           0
-          ],
-          [
-           "MODE_IDLE",
-           1
-          ],
-          [
-           "MODE_RUN",
-           2
-          ],
-          [
-           "MODE_FAULT",
-           -1
-          ]
-         ]
-        }
-       },
-       {
-        "name": "pid",
-        "offset": 12,
-        "const": false,
-        "type": {
-         "kind": "struct",
-         "name": "Pid_t",
-         "size": 16,
-         "members": [
-          {
-           "name": "kp",
-           "offset": 0,
-           "const": false,
-           "type": {
-            "kind": "base",
-            "name": "float",
-            "encoding": "float",
-            "size": 4
-           }
-          },
-          {
-           "name": "ki",
-           "offset": 4,
-           "const": false,
-           "type": {
-            "kind": "base",
-            "name": "float",
-            "encoding": "float",
-            "size": 4
-           }
-          },
-          {
-           "name": "kd",
-           "offset": 8,
-           "const": false,
-           "type": {
-            "kind": "base",
-            "name": "float",
-            "encoding": "float",
-            "size": 4
-           }
-          },
-          {
-           "name": "integral",
-           "offset": 12,
-           "const": false,
-           "type": {
-            "kind": "base",
-            "name": "float",
-            "encoding": "float",
-            "size": 4
-           }
-          }
-         ]
-        }
-       },
-       {
-        "name": "flags",
-        "offset": 28,
-        "const": false,
-        "type": {
-         "kind": "struct",
-         "name": "Flags_t",
-         "size": 4,
-         "members": [
-          {
-           "name": "enable",
-           "offset": 0,
-           "const": false,
-           "type": {
-            "kind": "base",
-            "name": "unsigned int",
-            "encoding": "unsigned",
-            "size": 4
-           },
-           "bits": {
-            "storage": 4,
-            "lsb": 0,
-            "size": 1
-           }
-          },
-          {
-           "name": "dir",
-           "offset": 0,
-           "const": false,
-           "type": {
-            "kind": "base",
-            "name": "unsigned int",
-            "encoding": "unsigned",
-            "size": 4
-           },
-           "bits": {
-            "storage": 4,
-            "lsb": 1,
-            "size": 1
-           }
-          },
-          {
-           "name": "prescaler",
-           "offset": 0,
-           "const": false,
-           "type": {
-            "kind": "base",
-            "name": "unsigned int",
-            "encoding": "unsigned",
-            "size": 4
-           },
-           "bits": {
-            "storage": 4,
-            "lsb": 2,
-            "size": 6
-           }
-          },
-          {
-           "name": "trim",
-           "offset": 0,
-           "const": false,
-           "type": {
-            "kind": "base",
-            "name": "int",
-            "encoding": "signed",
-            "size": 4
-           },
-           "bits": {
-            "storage": 4,
-            "lsb": 8,
-            "size": 5
-           }
-          },
-          {
-           "name": "count",
-           "offset": 0,
-           "const": false,
-           "type": {
-            "kind": "base",
-            "name": "unsigned int",
-            "encoding": "unsigned",
-            "size": 4
-           },
-           "bits": {
-            "storage": 4,
-            "lsb": 16,
-            "size": 16
-           }
-          }
-         ]
-        }
-       },
-       {
-        "name": "raw",
-        "offset": 32,
-        "const": false,
-        "type": {
-         "kind": "union",
-         "name": "Raw_t",
-         "size": 4,
-         "members": [
-          {
-           "name": "word",
-           "offset": 0,
-           "const": false,
-           "type": {
-            "kind": "base",
-            "name": "unsigned int",
-            "encoding": "unsigned",
-            "size": 4
-           }
-          },
-          {
-           "name": "bytes",
-           "offset": 0,
-           "const": false,
-           "type": {
-            "kind": "array",
-            "dims": [
-             4
-            ],
-            "element": {
-             "kind": "base",
-             "name": "unsigned char",
-             "encoding": "unsigned_char",
-             "size": 1
-            }
-           }
-          },
-          {
-           "name": "f",
-           "offset": 0,
-           "const": false,
-           "type": {
-            "kind": "base",
-            "name": "float",
-            "encoding": "float",
-            "size": 4
-           }
-          }
-         ]
-        }
-       },
-       {
-        "name": "samples",
-        "offset": 36,
-        "const": false,
-        "type": {
-         "kind": "array",
-         "dims": [
-          8
-         ],
-         "element": {
+    },
+    {
+     "name": "motor_ref",
+     "address": 4207040,
+     "const": false,
+     "external": true,
+     "declared": "Application/control.c:4",
+     "type": {
+      "kind": "pointer",
+      "size": 8,
+      "const": false,
+      "target": {
+       "kind": "struct",
+       "name": "Motor",
+       "size": 96,
+       "declaration": false,
+       "declared": "Application/types.h:15",
+       "members": [
+        {
+         "name": "speed",
+         "offset": 0,
+         "const": false,
+         "declared": "Application/types.h:16",
+         "type": {
           "kind": "base",
-          "name": "short unsigned int",
-          "encoding": "unsigned",
+          "name": "float",
+          "encoding": "float",
+          "size": 4
+         }
+        },
+        {
+         "name": "pole_pairs",
+         "offset": 4,
+         "const": true,
+         "declared": "Application/types.h:17",
+         "type": {
+          "kind": "base",
+          "name": "short int",
+          "encoding": "signed",
           "size": 2
          }
-        }
-       },
-       {
-        "name": "matrix",
-        "offset": 52,
-        "const": false,
-        "type": {
-         "kind": "array",
-         "dims": [
-          2,
-          3
-         ],
-         "element": {
-          "kind": "base",
-          "name": "signed char",
-          "encoding": "signed_char",
-          "size": 1
+        },
+        {
+         "name": "mode",
+         "offset": 8,
+         "const": false,
+         "declared": "Application/types.h:18",
+         "type": {
+          "kind": "enum",
+          "name": "Mode_t",
+          "size": 4,
+          "signed": true,
+          "items": [
+           [
+            "MODE_OFF",
+            0
+           ],
+           [
+            "MODE_IDLE",
+            1
+           ],
+           [
+            "MODE_RUN",
+            2
+           ],
+           [
+            "MODE_FAULT",
+            -1
+           ]
+          ],
+          "declared": "Application/types.h:3"
          }
-        }
-       },
-       {
-        "name": "anon",
-        "offset": 58,
-        "const": false,
-        "type": {
-         "kind": "struct",
-         "name": "Motor_anon",
-         "size": 4,
-         "members": [
-          {
-           "name": "a",
-           "offset": 0,
-           "const": false,
-           "type": {
-            "kind": "base",
-            "name": "unsigned char",
-            "encoding": "unsigned_char",
-            "size": 1
-           }
-          },
-          {
-           "name": "b",
-           "offset": 2,
-           "const": false,
-           "type": {
-            "kind": "base",
-            "name": "short unsigned int",
-            "encoding": "unsigned",
-            "size": 2
-           }
-          }
-         ]
-        }
-       },
-       {
-        "name": "active_pid",
-        "offset": 64,
-        "const": false,
-        "type": {
-         "kind": "pointer",
-         "size": 8,
-         "target": {
+        },
+        {
+         "name": "pid",
+         "offset": 12,
+         "const": false,
+         "declared": "Application/types.h:19",
+         "type": {
           "kind": "struct",
           "name": "Pid_t",
           "size": 16,
+          "declaration": false,
+          "declared": "Application/types.h:5",
           "members": [
            {
             "name": "kp",
             "offset": 0,
             "const": false,
+            "declared": "Application/types.h:5",
             "type": {
              "kind": "base",
              "name": "float",
@@ -1547,6 +1435,7 @@
             "name": "ki",
             "offset": 4,
             "const": false,
+            "declared": "Application/types.h:5",
             "type": {
              "kind": "base",
              "name": "float",
@@ -1558,6 +1447,7 @@
             "name": "kd",
             "offset": 8,
             "const": false,
+            "declared": "Application/types.h:5",
             "type": {
              "kind": "base",
              "name": "float",
@@ -1569,6 +1459,7 @@
             "name": "integral",
             "offset": 12,
             "const": false,
+            "declared": "Application/types.h:5",
             "type": {
              "kind": "base",
              "name": "float",
@@ -1578,93 +1469,455 @@
            }
           ]
          }
+        },
+        {
+         "name": "flags",
+         "offset": 28,
+         "const": false,
+         "declared": "Application/types.h:20",
+         "type": {
+          "kind": "struct",
+          "name": "Flags_t",
+          "size": 4,
+          "declaration": false,
+          "declared": "Application/types.h:6",
+          "members": [
+           {
+            "name": "enable",
+            "offset": 0,
+            "const": false,
+            "declared": "Application/types.h:7",
+            "type": {
+             "kind": "base",
+             "name": "unsigned int",
+             "encoding": "unsigned",
+             "size": 4
+            },
+            "bits": {
+             "storage": 4,
+             "lsb": 0,
+             "size": 1
+            }
+           },
+           {
+            "name": "dir",
+            "offset": 0,
+            "const": false,
+            "declared": "Application/types.h:8",
+            "type": {
+             "kind": "base",
+             "name": "unsigned int",
+             "encoding": "unsigned",
+             "size": 4
+            },
+            "bits": {
+             "storage": 4,
+             "lsb": 1,
+             "size": 1
+            }
+           },
+           {
+            "name": "prescaler",
+            "offset": 0,
+            "const": false,
+            "declared": "Application/types.h:9",
+            "type": {
+             "kind": "base",
+             "name": "unsigned int",
+             "encoding": "unsigned",
+             "size": 4
+            },
+            "bits": {
+             "storage": 4,
+             "lsb": 2,
+             "size": 6
+            }
+           },
+           {
+            "name": "trim",
+            "offset": 0,
+            "const": false,
+            "declared": "Application/types.h:10",
+            "type": {
+             "kind": "base",
+             "name": "int",
+             "encoding": "signed",
+             "size": 4
+            },
+            "bits": {
+             "storage": 4,
+             "lsb": 8,
+             "size": 5
+            }
+           },
+           {
+            "name": "count",
+            "offset": 0,
+            "const": false,
+            "declared": "Application/types.h:12",
+            "type": {
+             "kind": "base",
+             "name": "unsigned int",
+             "encoding": "unsigned",
+             "size": 4
+            },
+            "bits": {
+             "storage": 4,
+             "lsb": 16,
+             "size": 16
+            }
+           }
+          ]
+         }
+        },
+        {
+         "name": "raw",
+         "offset": 32,
+         "const": false,
+         "declared": "Application/types.h:21",
+         "type": {
+          "kind": "union",
+          "name": "Raw_t",
+          "size": 4,
+          "declaration": false,
+          "declared": "Application/types.h:14",
+          "members": [
+           {
+            "name": "word",
+            "offset": 0,
+            "const": false,
+            "declared": "Application/types.h:14",
+            "type": {
+             "kind": "base",
+             "name": "unsigned int",
+             "encoding": "unsigned",
+             "size": 4
+            }
+           },
+           {
+            "name": "bytes",
+            "offset": 0,
+            "const": false,
+            "declared": "Application/types.h:14",
+            "type": {
+             "kind": "array",
+             "dims": [
+              4
+             ],
+             "element": {
+              "kind": "base",
+              "name": "unsigned char",
+              "encoding": "unsigned_char",
+              "size": 1
+             }
+            }
+           },
+           {
+            "name": "f",
+            "offset": 0,
+            "const": false,
+            "declared": "Application/types.h:14",
+            "type": {
+             "kind": "base",
+             "name": "float",
+             "encoding": "float",
+             "size": 4
+            }
+           }
+          ]
+         }
+        },
+        {
+         "name": "samples",
+         "offset": 36,
+         "const": false,
+         "declared": "Application/types.h:22",
+         "type": {
+          "kind": "array",
+          "dims": [
+           8
+          ],
+          "element": {
+           "kind": "base",
+           "name": "short unsigned int",
+           "encoding": "unsigned",
+           "size": 2
+          }
+         }
+        },
+        {
+         "name": "matrix",
+         "offset": 52,
+         "const": false,
+         "declared": "Application/types.h:23",
+         "type": {
+          "kind": "array",
+          "dims": [
+           2,
+           3
+          ],
+          "element": {
+           "kind": "base",
+           "name": "signed char",
+           "encoding": "signed_char",
+           "size": 1
+          }
+         }
+        },
+        {
+         "name": "anon",
+         "offset": 58,
+         "const": false,
+         "declared": "Application/types.h:24",
+         "type": {
+          "kind": "struct",
+          "name": "Motor_anon",
+          "size": 4,
+          "declaration": false,
+          "declared": "Application/types.h:24",
+          "members": [
+           {
+            "name": "a",
+            "offset": 0,
+            "const": false,
+            "declared": "Application/types.h:24",
+            "type": {
+             "kind": "base",
+             "name": "unsigned char",
+             "encoding": "unsigned_char",
+             "size": 1
+            }
+           },
+           {
+            "name": "b",
+            "offset": 2,
+            "const": false,
+            "declared": "Application/types.h:24",
+            "type": {
+             "kind": "base",
+             "name": "short unsigned int",
+             "encoding": "unsigned",
+             "size": 2
+            }
+           }
+          ]
+         }
+        },
+        {
+         "name": "active_pid",
+         "offset": 64,
+         "const": false,
+         "declared": "Application/types.h:25",
+         "type": {
+          "kind": "pointer",
+          "size": 8,
+          "const": false,
+          "target": {
+           "kind": "struct",
+           "name": "Pid_t",
+           "size": 16,
+           "declaration": false,
+           "declared": "Application/types.h:5",
+           "members": [
+            {
+             "name": "kp",
+             "offset": 0,
+             "const": false,
+             "declared": "Application/types.h:5",
+             "type": {
+              "kind": "base",
+              "name": "float",
+              "encoding": "float",
+              "size": 4
+             }
+            },
+            {
+             "name": "ki",
+             "offset": 4,
+             "const": false,
+             "declared": "Application/types.h:5",
+             "type": {
+              "kind": "base",
+              "name": "float",
+              "encoding": "float",
+              "size": 4
+             }
+            },
+            {
+             "name": "kd",
+             "offset": 8,
+             "const": false,
+             "declared": "Application/types.h:5",
+             "type": {
+              "kind": "base",
+              "name": "float",
+              "encoding": "float",
+              "size": 4
+             }
+            },
+            {
+             "name": "integral",
+             "offset": 12,
+             "const": false,
+             "declared": "Application/types.h:5",
+             "type": {
+              "kind": "base",
+              "name": "float",
+              "encoding": "float",
+              "size": 4
+             }
+            }
+           ]
+          }
+         }
+        },
+        {
+         "name": "callback",
+         "offset": 72,
+         "const": false,
+         "declared": "Application/types.h:26",
+         "type": {
+          "kind": "pointer",
+          "size": 8,
+          "const": false,
+          "target": {
+           "kind": "function"
+          }
+         }
+        },
+        {
+         "name": "name",
+         "offset": 80,
+         "const": false,
+         "declared": "Application/types.h:27",
+         "type": {
+          "kind": "array",
+          "dims": [
+           12
+          ],
+          "element": {
+           "kind": "base",
+           "name": "char",
+           "encoding": "signed_char",
+           "size": 1
+          }
+         }
+        }
+       ]
+      }
+     }
+    },
+    {
+     "name": "pair",
+     "address": 4207048,
+     "const": false,
+     "external": true,
+     "declared": "Application/control.c:6",
+     "type": {
+      "kind": "struct",
+      "name": "Pair_t",
+      "size": 4,
+      "declaration": false,
+      "declared": "Application/control.c:5",
+      "members": [
+       {
+        "name": "a",
+        "offset": 0,
+        "const": false,
+        "declared": "Application/control.c:5",
+        "type": {
+         "kind": "base",
+         "name": "unsigned char",
+         "encoding": "unsigned_char",
+         "size": 1
         }
        },
        {
-        "name": "callback",
-        "offset": 72,
+        "name": "b",
+        "offset": 2,
         "const": false,
+        "declared": "Application/control.c:5",
         "type": {
-         "kind": "pointer",
-         "size": 8,
-         "target": {
-          "kind": "function"
-         }
-        }
-       },
-       {
-        "name": "name",
-        "offset": 80,
-        "const": false,
-        "type": {
-         "kind": "array",
-         "dims": [
-          12
-         ],
-         "element": {
-          "kind": "base",
-          "name": "char",
-          "encoding": "signed_char",
-          "size": 1
-         }
+         "kind": "base",
+         "name": "short unsigned int",
+         "encoding": "unsigned",
+         "size": 2
         }
        }
       ]
      }
     }
-   },
-   {
-    "name": "pair",
-    "address": 4207048,
-    "const": false,
-    "external": true,
-    "type": {
-     "kind": "struct",
-     "name": "Pair_t",
-     "size": 4,
-     "members": [
-      {
-       "name": "a",
-       "offset": 0,
-       "const": false,
-       "type": {
-        "kind": "base",
-        "name": "unsigned char",
-        "encoding": "unsigned_char",
-        "size": 1
-       }
-      },
-      {
-       "name": "b",
-       "offset": 2,
-       "const": false,
-       "type": {
-        "kind": "base",
-        "name": "short unsigned int",
-        "encoding": "unsigned",
-        "size": 2
-       }
-      }
-     ]
+   ],
+   "functions": []
+  },
+  {
+   "path": "Drivers/hal.c",
+   "variables": [
+    {
+     "name": "hal_tick",
+     "address": 4207052,
+     "const": false,
+     "external": true,
+     "declared": "Drivers/hal.c:2",
+     "type": {
+      "kind": "base",
+      "name": "unsigned int",
+      "encoding": "unsigned",
+      "size": 4
+     }
     }
-   }
-  ]
- },
- {
-  "path": "Drivers/hal.c",
-  "variables": [
-   {
-    "name": "hal_tick",
-    "address": 4207052,
-    "const": false,
-    "external": true,
-    "type": {
-     "kind": "base",
-     "name": "unsigned int",
-     "encoding": "unsigned",
-     "size": 4
-    }
-   }
-  ]
- }
-]
+   ],
+   "functions": []
+  }
+ ],
+ "types": [
+  {
+   "kind": "struct",
+   "name": "Motor",
+   "size": 96,
+   "declared": "Application/types.h:15"
+  },
+  {
+   "kind": "enum",
+   "name": "Mode_t",
+   "size": 4,
+   "declared": "Application/types.h:3"
+  },
+  {
+   "kind": "struct",
+   "name": "Pid_t",
+   "size": 16,
+   "declared": "Application/types.h:5"
+  },
+  {
+   "kind": "struct",
+   "name": "Flags_t",
+   "size": 4,
+   "declared": "Application/types.h:6"
+  },
+  {
+   "kind": "union",
+   "name": "Raw_t",
+   "size": 4,
+   "declared": "Application/types.h:14"
+  },
+  {
+   "kind": "struct",
+   "name": "Motor_anon",
+   "size": 4,
+   "declared": "Application/types.h:24"
+  },
+  {
+   "kind": "enum",
+   "name": "Led_t",
+   "size": 4,
+   "declared": "Application/types.h:4"
+  },
+  {
+   "kind": "struct",
+   "name": "Pair_t",
+   "size": 4,
+   "declared": "Application/control.c:5"
+  }
+ ]
+}
