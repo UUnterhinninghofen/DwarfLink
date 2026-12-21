@@ -8,23 +8,31 @@ namespace DwarfLink.Model.Tests;
 /// <summary>Compares the models with the symbol tables, which the linker writes independently of the debug information.</summary>
 public sealed class SymbolTableTests
 {
-    /// <summary>The variables that other units can refer to are the global data symbols of the ELF file, with the same address and size.</summary>
+    /// <summary>Every data symbol of the ELF file is a variable of the model with the same address and size, and the other way round.</summary>
     /// <param name="name">The name of the ELF file.</param>
     [Theory]
     [MemberData(nameof(TestFirmware.GetNames), MemberType = typeof(TestFirmware))]
-    public void ExternalVariablesEqualGlobalSymbols(string name)
+    public void VariablesEqualDataSymbols(string name)
     {
         using ElfFile elf = ElfFile.Open(TestFirmware.GetPath(name + ".elf"));
         SymbolTableSection table = Assert.IsType<SymbolTableSection>(elf.GetSectionByName(".symtab"));
-        IEnumerable<string> expected = table.EnumerateSymbols()
-            .Where(symbol => symbol.Type == SymbolType.DataObject && symbol.Binding == SymbolBinding.Global)
-            .Select(symbol => $"{symbol.Name} at 0x{symbol.Value:x}, {symbol.Size} bytes");
+        SortedSet<string> expected = new SortedSet<string>();
+        foreach (ElfSymbol symbol in table.EnumerateSymbols())
+        {
+            if (symbol.Type == SymbolType.DataObject)
+            {
+                // Compilers append a number to static locals (gcc) or prepend the function (clang).
+                string symbolName = symbol.Name.Split('.').First(part => part.Length > 0 && !functionNames.Contains(part));
+                expected.Add($"{symbolName} at 0x{symbol.Value:x}, {symbol.Size} bytes");
+            }
+        }
 
         FirmwareModel model = TestFirmware.Load(name);
-        IEnumerable<string> actual = model.Units.SelectMany(unit => unit.Variables)
-            .Where(variable => variable.IsExternal)
-            .Select(variable => $"{variable.Name} at 0x{variable.Address:x}, {variable.Type.Size} bytes");
+        IEnumerable<Variable> variables = model.Units.SelectMany(unit => unit.Variables.Concat(unit.Functions.SelectMany(function => function.StaticLocals)));
+        SortedSet<string> actual = new SortedSet<string>(variables.Select(variable => $"{variable.Name} at 0x{variable.Address:x}, {variable.Type.Size} bytes"));
 
-        Assert.Equal(expected.Order(), actual.Order());
+        Assert.Equal(expected, actual);
     }
+
+    private static readonly HashSet<string> functionNames = new HashSet<string> { "main", "use", "count_up" };
 }

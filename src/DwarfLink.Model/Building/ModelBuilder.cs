@@ -8,6 +8,8 @@ namespace DwarfLink.Model;
 internal sealed class ModelBuilder
 {
     private readonly ElfFile elf;
+    private readonly ModelOptions options;
+    private readonly SourceLocationReader locations = new SourceLocationReader();
     private readonly TypeBuilder types;
 
     // The variables of the current unit, to read each only once.
@@ -15,10 +17,12 @@ internal sealed class ModelBuilder
 
     /// <summary>Initializes the builder.</summary>
     /// <param name="elf">The ELF file, which must have debug information.</param>
-    internal ModelBuilder(ElfFile elf)
+    /// <param name="options">What to include.</param>
+    internal ModelBuilder(ElfFile elf, ModelOptions options)
     {
         this.elf = elf;
-        types = new TypeBuilder(elf.IsLittleEndian);
+        this.options = options;
+        types = new TypeBuilder(elf.IsLittleEndian, locations);
     }
 
     /// <summary>Reads all units.</summary>
@@ -35,12 +39,14 @@ internal sealed class ModelBuilder
             }
         }
 
+        TypeMerger merger = new TypeMerger(types.Types);
+        List<FirmwareUnit> mergedUnits = units.ConvertAll(unit => Merge(unit, merger));
         return new FirmwareModel
         {
             IsLittleEndian = elf.IsLittleEndian,
             AddressSize = elf.ElfClass == ElfClass.Elf64 ? 8 : 4,
-            Units = units,
-            Types = [],
+            Units = mergedUnits,
+            Types = CollectNamedTypes(mergedUnits),
         };
     }
 
@@ -48,26 +54,25 @@ internal sealed class ModelBuilder
     {
         knownVariables.Clear();
         List<Variable> variables = new List<Variable>();
+        List<FunctionScope> functions = new List<FunctionScope>();
         foreach (DebugInfoEntry die in unit.GetTopDie().EnumerateChildren())
         {
             if (die.Tag == DwarfTag.Variable)
             {
                 AddVariable(die, variables);
             }
+            else if (die.Tag == DwarfTag.Subprogram && options.IncludeStaticLocals)
+            {
+                AddFunction(die, functions, variables);
+            }
         }
 
         return new FirmwareUnit
         {
-            File = GetFile(unit),
+            File = SourceLocationReader.GetUnitFile(unit),
             Variables = variables,
-            Functions = [],
+            Functions = functions,
         };
-    }
-
-    private static SourceFile GetFile(CompileUnit unit)
-    {
-        DebugInfoEntry top = unit.GetTopDie();
-        return SourcePath.CreateFile(top.GetText(DwarfAttributeName.CompDir) ?? string.Empty, top.GetText(DwarfAttributeName.Name) ?? string.Empty);
     }
 
     private void AddVariable(DebugInfoEntry die, List<Variable> variables)
@@ -78,6 +83,7 @@ internal sealed class ModelBuilder
             return;
         }
 
+        // The abstract and the concrete instance of an inlined function can both have the static local.
         if (!knownVariables.Add((name, address)))
         {
             return;
@@ -91,7 +97,126 @@ internal sealed class ModelBuilder
             Type = resolved.Type,
             IsConst = resolved.IsConst,
             IsExternal = die.HasFlag(DwarfAttributeName.External),
-            Location = null,
+            Location = locations.GetLocation(die),
         });
+    }
+
+    private void AddFunction(DebugInfoEntry die, List<FunctionScope> functions, List<Variable> unitVariables)
+    {
+        if (die.GetName() is not string name)
+        {
+            // clang puts the static locals of a function that is inlined everywhere into an entry
+            // without a name or a link to the function. They are kept as variables of the unit.
+            AddStaticLocals(die, unitVariables);
+            return;
+        }
+
+        int index = functions.FindIndex(function => function.Name == name);
+        List<Variable> staticLocals = index < 0 ? new List<Variable>() : new List<Variable>(functions[index].StaticLocals);
+        AddStaticLocals(die, staticLocals);
+        if (staticLocals.Count == 0)
+        {
+            return;
+        }
+
+        FunctionScope function = new FunctionScope { Name = name, StaticLocals = staticLocals };
+        if (index < 0)
+        {
+            functions.Add(function);
+        }
+        else
+        {
+            functions[index] = function;
+        }
+    }
+
+    private void AddStaticLocals(DebugInfoEntry scope, List<Variable> variables)
+    {
+        foreach (DebugInfoEntry die in scope.EnumerateChildren())
+        {
+            if (die.Tag == DwarfTag.Variable)
+            {
+                AddVariable(die, variables);
+            }
+            else if (die.Tag == DwarfTag.LexicalBlock)
+            {
+                AddStaticLocals(die, variables);
+            }
+        }
+    }
+
+    private static FirmwareUnit Merge(FirmwareUnit unit, TypeMerger merger)
+    {
+        List<FunctionScope> functions = new List<FunctionScope>();
+        foreach (FunctionScope function in unit.Functions)
+        {
+            functions.Add(new FunctionScope { Name = function.Name, StaticLocals = Merge(function.StaticLocals, merger) });
+        }
+
+        return new FirmwareUnit { File = unit.File, Variables = Merge(unit.Variables, merger), Functions = functions };
+    }
+
+    private static List<Variable> Merge(IReadOnlyList<Variable> variables, TypeMerger merger)
+    {
+        List<Variable> merged = new List<Variable>(variables.Count);
+        foreach (Variable variable in variables)
+        {
+            merged.Add(variable with { Type = merger.GetMerged(variable.Type) });
+        }
+
+        return merged;
+    }
+
+    private static List<NamedType> CollectNamedTypes(List<FirmwareUnit> units)
+    {
+        List<NamedType> namedTypes = new List<NamedType>();
+        HashSet<ModelType> visited = new HashSet<ModelType>();
+        foreach (FirmwareUnit unit in units)
+        {
+            foreach (Variable variable in unit.Variables)
+            {
+                CollectNamedTypes(variable.Type, visited, namedTypes);
+            }
+
+            foreach (FunctionScope function in unit.Functions)
+            {
+                foreach (Variable variable in function.StaticLocals)
+                {
+                    CollectNamedTypes(variable.Type, visited, namedTypes);
+                }
+            }
+        }
+
+        return namedTypes;
+    }
+
+    private static void CollectNamedTypes(ModelType type, HashSet<ModelType> visited, List<NamedType> namedTypes)
+    {
+        if (!visited.Add(type))
+        {
+            return;
+        }
+
+        if (type is NamedType named)
+        {
+            namedTypes.Add(named);
+        }
+
+        switch (type)
+        {
+            case PointerType pointer:
+                CollectNamedTypes(pointer.Target, visited, namedTypes);
+                break;
+            case ArrayType array:
+                CollectNamedTypes(array.Element, visited, namedTypes);
+                break;
+            case CompositeType composite:
+                foreach (CompositeMember member in composite.Members)
+                {
+                    CollectNamedTypes(member.Type, visited, namedTypes);
+                }
+
+                break;
+        }
     }
 }

@@ -14,7 +14,10 @@ classDiagram
         +int AddressSize
         +IReadOnlyList~FirmwareUnit~ Units
         +IReadOnlyList~NamedType~ Types
-        +Load(string path)$ FirmwareModel
+        +Load(string path, ModelOptions? options)$ FirmwareModel
+    }
+    class ModelOptions {
+        +bool IncludeStaticLocals
     }
     class ModelException
     class FirmwareUnit {
@@ -115,6 +118,7 @@ classDiagram
 
     FirmwareModel *-- FirmwareUnit
     FirmwareModel o-- NamedType
+    FirmwareModel ..> ModelOptions
     FirmwareModel ..> ModelException
     FirmwareUnit *-- Variable
     FirmwareUnit *-- FunctionScope
@@ -132,3 +136,11 @@ classDiagram
     CompositeMember --> ModelType
     CompositeMember --> BitField
 ```
+
+## How the model is built
+
+`ModelBuilder` (internal) reads the units and their variables, `VariableLocation`
+decodes the addresses, `TypeBuilder` builds one type per type entry of the debug
+information, and `SourceLocationReader` resolves the declaring files. Every unit
+has its own copy of the types of a header; at the end `TypeMerger` merges equal
+types, so that types can be compared by reference.

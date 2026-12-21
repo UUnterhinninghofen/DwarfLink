@@ -6,11 +6,13 @@ namespace DwarfLink.Model;
 
 /// <summary>Builds the types of a model from their debugging information entries.</summary>
 /// <remarks>
-/// Implements the type rules of <c>PLAN.md</c>, section 6. Every unit has its own copy of the types of a header.
+/// Implements the type rules of <c>PLAN.md</c>, section 6. Every unit has its own copy of the types of a header;
+/// <see cref="TypeMerger"/> merges them afterwards.
 /// </remarks>
 internal sealed class TypeBuilder
 {
     private readonly bool isLittleEndian;
+    private readonly SourceLocationReader locations;
 
     // By unit kind and offset: type units have offsets in a section of their own before DWARF 5.
     private readonly Dictionary<(bool IsTypeUnit, ulong Offset), ModelType> typesByDie = new Dictionary<(bool IsTypeUnit, ulong Offset), ModelType>();
@@ -21,10 +23,15 @@ internal sealed class TypeBuilder
 
     /// <summary>Initializes the builder.</summary>
     /// <param name="isLittleEndian">The byte order of the target.</param>
-    internal TypeBuilder(bool isLittleEndian)
+    /// <param name="locations">The reader for source locations.</param>
+    internal TypeBuilder(bool isLittleEndian, SourceLocationReader locations)
     {
         this.isLittleEndian = isLittleEndian;
+        this.locations = locations;
     }
+
+    /// <summary>All types built so far.</summary>
+    internal IReadOnlyCollection<ModelType> Types => typesByDie.Values;
 
     /// <summary>Follows the type of a variable, member, element or target through typedefs and qualifiers.</summary>
     /// <param name="user">The entry with the <c>DW_AT_type</c> attribute.</param>
@@ -118,13 +125,14 @@ internal sealed class TypeBuilder
         };
     }
 
-    private static CompositeType CreateComposite(DebugInfoEntry die, string? nameHint)
+    private CompositeType CreateComposite(DebugInfoEntry die, string? nameHint)
     {
         string? name = die.GetName() ?? nameHint;
         bool isIncomplete = die.HasFlag(DwarfAttributeName.Declaration);
+        SourceLocation? location = locations.GetLocation(die);
         return die.Tag == DwarfTag.UnionType
-            ? new UnionType(name, GetSize(die), isIncomplete, null)
-            : new StructType(name, GetSize(die), isIncomplete, null);
+            ? new UnionType(name, GetSize(die), isIncomplete, location)
+            : new StructType(name, GetSize(die), isIncomplete, location);
     }
 
     private List<CompositeMember> ReadMembers(DebugInfoEntry die, string? parentName)
@@ -168,7 +176,7 @@ internal sealed class TypeBuilder
             IsConst = resolved.IsConst,
             Offset = offset,
             BitField = bitField,
-            Location = null,
+            Location = locations.GetLocation(die),
         };
     }
 
@@ -211,7 +219,7 @@ internal sealed class TypeBuilder
         }
 
         string? name = die.GetName() ?? nameHint;
-        return new EnumType(name, size, isSigned, enumerators, die.HasFlag(DwarfAttributeName.Declaration), null);
+        return new EnumType(name, size, isSigned, enumerators, die.HasFlag(DwarfAttributeName.Declaration), locations.GetLocation(die));
     }
 
     private ArrayType BuildArray(DebugInfoEntry die, string? nameHint)
