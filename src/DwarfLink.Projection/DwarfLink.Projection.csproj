@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Target framework, language version, nullability and analyzer rules come
+       from Directory.Build.props in the repository root (PLAN.md, section 8). -->
+  <PropertyGroup>
+    <RootNamespace>DwarfLink.Projection</RootNamespace>
+    <AssemblyName>DwarfLink.Projection</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\DwarfLink.Model\DwarfLink.Model.csproj" />
+  </ItemGroup>
+
+</Project>

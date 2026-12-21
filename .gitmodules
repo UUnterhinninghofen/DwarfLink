@@ -1,0 +1,4 @@
+[submodule "external/ElfTools.NET"]
+	path = external/ElfTools.NET
+	url = ../ElfTools.NET.git
+	branch = port
