@@ -8,7 +8,7 @@ namespace DwarfLink.Model;
 internal sealed class ModelBuilder
 {
     private readonly ElfFile elf;
-    private readonly TypeBuilder types = new TypeBuilder();
+    private readonly TypeBuilder types;
 
     // The variables of the current unit, to read each only once.
     private readonly HashSet<(string Name, ulong Address)> knownVariables = new HashSet<(string Name, ulong Address)>();
@@ -18,6 +18,7 @@ internal sealed class ModelBuilder
     internal ModelBuilder(ElfFile elf)
     {
         this.elf = elf;
+        types = new TypeBuilder(elf.IsLittleEndian);
     }
 
     /// <summary>Reads all units.</summary>
@@ -82,7 +83,7 @@ internal sealed class ModelBuilder
             return;
         }
 
-        ResolvedType resolved = types.ResolveTypeOf(die);
+        ResolvedType resolved = types.ResolveTypeOf(die, name + "_t");
         variables.Add(new Variable
         {
             Name = name,

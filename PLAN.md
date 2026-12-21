@@ -386,7 +386,7 @@ SymbolInfo info = Firmware.Symbols["main.motor.speed"];
   XML docs; UML class diagram in `docs/`.
 - [x] 1.2 Model builder over ElfTools: variables and locations (`DW_OP_addr`,
   `DW_OP_addrx`), specification and abstract origin, type chain.
-- [ ] 1.3 Structs, unions, bit fields (both encodings), arrays, enums
+- [x] 1.3 Structs, unions, bit fields (both encodings), arrays, enums
   (sign extension), pointers, function pointers.
 - [ ] 1.4 Static locals; deduplication; declaring file of types.
 - [ ] 1.5 Tests against `testfirmware/expected/*.json` for all three ELFs.
@@ -494,3 +494,6 @@ SymbolInfo info = Firmware.Symbols["main.motor.speed"];
   New test ELFs `edge_*` for these cases; in the old expected files the only
   changed fact is `table`, now `const`. Units have the source file as written
   by the compiler, with paths computed independently of the platform.
+- 2026-12-21 – 1.3 – Structs, unions, bit fields (`BitFieldLayout`), arrays,
+  enums and pointers in `TypeBuilder`. The sizes of all external variables are
+  compared with the ELF symbol tables, which do not depend on DWARF.
