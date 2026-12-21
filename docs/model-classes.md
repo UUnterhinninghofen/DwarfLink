@@ -1,7 +1,7 @@
 # Class diagram: DwarfLink.Model
 
 The model has the facts of the debug information with the original C names
-(`PLAN.md`, sections 2 and 6).
+(`PLAN.md`, sections 2 and 6). `FirmwareModel.Load` reads it from an ELF file.
 `ClassDiagramTests` checks that the diagram shows every public type and the
 inheritance between them.
 
@@ -14,7 +14,9 @@ classDiagram
         +int AddressSize
         +IReadOnlyList~FirmwareUnit~ Units
         +IReadOnlyList~NamedType~ Types
+        +Load(string path)$ FirmwareModel
     }
+    class ModelException
     class FirmwareUnit {
         +SourceFile File
         +IReadOnlyList~Variable~ Variables
@@ -113,6 +115,7 @@ classDiagram
 
     FirmwareModel *-- FirmwareUnit
     FirmwareModel o-- NamedType
+    FirmwareModel ..> ModelException
     FirmwareUnit *-- Variable
     FirmwareUnit *-- FunctionScope
     FirmwareUnit --> SourceFile

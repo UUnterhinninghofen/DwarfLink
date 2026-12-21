@@ -1,5 +1,5 @@
 """Prototype of the DwarfLink model builder (needs pyelftools >= 0.31). Reference for the C# port, not part of the product."""
-import sys, json
+import sys, posixpath
 from elftools.elf.elffile import ELFFile
 
 ENC = {1: 'address', 2: 'bool', 4: 'float', 5: 'signed', 6: 'signed_char', 7: 'unsigned', 8: 'unsigned_char', 0x10: 'utf'}
@@ -19,17 +19,73 @@ def uleb(data, pos):
             return result, pos
 
 
+def owner(die, name):
+    """The DIE that carries the attribute: the DIE itself or the declaration or abstract instance it completes."""
+    for _ in range(8):
+        if name in die.attributes:
+            return die
+        for link in ('DW_AT_specification', 'DW_AT_abstract_origin'):
+            if link in die.attributes:
+                die = die.get_DIE_from_attribute(link)
+                break
+        else:
+            return None
+    return None
+
+
+def relative(directory, path):
+    """path relative to directory; absolute if only the root is common (headers of the compiler)."""
+    if not directory or not path.startswith('/') or path.split('/')[1] != directory.split('/')[1]:
+        return path
+    return posixpath.relpath(path, directory)
+
+
 class Builder:
     def __init__(self, elf):
         self.le = elf.little_endian
         self.dwarf = elf.get_dwarf_info()
-        self.types = {}      # signature -> type dict
-        self.by_die = {}     # (die offset) -> type dict
+        self.files = {}      # (kind of unit, CU offset) -> list of source paths
+        self.by_die = {}     # (kind of unit, DIE offset) -> type dict
         self.units = []
 
     def name_of(self, die):
-        n = attr(die, 'DW_AT_name')
-        return n.decode() if n else None
+        d = owner(die, 'DW_AT_name')
+        return attr(d, 'DW_AT_name').decode() if d else None
+
+    def file_table(self, cu):
+        """The source files of a CU by the index that DW_AT_decl_file uses."""
+        key = (type(cu).__name__, cu.cu_offset)
+        if key in self.files:
+            return self.files[key]
+        comp_dir = (attr(cu.get_top_DIE(), 'DW_AT_comp_dir') or b'').decode()
+        program = self.dwarf.line_program_for_CU(cu) if type(cu).__name__ == 'CompileUnit' else None
+        files = []
+        if program is not None:
+            h = program.header
+            v5 = h['version'] >= 5   # counts from 0, directory 0 is the compilation directory
+            if not v5:
+                files.append(None)
+            for f in h['file_entry']:
+                i = f['dir_index'] if v5 else f['dir_index'] - 1
+                d = h['include_directory'][i].decode() if i >= 0 else ''
+                files.append(relative(comp_dir, posixpath.normpath(posixpath.join(comp_dir, d, f['name'].decode()))))
+        self.files[key] = files
+        return files
+
+    def declared_at(self, die):
+        """'file:line' of the declaration."""
+        d = owner(die, 'DW_AT_decl_file')
+        if d is None:
+            return None
+        files = self.file_table(d.cu)
+        index = attr(d, 'DW_AT_decl_file')
+        if index >= len(files) or files[index] is None:
+            return None
+        return '%s:%d' % (files[index], attr(owner(die, 'DW_AT_decl_line'), 'DW_AT_decl_line'))
+
+    def resolve_type_of(self, die, hint):
+        d = owner(die, 'DW_AT_type')
+        return self.resolve(d.get_DIE_from_attribute('DW_AT_type') if d else None, hint)
 
     def resolve(self, die, hint):
         """Returns (type, is_const) for a type DIE, following typedefs and qualifiers."""
@@ -46,10 +102,11 @@ class Builder:
             die = die.get_DIE_from_attribute('DW_AT_type') if 'DW_AT_type' in die.attributes else None
         if die is None:
             return {'kind': 'void'}, const
-        return self.build(die, typedef_name or hint), const
+        t = self.build(die, typedef_name or hint)
+        return t, const or t.get('const_elements', False)
 
     def build(self, die, name_hint):
-        key = (die.cu.cu_offset, die.offset)
+        key = (type(die.cu).__name__, die.offset)   # type units have a section of their own before DWARF 5
         if key in self.by_die:
             return self.by_die[key]
         tag = die.tag
@@ -66,24 +123,23 @@ class Builder:
                 if c.tag == 'DW_TAG_enumerator':
                     a = c.attributes['DW_AT_const_value']
                     v = a.value
-                    if a.form.startswith('DW_FORM_data') and signed:
-                        bits = int(a.form[len('DW_FORM_data'):]) * 8
-                        if v >= 1 << (bits - 1):
-                            v -= 1 << bits
+                    if signed and size and v >= 1 << (size * 8 - 1):   # stored without its sign
+                        v -= 1 << (size * 8)
                     if v < 0:
                         signed = True
                     items.append((self.name_of(c), v))
-            t = {'kind': 'enum', 'name': self.name_of(die) or name_hint, 'size': size, 'signed': signed, 'items': items}
+            t = {'kind': 'enum', 'name': self.name_of(die) or name_hint, 'size': size, 'signed': signed, 'items': items,
+                 'declared': self.declared_at(die)}
         elif tag in ('DW_TAG_structure_type', 'DW_TAG_union_type', 'DW_TAG_class_type'):
             t = {'kind': 'union' if tag == 'DW_TAG_union_type' else 'struct', 'name': self.name_of(die) or name_hint, 'size': size,
-                 'members': [], 'declaration': bool(attr(die, 'DW_AT_declaration'))}
+                 'members': [], 'declaration': bool(attr(die, 'DW_AT_declaration')), 'declared': self.declared_at(die)}
             self.by_die[key] = t   # before members: self-referencing structs
             for c in die.iter_children():
                 if c.tag != 'DW_TAG_member':
                     continue
                 mname = self.name_of(c)
-                mt, mconst = self.resolve(c.get_DIE_from_attribute('DW_AT_type'), (t['name'] or 'anon') + '_' + (mname or 'anon'))
-                m = {'name': mname, 'type': mt, 'const': mconst, 'offset': 0}
+                mt, mconst = self.resolve_type_of(c, (t['name'] or 'anon') + '_' + (mname or 'anon'))
+                m = {'name': mname, 'type': mt, 'const': mconst, 'offset': 0, 'declared': self.declared_at(c)}
                 loc = c.attributes.get('DW_AT_data_member_location')
                 if loc is not None:
                     if isinstance(loc.value, (list, bytes)):
@@ -117,12 +173,14 @@ class Builder:
                         dims.append(attr(c, 'DW_AT_upper_bound') - (attr(c, 'DW_AT_lower_bound') or 0) + 1)
                     else:
                         dims.append(0)
-            t = {'kind': 'array', 'element': et, 'const': econst, 'dims': dims}
+            if et['kind'] == 'array':   # clang nests the arrays of a typedef, gcc joins them
+                dims, et = dims + et['dims'], et['element']
+            t = {'kind': 'array', 'element': et, 'const_elements': econst, 'dims': dims}
         elif tag == 'DW_TAG_pointer_type':
-            target = None
-            if 'DW_AT_type' in die.attributes:
-                target, _ = self.resolve(die.get_DIE_from_attribute('DW_AT_type'), None)
-            t = {'kind': 'pointer', 'target': target, 'size': size or die.cu['address_size']}
+            target, tconst = self.resolve_type_of(die, name_hint)
+            if key in self.by_die:   # the target led back to this pointer
+                return self.by_die[key]
+            t = {'kind': 'pointer', 'target': target, 'const': tconst, 'size': size or die.cu['address_size']}
         elif tag == 'DW_TAG_subroutine_type':
             t = {'kind': 'function'}
         else:
@@ -144,25 +202,108 @@ class Builder:
                 return self.dwarf.get_addr(die.cu, idx)
         return None
 
+    def variable(self, d, seen):
+        """Returns the variable of a DW_TAG_variable DIE, or None if it has no fixed address, no name or is known."""
+        addr = self.location(d)
+        name = self.name_of(d)
+        if addr is None or name is None or (name, addr) in seen:   # clang describes string literals without a name
+            return None
+        seen.add((name, addr))
+        vt, vconst = self.resolve_type_of(d, name + '_t')
+        external = owner(d, 'DW_AT_external')
+        return {'name': name, 'address': addr, 'type': vt, 'const': vconst,
+                'external': bool(external and attr(external, 'DW_AT_external')), 'declared': self.declared_at(d)}
+
+    def static_locals(self, scope, seen):
+        for d in scope.iter_children():
+            if d.tag == 'DW_TAG_variable':
+                v = self.variable(d, seen)
+                if v:
+                    yield v
+            elif d.tag == 'DW_TAG_lexical_block':
+                yield from self.static_locals(d, seen)
+
     def run(self):
         for cu in self.dwarf.iter_CUs():
             top = cu.get_top_DIE()
+            if top.tag != 'DW_TAG_compile_unit':
+                continue
             variables = []
+            functions = {}   # name -> static locals
+            seen = set()
             for d in top.iter_children():
-                if d.tag != 'DW_TAG_variable':
-                    continue
-                addr = self.location(d)
-                if addr is None:
-                    continue
-                decl = d
-                if 'DW_AT_specification' in d.attributes:
-                    decl = d.get_DIE_from_attribute('DW_AT_specification')
-                name = self.name_of(decl)
-                vt, vconst = self.resolve(decl.get_DIE_from_attribute('DW_AT_type'), name + '_t')
-                variables.append({'name': name, 'address': addr, 'type': vt, 'const': vconst,
-                                  'external': bool(attr(decl, 'DW_AT_external'))})
-            self.units.append({'path': top.get_full_path(), 'comp_dir': (attr(top, 'DW_AT_comp_dir') or b'').decode(),
-                               'variables': variables})
+                if d.tag == 'DW_TAG_variable':
+                    v = self.variable(d, seen)
+                    if v:
+                        variables.append(v)
+                elif d.tag == 'DW_TAG_subprogram':
+                    found = list(self.static_locals(d, seen))
+                    if self.name_of(d) is None:   # clang, for a function that is inlined everywhere
+                        variables.extend(found)
+                    elif found:
+                        functions.setdefault(self.name_of(d), []).extend(found)
+            comp_dir = (attr(top, 'DW_AT_comp_dir') or b'').decode()
+            path = posixpath.normpath(posixpath.join(comp_dir, (attr(top, 'DW_AT_name') or b'').decode()))
+            self.units.append({'path': relative(comp_dir, path), 'variables': variables, 'functions': functions})
+        self.complete_declarations()
+
+    def complete_declarations(self):
+        """Replaces types that are only declared by their definition, if all definitions of the name are the same."""
+        definitions = {}
+        composites = [t for t in self.by_die.values() if t['kind'] in ('struct', 'union') and t['name']]
+        for t in composites:
+            if not t['declaration']:
+                definitions.setdefault((t['kind'], t['name']), []).append(t)
+        found = []
+        for t in composites:
+            candidates = definitions.get((t['kind'], t['name']), []) if t['declaration'] else []
+            if candidates and len({signature(c, True) for c in candidates}) == 1:
+                found.append((t, candidates[0]))
+        for t, definition in found:
+            t.update(definition)
+
+    def named_types(self):
+        """The distinct structs, unions and enums reachable from the variables, in the order of first use."""
+        result, visited = {}, set()
+
+        def visit(t):
+            if id(t) in visited:
+                return
+            visited.add(id(t))
+            if t['kind'] in ('struct', 'union', 'enum'):
+                result.setdefault(signature(t), t)
+            for x in references(t):
+                visit(x)
+
+        for u in self.units:
+            for v in u['variables'] + [v for f in u['functions'].values() for v in f]:
+                visit(v['type'])
+        return list(result.values())
+
+
+def references(t):
+    """The types a type refers to."""
+    if t['kind'] in ('struct', 'union'):
+        return [m['type'] for m in t['members']]
+    return [t[k] for k in ('element', 'target') if k in t]
+
+
+def signature(t, pointers_by_name=False, path=()):
+    """Structural signature; a reference back to an enclosing struct is its distance."""
+    k = t['kind']
+    if k == 'enum':
+        return (k, t['name'], t['size'], t['signed'], tuple(t['items']))
+    if k == 'pointer' and pointers_by_name and t['target'].get('members') is not None and t['target']['name']:
+        return (k, t['size'], t['const'], t['target']['kind'], t['target']['name'])
+    own = tuple(tuple(v) if isinstance(v, list) else v for x, v in sorted(t.items())
+                if x not in ('members', 'element', 'target', 'declared', 'const_elements'))
+    if k in ('struct', 'union'):
+        # By name, size and members, because a completed declaration is a copy of the definition.
+        own += tuple((m['name'], m['offset'], m['const'], tuple(sorted(m.get('bits', {}).items()))) for m in t['members'])
+        if own in path:
+            return ('ref', len(path) - path.index(own))
+        path += (own,)
+    return own + tuple(signature(x, pointers_by_name, path) for x in references(t))
 
 
 def short(t, depth=0):
@@ -186,7 +327,7 @@ def short(t, depth=0):
     if k == 'array':
         return '%s%s' % (short(t['element'], depth), t['dims'])
     if k == 'pointer':
-        return '*(%s)' % (short(t['target'], 9) if t['target'] else 'void')
+        return '*(%s)' % (short(t['target'], 9))
     return k
 
 
@@ -198,3 +339,6 @@ if __name__ == '__main__':
             print(u['path'])
             for v in u['variables']:
                 print('  %-16s 0x%08x %s%s' % (v['name'], v['address'], short(v['type']), ' const' if v['const'] else ''))
+            for name, variables in u['functions'].items():
+                for v in variables:
+                    print('  %-16s 0x%08x %s%s' % (name + '.' + v['name'], v['address'], short(v['type']), ' const' if v['const'] else ''))

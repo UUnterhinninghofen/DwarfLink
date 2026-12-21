@@ -8,6 +8,10 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <InternalsVisibleTo Include="DwarfLink.Model.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
     <!-- The only project that references ElfTools (PLAN.md, section 2). -->
     <ProjectReference Include="..\..\external\ElfTools.NET\src\ElfTools\ElfTools.csproj" />
   </ItemGroup>
