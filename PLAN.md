@@ -356,7 +356,7 @@ SymbolInfo info = Firmware.Symbols["main.motor.speed"];
   (.NET 10, as ElfTools.NET), `.gitignore`, submodule `external/ElfTools.NET`
   on branch `port`, analyzer reference, empty projects of section 3,
   placeholder test.
-- [ ] 0.2 GitHub Actions workflow (section 9) and the setup steps for the
+- [x] 0.2 GitHub Actions workflow (section 9) and the setup steps for the
   submodule access; build green.
 - [ ] 0.3 `testfirmware/` and `tools/prototype/` from the handoff package,
   `CLAUDE.md`.
@@ -436,3 +436,9 @@ SymbolInfo info = Firmware.Symbols["main.motor.speed"];
   section 3; every test project has one placeholder test that loads the
   project under test, because Microsoft.Testing.Platform fails a test run
   without tests.
+- 2026-12-21 – 0.2 – Workflow `.github/workflows/build.yml` (Windows and
+  Linux, build and test in Release). A deploy key only grants access to its
+  own repository, so DwarfLink is checked out with the `GITHUB_TOKEN` and the
+  submodule in a second `actions/checkout` step at the pinned commit with the
+  secret `ELFTOOLS_DEPLOY_KEY`. Setup steps for the user in
+  `docs/ci-setup.md`.
