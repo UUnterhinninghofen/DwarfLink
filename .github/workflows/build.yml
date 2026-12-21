@@ -1,0 +1,63 @@
+# Builds and tests DwarfLink on Windows and Linux (PLAN.md, section 9).
+#
+# ElfTools.NET is a private repository, which the GITHUB_TOKEN of this workflow
+# cannot read. The submodule is therefore checked out in a second step with a
+# deploy key of ElfTools.NET (secret ELFTOOLS_DEPLOY_KEY), at exactly the commit
+# that DwarfLink pins. A deploy key grants access to its own repository only, so
+# it cannot be used for the first checkout. Setup: docs/ci-setup.md.
+name: build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: build (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    env:
+      DOTNET_NOLOGO: true
+      DOTNET_CLI_TELEMETRY_OPTOUT: true
+    steps:
+      - name: Check out DwarfLink
+        uses: actions/checkout@v6
+        with:
+          submodules: false
+
+      - name: Find the pinned ElfTools.NET commit
+        id: elftools
+        shell: bash
+        run: echo "sha=$(git rev-parse HEAD:external/ElfTools.NET)" >> "$GITHUB_OUTPUT"
+
+      - name: Check out ElfTools.NET (submodule)
+        uses: actions/checkout@v6
+        with:
+          repository: UUnterhinninghofen/ElfTools.NET
+          ref: ${{ steps.elftools.outputs.sha }}
+          path: external/ElfTools.NET
+          ssh-key: ${{ secrets.ELFTOOLS_DEPLOY_KEY }}
+          persist-credentials: false
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+
+      - name: Build
+        run: dotnet build DwarfLink.sln --configuration Release
+
+      - name: Test
+        run: dotnet test --solution DwarfLink.sln --configuration Release --no-build
