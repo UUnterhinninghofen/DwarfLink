@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Target framework, language version, nullability and analyzer rules come
+       from Directory.Build.props in the repository root (PLAN.md, section 8). -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>DwarfLink.Cli</RootNamespace>
+    <!-- The command is called dwarflink (PLAN.md, decision D1). -->
+    <AssemblyName>dwarflink</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\DwarfLink.Model\DwarfLink.Model.csproj" />
+    <ProjectReference Include="..\DwarfLink.Projection\DwarfLink.Projection.csproj" />
+    <ProjectReference Include="..\DwarfLink.Rendering\DwarfLink.Rendering.csproj" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Target framework, language version, nullability and analyzer rules come
+       from Directory.Build.props in the repository root (PLAN.md, section 8). -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+    <RootNamespace>DwarfLink.Generator.Tests</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- xunit.v3 runs on Microsoft.Testing.Platform, selected in global.json, as in
+         ElfTools.NET; the VSTest adapter packages are therefore not needed. -->
+    <PackageReference Include="xunit.v3" Version="4.0.4" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\DwarfLink.Rendering\DwarfLink.Rendering.csproj" />
+  </ItemGroup>
+
+</Project>

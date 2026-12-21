@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Target framework, language version, nullability and analyzer rules come
+       from Directory.Build.props in the repository root (PLAN.md, section 8). -->
+  <PropertyGroup>
+    <RootNamespace>DwarfLink.Model</RootNamespace>
+    <AssemblyName>DwarfLink.Model</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- The only project that references ElfTools (PLAN.md, section 2). -->
+    <ProjectReference Include="..\..\external\ElfTools.NET\src\ElfTools\ElfTools.csproj" />
+  </ItemGroup>
+
+</Project>
