@@ -15,6 +15,10 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Content Include="..\..\docs\model-classes.md" LinkBase="docs" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\..\src\DwarfLink.Model\DwarfLink.Model.csproj" />
   </ItemGroup>
 
