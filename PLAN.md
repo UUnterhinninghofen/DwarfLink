@@ -388,7 +388,7 @@ SymbolInfo info = Firmware.Symbols["main.motor.speed"];
   `DW_OP_addrx`), specification and abstract origin, type chain.
 - [x] 1.3 Structs, unions, bit fields (both encodings), arrays, enums
   (sign extension), pointers, function pointers.
-- [ ] 1.4 Static locals; deduplication; declaring file of types.
+- [x] 1.4 Static locals; deduplication; declaring file of types.
 - [ ] 1.5 Tests against `testfirmware/expected/*.json` for all three ELFs.
 
 ### M2 – .NET runtime
@@ -497,3 +497,7 @@ SymbolInfo info = Firmware.Symbols["main.motor.speed"];
 - 2026-12-21 – 1.3 – Structs, unions, bit fields (`BitFieldLayout`), arrays,
   enums and pointers in `TypeBuilder`. The sizes of all external variables are
   compared with the ELF symbol tables, which do not depend on DWARF.
+- 2026-12-21 – 1.4 – Static locals with `ModelOptions.IncludeStaticLocals`,
+  `SourceLocationReader`, and `TypeMerger`, which finds equal types by
+  partition refinement, because types can be recursive. All variables,
+  including static locals, now equal the data symbols of the ELF files.

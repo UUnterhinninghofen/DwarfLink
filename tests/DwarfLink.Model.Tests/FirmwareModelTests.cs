@@ -4,9 +4,57 @@ using Xunit;
 
 namespace DwarfLink.Model.Tests;
 
-/// <summary>Tests loading and the properties of the target.</summary>
+/// <summary>Tests what the comparison with the reference files does not show: options, errors and the identity of types.</summary>
 public sealed class FirmwareModelTests
 {
+    /// <summary>A type from a header is one object in all units that include it.</summary>
+    /// <param name="name">The name of the ELF file.</param>
+    [Theory]
+    [InlineData("fw_cm4_dwarf4")]
+    [InlineData("fw_cm4_dwarf5")]
+    [InlineData("fw_x64_dwarf3")]
+    public void TypesOfHeadersAreMerged(string name)
+    {
+        FirmwareModel model = TestFirmware.Load(name);
+
+        StructType motor = Assert.IsType<StructType>(model.GetVariable("motor").Type);
+        PointerType motorReference = Assert.IsType<PointerType>(model.GetVariable("motor_ref").Type);
+        Assert.Same(motor, motorReference.Target);
+        Assert.Same(motor.Members.Single(member => member.Name == "pid").Type, model.GetVariable("speed_pid").Type);
+        Assert.Same(model.GetVariable("tick").Type, model.GetVariable("hal_tick").Type);
+        Assert.Equal(model.Types.Count, model.Types.Select(type => type.Name).Distinct().Count());
+    }
+
+    /// <summary>A recursive type is merged, and a type that one unit only declares is the definition of the other unit.</summary>
+    /// <param name="name">The name of the ELF file.</param>
+    [Theory]
+    [InlineData("edge_ppc_dwarf2")]
+    [InlineData("edge_ppc_dwarf4")]
+    [InlineData("edge_x64_dwarf4_types")]
+    [InlineData("edge_x64_dwarf5")]
+    public void DeclarationsAreCompleted(string name)
+    {
+        FirmwareModel model = TestFirmware.Load(name);
+
+        StructType node = Assert.IsType<StructType>(model.GetVariable("second_node").Type);
+        Assert.Same(node, model.GetVariable("first_node").Type);
+        Assert.Same(node, Assert.IsType<PointerType>(node.Members[1].Type).Target);
+        ModelType owner = model.GetVariable("owner").Type;
+        Assert.Same(owner, Assert.IsType<PointerType>(node.Members[2].Type).Target);
+        Assert.Same(owner, Assert.IsType<PointerType>(model.GetVariable("owner_ref").Type).Target);
+        Assert.DoesNotContain(model.Types, type => type.IsIncomplete);
+    }
+
+    /// <summary>Types of the same name with different members stay separate.</summary>
+    [Fact]
+    public void DifferentTypesOfOneNameStaySeparate()
+    {
+        FirmwareModel model = TestFirmware.Load("edge_x64_dwarf5");
+
+        Assert.NotSame(model.GetVariable("local_first").Type, model.GetVariable("local_second").Type);
+        Assert.Equal(2, model.Types.Count(type => type.Name == "Local"));
+    }
+
     /// <summary>The model states byte order and address size of the target.</summary>
     /// <param name="name">The name of the ELF file.</param>
     /// <param name="isLittleEndian">The expected byte order.</param>
@@ -21,6 +69,16 @@ public sealed class FirmwareModelTests
 
         Assert.Equal(isLittleEndian, model.IsLittleEndian);
         Assert.Equal(addressSize, model.AddressSize);
+    }
+
+    /// <summary>Static locals can be left out.</summary>
+    [Fact]
+    public void StaticLocalsAreOptional()
+    {
+        FirmwareModel model = FirmwareModel.Load(TestFirmware.GetPath("fw_cm4_dwarf5.elf"), new ModelOptions { IncludeStaticLocals = false });
+
+        Assert.All(model.Units, unit => Assert.Empty(unit.Functions));
+        Assert.NotEmpty(model.Units[0].Variables);
     }
 
     /// <summary>File-static variables belong to their unit, and base types are read through typedefs and qualifiers.</summary>

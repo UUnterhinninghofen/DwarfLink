@@ -28,6 +28,7 @@ public sealed class FirmwareModel
 
     /// <summary>Reads the model of a firmware from its ELF file.</summary>
     /// <param name="path">The path of the ELF file.</param>
+    /// <param name="options">What to include, or <see langword="null"/> for the defaults.</param>
     /// <returns>The model; the file is closed again.</returns>
     /// <exception cref="ModelException">The file is not a valid ELF file or has no usable debug information.</exception>
     /// <exception cref="IOException">The file cannot be read.</exception>
@@ -43,7 +44,7 @@ public sealed class FirmwareModel
     /// }
     /// </code>
     /// </example>
-    public static FirmwareModel Load(string path)
+    public static FirmwareModel Load(string path, ModelOptions? options = null)
     {
         ArgumentNullException.ThrowIfNull(path);
         try
@@ -54,7 +55,7 @@ public sealed class FirmwareModel
                 throw new ModelException($"'{path}' has no DWARF debug information. Compile the firmware with -g and do not strip the ELF file.");
             }
 
-            return new ModelBuilder(elf).Build();
+            return new ModelBuilder(elf, options ?? new ModelOptions()).Build();
         }
         catch (Exception exception) when (exception is ElfException or DwarfException or NotSupportedException or KeyNotFoundException)
         {
