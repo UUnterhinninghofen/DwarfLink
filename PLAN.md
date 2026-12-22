@@ -32,7 +32,7 @@ and updates the status and the log at the end.
 | D10 | Conventions | The rules of ElfTools.NET (`PORTING.md` there, section 3) apply to all C# of this repository; the analyzer is referenced from the submodule. Generated code follows section 8. |
 | D11 | Repository and CI | Private repo `UUnterhinninghofen/DwarfLink`; GitHub Actions builds and tests on Windows and Linux; work on branches, pull requests, merge when green; never push to `main` directly. |
 | D12 | Writable `const` data | Profile switch `writableConst`, default `false`: all `const` variables, members and pointer targets can be written (section 7). |
-| D13 | Remote procedure calls | Marshalling on the PC: the generator places the arguments by the calling convention of the CPU; the server in the firmware is generic and knows no signatures; no generated stubs (`docs/rpc.md`). Agreed on 2026-12-22. |
+| D13 | Remote procedure calls | Marshalling on the PC: the generator places the arguments by the calling convention of the CPU; the server in the firmware is generic and knows no signatures; no generated stubs (`docs/rpc.md`). First architecture: Cortex-M only (M0 to M7, with and without FPU). Agreed on 2026-12-22. |
 
 ---
 
@@ -525,7 +525,6 @@ firmware (D13). Concept: `docs/rpc.md`.
 
 ## Open questions
 
-- 2026-12-22 – RPC (M8): which CPU architectures besides Cortex-M?
 - 2026-12-21 – Type units in DWARF 5 (`-fdebug-types-section`) are not
   supported by ElfTools.NET, as in pyelftools; DWARF 4 type units are.
 - 2026-12-21 – License of DwarfLink (MIT if published, otherwise none for
