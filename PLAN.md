@@ -32,6 +32,7 @@ and updates the status and the log at the end.
 | D10 | Conventions | The rules of ElfTools.NET (`PORTING.md` there, section 3) apply to all C# of this repository; the analyzer is referenced from the submodule. Generated code follows section 8. |
 | D11 | Repository and CI | Private repo `UUnterhinninghofen/DwarfLink`; GitHub Actions builds and tests on Windows and Linux; work on branches, pull requests, merge when green; never push to `main` directly. |
 | D12 | Writable `const` data | Profile switch `writableConst`, default `false`: all `const` variables, members and pointer targets can be written (section 7). |
+| D13 | Remote procedure calls | Marshalling on the PC: the generator places the arguments by the calling convention of the CPU; the server in the firmware is generic and knows no signatures; no generated stubs (`docs/rpc.md`). First architecture: Cortex-M only (M0 to M7, with and without FPU). Agreed on 2026-12-22. |
 
 ---
 
@@ -497,9 +498,28 @@ SymbolInfo info = Firmware.Symbols["main.motor.speed"];
 ### M5 – Python target, M6 – VB.NET target, M7 – JavaScript target
 - Defined when the previous milestone is complete.
 
+### M8 – Remote procedure calls (after M3, before M4)
+Calls of firmware functions from the PC through a generic server in the
+firmware (D13). Concept: `docs/rpc.md`.
+- [x] 8.0 Concept and prototype (`tools/prototype/rpc/`).
+- [ ] 8.1 Server for the firmware: `runtimes/c/` with the Cortex-M port,
+  examples for a main loop and a thread.
+- [ ] 8.2 Model: functions with parameters, result and the reason why one cannot
+  be called; expected files.
+- [ ] 8.3 Placement of arguments (AAPCS with and without VFP registers), tested
+  against placements written by the prototype.
+- [ ] 8.4 .NET runtime: `RemoteCaller`, pointer arguments, timeout, errors.
+- [ ] 8.5 Projection and C# templates for functions; end-to-end test.
+- [ ] 8.6 Test on hardware; documentation.
+
+### M9 – C++
+- Model: inheritance, namespaces, references, templates, static members; then
+  calls of member functions, also virtual ones (`docs/rpc.md`). Defined after M8.
+
 ### Later
 - Transports: GDB Remote Serial Protocol (OpenOCD, ST-LINK GDB server,
-  J-Link GDB server, pyOCD), own RPC over UART/USB with a C counterpart.
+  J-Link GDB server, pyOCD), own protocol over UART/USB with a C counterpart,
+  which carries memory accesses and thereby calls, too.
 - Custom grouping rules; YAML configuration; access-width hint.
 
 ---
@@ -604,6 +624,10 @@ SymbolInfo info = Firmware.Symbols["main.motor.speed"];
   section 4: `rootName` and the naming rules `folder`, `view` and `snapshot`.
   The idiomatic profile writes enumerators in Pascal case, as in the sketch of
   section 7. The command line moved to 3.3, where there is something to run.
+- 2026-12-22 – 8.0 – Concept for remote procedure calls (`docs/rpc.md`) and
+  prototype: a generic server in C for Cortex-M and the PC side in Python,
+  tested in an emulator with random signatures (clang and gcc, hard and soft
+  float); virtual C++ functions work with the same server.
 - 2026-12-22 – 3.2 – `Projector` turns the model into the view model
   (`FirmwareView`): names, types, groups, symbols and files. Section 4 now has
   the rules for equal names. Decided the open question about unions: their
