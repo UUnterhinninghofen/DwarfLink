@@ -16,10 +16,13 @@
 
   <ItemGroup>
     <Content Include="..\..\testfirmware\*.elf" LinkBase="testfirmware" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\..\docs\runtime-classes.md" LinkBase="docs" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\..\runtimes\dotnet\DwarfLink.Runtime\DwarfLink.Runtime.csproj" />
+    <!-- FirmwareTests takes the addresses of the variables from the model; the runtime itself does not depend on it. -->
+    <ProjectReference Include="..\..\src\DwarfLink.Model\DwarfLink.Model.csproj" />
   </ItemGroup>
 
 </Project>

@@ -404,7 +404,7 @@ SymbolInfo info = Firmware.Symbols["main.motor.speed"];
   fields), `MemoryImage` (including initialization from ELF segments).
 - [x] 2.2 Views: struct/union, arrays (multi-dimensional, bulk), pointers,
   opaque pointers; `SymbolInfo`.
-- [ ] 2.3 Tests, including bit fields and big-endian byte order.
+- [x] 2.3 Tests, including bit fields and big-endian byte order.
 
 ### M3 – Projection, rendering, CLI, C# target
 - [ ] 3.1 Configuration loading (project, profile with `extends`, target
@@ -527,3 +527,8 @@ SymbolInfo info = Firmware.Symbols["main.motor.speed"];
   every view already has an `Address`. Checked with a VB.NET program that the
   views can be used and derived from there; implementing `IMemoryAccess` needs
   C# or F#, because VB.NET does not support `Span`.
+- 2026-12-22 – 2.3 – `FirmwareTests` reads the initial values of all seven test
+  ELFs through `MemoryImage`, with addresses and bit positions from the model:
+  both byte orders, both DWARF descriptions of bit fields, 4 and 8 byte
+  addresses. Class diagram `docs/runtime-classes.md`, compared with the library
+  by a test. Milestone M2 is complete.
