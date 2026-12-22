@@ -47,6 +47,28 @@ public sealed class DocumentationTests
         type.GetMethod("Run")?.Invoke(null, BindingFlags.DoNotWrapExceptions, null, [GeneratedProject.GetElfPath("fw_cm4_dwarf5")], null);
     }
 
+    /// <summary>The calls of the last step compile with the code for the RPC test firmware.</summary>
+    [Fact]
+    public void CallFunctions()
+    {
+        string text = ReadDocument("getting-started.md");
+        string[] parts = GetBlock(text[text.IndexOf("## 4.", StringComparison.Ordinal)..], "csharp").Split("\n\n", 2);
+        SortedDictionary<string, string> files = GeneratedProject.Generate("functions_cm4_dwarf5");
+        files.Add("Example.cs", $$"""
+            #pragma warning disable CS1591, CS0219
+            {{parts[0]}}
+
+            public static class Example
+            {
+                public static void Run(IMemoryAccess link)
+                {
+            {{parts[1]}}
+                }
+            }
+            """);
+        GeneratedProject.Compile(files);
+    }
+
     /// <summary>The example target can be used as it is described.</summary>
     [Fact]
     public void WritingATarget()

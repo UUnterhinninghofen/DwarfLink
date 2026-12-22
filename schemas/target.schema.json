@@ -85,6 +85,20 @@
               "items": {
                 "type": "string"
               }
+            },
+            "functions": {
+              "description": "Names that no function can have.",
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "parameters": {
+              "description": "Names that no parameter of a function can have.",
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
             }
           },
           "additionalProperties": false

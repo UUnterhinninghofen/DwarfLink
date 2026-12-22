@@ -7,6 +7,14 @@ public sealed partial class {{ group.type_name }} : VariableGroup
     public {{ group.type_name }}(IMemoryAccess access)
         : base(new TargetMemory(access, isLittleEndian: {{ firmware.is_little_endian }}, addressSize: {{ firmware.address_size }}, isConstWritable: {{ firmware.is_const_writable }}))
     {
+        {{~ if firmware.functions ~}}
+        Functions = new {{ firmware.functions.type_name }}(new RemoteCaller(Memory, 0x{{ hex firmware.functions.server_address }}, {{ firmware.functions.registers_size }}));
+        {{~ end ~}}
     }
+    {{~ if firmware.functions ~}}
+
+    /// <summary>The functions of the firmware. They are called through its RPC server <c>{{ xml firmware.functions.server_path }}</c>.</summary>
+    public {{ firmware.functions.type_name }} Functions { get; }
+    {{~ end ~}}
 {{~ include 'member/variables.sbn' group ~}}
 }

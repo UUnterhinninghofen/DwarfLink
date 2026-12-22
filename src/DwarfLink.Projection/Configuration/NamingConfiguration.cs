@@ -33,9 +33,15 @@ public sealed record NamingConfiguration
     /// <summary>Enumerators.</summary>
     public NamingRule EnumItem { get; init; } = new NamingRule();
 
+    /// <summary>Functions that can be called.</summary>
+    public NamingRule Call { get; init; } = new NamingRule();
+
+    /// <summary>Parameters of functions.</summary>
+    public NamingRule Parameter { get; init; } = new NamingRule();
+
     /// <summary>
     /// Names for single elements, which replace the converted name. The keys are C paths: <c>main.c</c> (unit),
-    /// <c>main.motor</c> (variable), <c>main.main</c> (function), <c>main.main.counter</c> (static local),
+    /// <c>main.motor</c> (variable), <c>main.main</c> (function, also as the group of its static locals), <c>main.main.counter</c> (static local),
     /// <c>struct Motor</c>, <c>union Raw_t</c>, <c>enum Led_t</c> (types, also without a tag),
     /// <c>struct Motor.speed</c> and <c>enum Led_t.LED_RED</c>.
     /// </summary>

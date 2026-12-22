@@ -100,3 +100,58 @@ Some things to know:
   the ELF file. If the linker was called with `--discard-all`, the symbols of
   file-static variables are missing, and DwarfLink keeps those of which it cannot
   tell.
+
+## 4. Call functions
+
+The PC can also call functions of the firmware, if it contains the small RPC server from
+[`runtimes/c`](../runtimes/c/README.md) and calls its poll function regularly, in a thread or in the
+main loop:
+
+```c
+#include "dwarflink_rpc.h"
+
+DWARFLINK_RPC_SERVER(rpc);
+
+for (;;) {
+    control();
+    dwarflink_rpc_poll(&rpc);
+}
+```
+
+DwarfLink finds the server in the ELF file and generates a method for every function that is
+not `static`. Nothing has to be listed. The transport is the same as for variables; it has to
+work while the firmware runs.
+
+```csharp
+using System;
+using DwarfLink.Runtime;
+using Mcu;
+
+Firmware mcu = new Firmware(link);
+mcu.Functions.Caller.Timeout = TimeSpan.FromSeconds(2);   // default: 1 s
+
+int sum = mcu.Functions.Add(2, 3);
+PidValue half = mcu.Functions.Scale(mcu.Pid.Read(), 0.5f);   // structs by value: snapshots
+mcu.Functions.SetPid(mcu.Pid);                               // pointer to data of the firmware
+mcu.Functions.SetPid(half);                                  // pointer to a copy of data of the PC
+int[] values = { 5, -1, 3 };
+mcu.Functions.Sort(values, 3);                               // array: copied there and back
+RecordValue record = mcu.Functions.MakeRecord(42, 2.5, "motor");
+```
+
+- **Pointer parameters** take an array, a single value, a string, a view, or an address
+  (`PointerArgument.At<float>(0x20000000)`). Copied data exists only during the call. Pointers to
+  functions, `void *` and pointers to pointers are passed as addresses.
+- **Pointer results** are addresses; for a pointer to a struct the method returns its view, or
+  `null`.
+- **Errors**: a call that fails throws a `RemoteCallException`; its `Error` tells the reason. A
+  function that takes longer than the timeout goes on running, and further calls fail until it returns.
+- **Left out** are functions with variable arguments, functions that never return, and functions
+  whose calling convention the optimizer has changed; DwarfLink lists them.
+- **Removed functions**: the linker removes functions that the firmware does not call
+  (`--gc-sections`). `DWARFLINK_RPC_KEEP(name);` after the function keeps it.
+- **Supported** are Cortex-M controllers with little-endian byte order.
+
+A function runs in the thread that polls the server, on its stack and with its priority. The
+server executes every address that it is given, so leave it out of products or protect the
+transport. [Remote procedure calls](rpc.md) describes how it works.

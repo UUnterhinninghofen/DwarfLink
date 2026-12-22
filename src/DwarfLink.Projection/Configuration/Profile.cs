@@ -29,6 +29,9 @@ public sealed record Profile
     /// <summary>Whether static locals are generated.</summary>
     public bool IncludeStaticLocals { get; init; } = true;
 
+    /// <summary>Which functions can be called, if the firmware has an RPC server.</summary>
+    public FunctionSelection Functions { get; init; }
+
     /// <summary>Whether a type for the values of all members is generated for every struct and union.</summary>
     public bool GenerateSnapshots { get; init; } = true;
 
@@ -53,6 +56,19 @@ public enum Grouping
 
     /// <summary>Nested groups for the source folders and the compile units.</summary>
     SourceTree,
+}
+
+/// <summary>Which functions of the firmware can be called.</summary>
+public enum FunctionSelection
+{
+    /// <summary>None.</summary>
+    None,
+
+    /// <summary>Those that other units can refer to, except names with <c>_</c> in front, which C reserves for the compiler and its libraries.</summary>
+    External,
+
+    /// <summary>Also <c>static</c> functions and those of the compiler and its libraries.</summary>
+    All,
 }
 
 /// <summary>The namespaces of the types.</summary>

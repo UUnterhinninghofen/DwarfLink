@@ -15,7 +15,7 @@ namespace DwarfLink.Projection;
 public static class Projector
 {
     /// <summary>Projects a model.</summary>
-    /// <param name="model">The model; with its static locals, because the profile decides about them.</param>
+    /// <param name="model">The model; with its static locals and functions, because the profile decides about them.</param>
     /// <param name="sourceName">The name of the ELF file, for the documentation in the generated code.</param>
     /// <param name="target">The target definition.</param>
     /// <param name="profile">The profile.</param>
@@ -38,7 +38,14 @@ public static class Projector
             // The names do not depend on the filter, so that they stay when it changes.
             if (filter is null || filter.Includes(model.Units[i].File.Path))
             {
-                units.Add(model.Units[i]);
+                FirmwareUnit unit = model.Units[i];
+                units.Add(new FirmwareUnit
+                {
+                    File = unit.File,
+                    Variables = unit.Variables.Where(variable => !FunctionProjector.IsInternal(variable)).ToList(),
+                    Functions = unit.Functions,
+                    Subprograms = unit.Subprograms,
+                });
                 selectedNames.Add(unitNames[i]);
             }
         }
@@ -54,9 +61,13 @@ public static class Projector
             pair.First.Variables
                 .Concat(profile.IncludeStaticLocals ? pair.First.Functions.SelectMany(function => function.StaticLocals) : [])
                 .Select(variable => (variable.Type, pair.Second)));
-        TypeProjector types = new TypeProjector(context, typeNames, variableTypes);
+        FunctionProjector functions = new FunctionProjector(context, model.Units, unitNames, units, selectedNames);
+
+        // The types of the variables first, so that their names do not depend on the functions.
+        TypeProjector types = new TypeProjector(context, typeNames, variableTypes.Concat(functions.Types));
         GroupProjector groups = new GroupProjector(context, typeNames, types);
         GroupView root = groups.CreateRoot(units, selectedNames, rootName);
+        FunctionGroupView? functionGroup = functions.CreateGroup(typeNames, types, rootName);
         context.ReportUnusedRenames();
         if (context.Errors.Count > 0)
         {
@@ -74,11 +85,13 @@ public static class Projector
             IsConstWritable = profile.WritableConst,
             HasSnapshots = profile.GenerateSnapshots,
             Root = root,
+            Functions = functionGroup,
             Composites = types.Composites.ToList(),
             Enums = types.Enums.ToList(),
             Symbols = CreateSymbols(root),
-            Files = CreateFiles(context, rootName, root, groups, types),
+            Files = CreateFiles(context, rootName, root, groups, functionGroup, types),
             Warnings = context.Warnings,
+            Notes = context.Notes,
         };
     }
 
@@ -150,12 +163,17 @@ public static class Projector
         return symbols;
     }
 
-    private static List<FileView> CreateFiles(ProjectionContext context, string rootName, GroupView root, GroupProjector groups, TypeProjector types)
+    private static List<FileView> CreateFiles(ProjectionContext context, string rootName, GroupView root, GroupProjector groups, FunctionGroupView? functions, TypeProjector types)
     {
         FilePlanner planner = new FilePlanner(context, rootName);
         string rootNamespace = context.Profile.Namespace;
         planner.Add(new ItemView { Kind = ItemKind.Root, Group = root }, rootNamespace, rootName, string.Empty, null);
         planner.Add(new ItemView { Kind = ItemKind.Symbols, Group = root }, rootNamespace, rootName + ".Symbols", string.Empty, null);
+        if (functions is not null)
+        {
+            planner.Add(new ItemView { Kind = ItemKind.Functions, Functions = functions }, rootNamespace, functions.TypeName, "Groups", null);
+        }
+
         foreach (KeyValuePair<GroupView, string> group in groups.Files.OrderBy(group => group.Value, StringComparer.Ordinal))
         {
             // The group of a folder belongs to no source file, but to the folder.

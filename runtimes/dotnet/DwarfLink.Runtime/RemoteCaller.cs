@@ -51,7 +51,7 @@ public sealed class RemoteCaller
     public TimeSpan Timeout { get; set; } = TimeSpan.FromSeconds(1);
 
     /// <summary>The memory of the target.</summary>
-    internal TargetMemory Memory => memory;
+    public TargetMemory Memory => memory;
 
     /// <summary>The size of the registers in the mailbox.</summary>
     internal int RegistersSize { get; }

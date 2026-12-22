@@ -82,7 +82,7 @@ types need no suffixes to tell views and snapshots apart.
 | `identifiers.caseSensitive` | whether names that differ only in case are different |
 | `identifiers.keywords`, `identifiers.escape` | keywords, and how one is written as a name, for example `@{0}` |
 | `identifiers.invalidCharacter`, `identifiers.digitPrefix` | replacement of characters that names cannot have, and text before a leading digit |
-| `identifiers.reserved` | names that the runtime or the templates use: `types`, `variables`, `members`, `enumItems`; elements with these names get `suffix` |
+| `identifiers.reserved` | names that the runtime or the templates use: `types`, `variables`, `members`, `enumItems`, `functions`, `parameters`; elements with these names get `suffix` |
 | `types` | type of the language for `bool`, `int8` to `int128`, `uint8` to `uint128`, `float16` to `float128`, `char16`, `char32`; data of a missing type can only be accessed as bytes |
 | `layout` | values of `files`, `folders` and `typePlacement` that the language allows |
 
@@ -105,6 +105,7 @@ The `kind` of an item tells what it is; the C# target has a template for each:
 | `root` | `item.group` | class through which the firmware is accessed |
 | `symbols` | `firmware.symbols` | table of all variables and members |
 | `group` | `item.group` | folder, compile unit or function with its variables |
+| `functions` | `item.functions` | functions that can be called; only if the profile sets `functions` and the firmware has an RPC server |
 | `struct` | `item.composite` | view of a struct or union |
 | `snapshot` | `item.composite` | values of a struct or union |
 | `enum` | `item.enumeration` | enum |
@@ -118,6 +119,10 @@ The type of a variable, member, element or pointer target has a `kind` too:
 | `array` | `element`, `length` (0 for a flexible array); further dimensions are arrays as elements |
 | `pointer` | `element`, or null if only the address can be used; `is_target_const` |
 | `opaque` | only `size` |
+
+The parameters of a function have `parts` with `offset` and `length`: where the argument is in the
+frame that the runtime writes for the RPC server ([concept](rpc.md)). The result is in the frame at
+`offset`, or in the buffer if `is_through_memory` is set. `functions.sbn` of the C# target shows the use.
 
 Functions in addition to those of Scriban: `hex number` (at least eight digits),
 `xml text` (escapes text for XML documentation), `convert_case name 'snake'` (the cases of

@@ -20,6 +20,8 @@
     <Content Include="..\..\testfirmware\*.elf" LinkBase="testfirmware" CopyToOutputDirectory="PreserveNewest" />
     <!-- The examples are run. -->
     <Content Include="..\..\docs\*.md" LinkBase="docs" CopyToOutputDirectory="PreserveNewest" />
+    <!-- Runs the test firmware. -->
+    <Content Include="..\..\tools\prototype\**\*.py" LinkBase="prototype" CopyToOutputDirectory="PreserveNewest" />
     <!-- Compiled by the tests together with the generated code. -->
     <Compile Remove="GeneratedCode\**" />
     <Content Include="GeneratedCode\*.cs" CopyToOutputDirectory="PreserveNewest" />

@@ -27,7 +27,7 @@ Paths are relative to the project file.
 
 In patterns `*` stands for any text within a folder name, `?` for one character
 and `**` for any number of folders. Excluding units does not change the names of the
-remaining elements.
+remaining elements. The patterns also select the functions, by the unit that defines them.
 
 ## Profile
 
@@ -67,6 +67,9 @@ project, `--set` of the command line. Objects are merged; lists are replaced.
 | | `sourceTree` | the folders of the sources |
 | | `byKind` | one folder per kind of element |
 | `includeStaticLocals` | `true`, `false` | whether static local variables are generated |
+| `functions` | `external` | functions that can be [called](getting-started.md#4-call-functions): those that other units can refer to |
+| | `all` | also `static` functions and those with `_` in front, for example of the compiler library |
+| | `none` | no functions |
 | `generateSnapshots` | `true`, `false` | whether there are classes for the values of a whole struct |
 | `writableConst` | `false`, `true` | whether `const` data can be written |
 | `collisions` | `error` | two elements with the same name are an error |
@@ -78,9 +81,9 @@ A target can restrict `files`, `folders` and `typePlacement`.
 ### Naming
 
 `naming` has a rule for each kind of element: `folder`, `unit`, `function` (group of
-static locals), `type`, `view`, `snapshot`, `member`, `variable` and `enumItem`. `view`
-and `snapshot` are applied to the result of `type`. `folder` and `unit` use prefix and
-suffix only for the name of the class.
+static locals), `type`, `view`, `snapshot`, `member`, `variable`, `enumItem`, `call`
+(function that can be called) and `parameter`. `view` and `snapshot` are applied to the
+result of `type`. `folder` and `unit` use prefix and suffix only for the name of the class.
 
 The parts of a rule are applied in this order:
 
@@ -96,6 +99,7 @@ The parts of a rule are applied in this order:
 |---|---|
 | `main.c` | compile unit |
 | `main.motor` | variable `motor` in `main.c` |
+| `main.set_limit` | function `set_limit` in `main.c`, also as the group of its static locals |
 | `main.main.counter` | static local `counter` of the function `main` |
 | `struct Motor`, `enum Led_t` | type |
 | `struct Motor.speed`, `enum Led_t.LED_RED` | member, enumerator |

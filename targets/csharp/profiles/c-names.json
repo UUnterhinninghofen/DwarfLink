@@ -11,6 +11,8 @@
     "snapshot": { "suffix": "_value" },
     "member": { "case": "Keep" },
     "variable": { "case": "Keep", "stripPrefix": [] },
-    "enumItem": { "case": "Keep" }
+    "enumItem": { "case": "Keep" },
+    "call": { "case": "Keep" },
+    "parameter": { "case": "Keep" }
   }
 }

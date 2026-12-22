@@ -42,6 +42,9 @@ public sealed class FirmwareView
     /// <summary>The root group.</summary>
     public required GroupView Root { get; init; }
 
+    /// <summary>The functions that can be called, or <see langword="null"/> if there are none.</summary>
+    public required FunctionGroupView? Functions { get; init; }
+
     /// <summary>The structs and unions.</summary>
     public required IReadOnlyList<CompositeView> Composites { get; init; }
 
@@ -56,4 +59,7 @@ public sealed class FirmwareView
 
     /// <summary>Messages for the user about things that do not prevent the generation.</summary>
     public required IReadOnlyList<string> Warnings { get; init; }
+
+    /// <summary>Messages for the user that are no problems, for example about functions that cannot be called.</summary>
+    public required IReadOnlyList<string> Notes { get; init; }
 }
