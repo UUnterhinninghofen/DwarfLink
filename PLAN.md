@@ -32,6 +32,7 @@ and updates the status and the log at the end.
 | D10 | Conventions | The rules of ElfTools.NET (`PORTING.md` there, section 3) apply to all C# of this repository; the analyzer is referenced from the submodule. Generated code follows section 8. |
 | D11 | Repository and CI | Private repo `UUnterhinninghofen/DwarfLink`; GitHub Actions builds and tests on Windows and Linux; work on branches, pull requests, merge when green; never push to `main` directly. |
 | D12 | Writable `const` data | Profile switch `writableConst`, default `false`: all `const` variables, members and pointer targets can be written (section 7). |
+| D13 | Remote procedure calls | Marshalling on the PC: the generator places the arguments by the calling convention of the CPU; the server in the firmware is generic and knows no signatures; no generated stubs (`docs/rpc.md`). Agreed on 2026-12-22. |
 
 ---
 
@@ -498,7 +499,7 @@ SymbolInfo info = Firmware.Symbols["main.motor.speed"];
 
 ### M8 – Remote procedure calls (after M3, before M4)
 Calls of firmware functions from the PC through a generic server in the
-firmware. Concept: `docs/rpc.md` (proposal, not agreed yet).
+firmware (D13). Concept: `docs/rpc.md`.
 - [x] 8.0 Concept and prototype (`tools/prototype/rpc/`).
 - [ ] 8.1 Server for the firmware: `runtimes/c/` with the Cortex-M port,
   examples for a main loop and a thread.
@@ -524,9 +525,7 @@ firmware. Concept: `docs/rpc.md` (proposal, not agreed yet).
 
 ## Open questions
 
-- 2026-12-22 – RPC (M8): agree on the concept in `docs/rpc.md` (marshalling on
-  the PC by calling convention, mailbox over `IMemoryAccess`) and on the first
-  CPU architectures; then record it as a decision in section 1.
+- 2026-12-22 – RPC (M8): which CPU architectures besides Cortex-M?
 - 2026-12-21 – Type units in DWARF 5 (`-fdebug-types-section`) are not
   supported by ElfTools.NET, as in pyelftools; DWARF 4 type units are.
 - 2026-12-21 – License of DwarfLink (MIT if published, otherwise none for

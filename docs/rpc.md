@@ -1,6 +1,7 @@
 # Remote procedure calls: concept
 
-Status: **proposal**, not agreed yet. The mechanism is tested with a prototype
+Status: the approach is agreed (`PLAN.md`, D13), not implemented yet; the names in
+the code samples can still change. The mechanism is tested with a prototype
 (`tools/prototype/rpc/`), see [Verification](#verification).
 
 DwarfLink reads and writes the variables of a firmware. With RPC the PC also
