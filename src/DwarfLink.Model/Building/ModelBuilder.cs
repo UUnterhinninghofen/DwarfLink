@@ -11,6 +11,8 @@ internal sealed class ModelBuilder
     private readonly ModelOptions options;
     private readonly SourceLocationReader locations = new SourceLocationReader();
     private readonly TypeBuilder types;
+    private readonly RemovedVariableFilter filter;
+    private readonly List<string> removedVariables = new List<string>();
 
     // The variables of the current unit, to read each only once.
     private readonly HashSet<(string Name, ulong Address)> knownVariables = new HashSet<(string Name, ulong Address)>();
@@ -23,6 +25,7 @@ internal sealed class ModelBuilder
         this.elf = elf;
         this.options = options;
         types = new TypeBuilder(elf.IsLittleEndian, locations);
+        filter = new RemovedVariableFilter(elf);
     }
 
     /// <summary>Reads all units.</summary>
@@ -47,6 +50,7 @@ internal sealed class ModelBuilder
             AddressSize = elf.ElfClass == ElfClass.Elf64 ? 8 : 4,
             Units = mergedUnits,
             Types = CollectNamedTypes(mergedUnits),
+            RemovedVariables = removedVariables,
         };
     }
 
@@ -89,14 +93,22 @@ internal sealed class ModelBuilder
             return;
         }
 
+        bool isExternal = die.HasFlag(DwarfAttributeName.External);
+        if (filter.IsRemoved(die, name, address, isExternal))
+        {
+            removedVariables.Add(name);
+            return;
+        }
+
         ResolvedType resolved = types.ResolveTypeOf(die, name + "_t");
         variables.Add(new Variable
         {
             Name = name,
             Address = address,
             Type = resolved.Type,
+            TypeName = TypeSpelling.Write(die),
             IsConst = resolved.IsConst,
-            IsExternal = die.HasFlag(DwarfAttributeName.External),
+            IsExternal = isExternal,
             Location = locations.GetLocation(die),
         });
     }

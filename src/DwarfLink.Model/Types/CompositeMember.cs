@@ -9,6 +9,9 @@ public sealed record CompositeMember
     /// <summary>The type.</summary>
     public required ModelType Type { get; init; }
 
+    /// <summary>The type as written in the C sources, with typedef names and qualifiers, for example <c>const uint8_t[4]</c>.</summary>
+    public required string TypeName { get; init; }
+
     /// <summary>Whether the member, or for an array its elements, are <c>const</c> and must not be written.</summary>
     public required bool IsConst { get; init; }
 

@@ -1,8 +1,8 @@
 # Test firmware
 
 A small C firmware whose globals cover the type scope of version 1
-(`PLAN.md`, decision D8), built three times, and the special cases of
-`EdgeCases/`, built four times:
+(`PLAN.md`, decision D8), built three times, the special cases of
+`EdgeCases/`, built four times, and `Removed/`, built twice:
 
 | File | Compiler | Target | DWARF |
 |---|---|---|---|
@@ -13,11 +13,15 @@ A small C firmware whose globals cover the type scope of version 1
 | `edge_ppc_dwarf4.elf` | clang, ld.lld | PowerPC, big endian | 4 (`DW_AT_data_bit_offset`) |
 | `edge_x64_dwarf4_types.elf` | gcc `-O2` | x86-64 | 4 with type units |
 | `edge_x64_dwarf5.elf` | gcc `-O2` | x86-64 | 5 |
+| `removed_cm4_dwarf5.elf` | clang, ld.lld `--gc-sections` | Cortex-M4, RAM at address 0 | 5 |
+| `removed_x64_dwarf4.elf` | gcc, GNU ld `--gc-sections --discard-all` | x86-64, RAM at address 0 | 4 |
 
 - `EdgeCases/`: the sources of the `edge_*` files, special cases of the model
   rules: types that one unit only declares, types of one name with different
   layouts, static locals of inlined functions and of nested blocks, bit fields
   across byte borders, thread-local variables, unnamed members.
+- `Removed/`: variables that the linker removes, because nothing uses them;
+  `removed.ld` puts the RAM at address 0, which removed variables get, too.
 - `Application/`, `Drivers/`: the sources; `link.ld`: the Cortex-M memory
   layout (flash at `0x08000000`, RAM at `0x20000000`).
 - `build.sh` rebuilds the ELF files. CI does not run it: the ELF files are

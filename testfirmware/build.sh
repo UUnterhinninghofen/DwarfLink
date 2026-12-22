@@ -24,3 +24,12 @@ edge_x64() {
 }
 OUT=edge_x64_dwarf4_types.elf edge_x64 -gdwarf-4 -fdebug-types-section
 OUT=edge_x64_dwarf5.elf edge_x64 -gdwarf-5
+
+# Variables that the linker removes (Removed/). In the x86-64 file the linker also drops the names of
+# file-static variables (--discard-all).
+clang --target=thumbv7em-none-eabi -mcpu=cortex-m4 -mfloat-abi=hard -O0 -g -gdwarf-5 -ffreestanding -nostdlib \
+      -ffunction-sections -fdata-sections -fuse-ld=lld -fdebug-compilation-dir=/firmware \
+      -Wl,--gc-sections -Wl,-e,_start -Wl,-T,removed.ld Removed/removed.c -o removed_cm4_dwarf5.elf
+gcc -O0 -g -gdwarf-4 -fno-pie -no-pie -nostdlib -ffreestanding -fdebug-prefix-map="$PWD"=/firmware \
+    -ffunction-sections -fdata-sections -Wl,--gc-sections -Wl,--discard-all -Wl,-e,_start -Wl,-T,removed.ld \
+    -Wl,--no-warn-rwx-segments Removed/removed.c -o removed_x64_dwarf4.elf

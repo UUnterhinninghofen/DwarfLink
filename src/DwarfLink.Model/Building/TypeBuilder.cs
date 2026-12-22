@@ -173,6 +173,7 @@ internal sealed class TypeBuilder
         {
             Name = name,
             Type = resolved.Type,
+            TypeName = TypeSpelling.Write(die),
             IsConst = resolved.IsConst,
             Offset = offset,
             BitField = bitField,
@@ -225,14 +226,7 @@ internal sealed class TypeBuilder
     private ArrayType BuildArray(DebugInfoEntry die, string? nameHint)
     {
         ResolvedType element = ResolveTypeOf(die, nameHint);
-        List<ulong> dimensions = new List<ulong>();
-        foreach (DebugInfoEntry child in die.EnumerateChildren())
-        {
-            if (child.Tag == DwarfTag.SubrangeType)
-            {
-                dimensions.Add(ReadDimension(child));
-            }
-        }
+        List<ulong> dimensions = ReadDimensions(die);
 
         // An array of a typedef for an array: clang nests the two, gcc joins them.
         ModelType elementType = element.Type;
@@ -249,6 +243,23 @@ internal sealed class TypeBuilder
         }
 
         return array;
+    }
+
+    /// <summary>Reads the dimensions of an array.</summary>
+    /// <param name="die">The <c>DW_TAG_array_type</c> entry.</param>
+    /// <returns>The number of elements per dimension, 0 for an open one.</returns>
+    internal static List<ulong> ReadDimensions(DebugInfoEntry die)
+    {
+        List<ulong> dimensions = new List<ulong>();
+        foreach (DebugInfoEntry child in die.EnumerateChildren())
+        {
+            if (child.Tag == DwarfTag.SubrangeType)
+            {
+                dimensions.Add(ReadDimension(child));
+            }
+        }
+
+        return dimensions;
     }
 
     // DWARF 5, section 5.13: a count or an upper bound; neither for a flexible array member.

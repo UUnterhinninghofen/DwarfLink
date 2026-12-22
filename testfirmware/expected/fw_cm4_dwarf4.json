@@ -8,6 +8,7 @@
      "address": 536870912,
      "const": false,
      "external": true,
+     "spelling": "struct Motor",
      "declared": "Application/main.c:2",
      "type": {
       "kind": "struct",
@@ -20,6 +21,7 @@
         "name": "speed",
         "offset": 0,
         "const": false,
+        "spelling": "volatile float",
         "declared": "Application/types.h:16",
         "type": {
          "kind": "base",
@@ -32,6 +34,7 @@
         "name": "pole_pairs",
         "offset": 4,
         "const": true,
+        "spelling": "const int16_t",
         "declared": "Application/types.h:17",
         "type": {
          "kind": "base",
@@ -44,6 +47,7 @@
         "name": "mode",
         "offset": 8,
         "const": false,
+        "spelling": "Mode_t",
         "declared": "Application/types.h:18",
         "type": {
          "kind": "enum",
@@ -75,6 +79,7 @@
         "name": "pid",
         "offset": 12,
         "const": false,
+        "spelling": "Pid_t",
         "declared": "Application/types.h:19",
         "type": {
          "kind": "struct",
@@ -87,6 +92,7 @@
            "name": "kp",
            "offset": 0,
            "const": false,
+           "spelling": "float",
            "declared": "Application/types.h:5",
            "type": {
             "kind": "base",
@@ -99,6 +105,7 @@
            "name": "ki",
            "offset": 4,
            "const": false,
+           "spelling": "float",
            "declared": "Application/types.h:5",
            "type": {
             "kind": "base",
@@ -111,6 +118,7 @@
            "name": "kd",
            "offset": 8,
            "const": false,
+           "spelling": "float",
            "declared": "Application/types.h:5",
            "type": {
             "kind": "base",
@@ -123,6 +131,7 @@
            "name": "integral",
            "offset": 12,
            "const": false,
+           "spelling": "float",
            "declared": "Application/types.h:5",
            "type": {
             "kind": "base",
@@ -138,6 +147,7 @@
         "name": "flags",
         "offset": 28,
         "const": false,
+        "spelling": "Flags_t",
         "declared": "Application/types.h:20",
         "type": {
          "kind": "struct",
@@ -150,6 +160,7 @@
            "name": "enable",
            "offset": 0,
            "const": false,
+           "spelling": "uint32_t",
            "declared": "Application/types.h:7",
            "type": {
             "kind": "base",
@@ -167,6 +178,7 @@
            "name": "dir",
            "offset": 0,
            "const": false,
+           "spelling": "uint32_t",
            "declared": "Application/types.h:8",
            "type": {
             "kind": "base",
@@ -184,6 +196,7 @@
            "name": "prescaler",
            "offset": 0,
            "const": false,
+           "spelling": "uint32_t",
            "declared": "Application/types.h:9",
            "type": {
             "kind": "base",
@@ -201,6 +214,7 @@
            "name": "trim",
            "offset": 1,
            "const": false,
+           "spelling": "int32_t",
            "declared": "Application/types.h:10",
            "type": {
             "kind": "base",
@@ -218,6 +232,7 @@
            "name": "count",
            "offset": 2,
            "const": false,
+           "spelling": "uint32_t",
            "declared": "Application/types.h:12",
            "type": {
             "kind": "base",
@@ -238,6 +253,7 @@
         "name": "raw",
         "offset": 32,
         "const": false,
+        "spelling": "Raw_t",
         "declared": "Application/types.h:21",
         "type": {
          "kind": "union",
@@ -250,6 +266,7 @@
            "name": "word",
            "offset": 0,
            "const": false,
+           "spelling": "uint32_t",
            "declared": "Application/types.h:14",
            "type": {
             "kind": "base",
@@ -262,6 +279,7 @@
            "name": "bytes",
            "offset": 0,
            "const": false,
+           "spelling": "uint8_t[4]",
            "declared": "Application/types.h:14",
            "type": {
             "kind": "array",
@@ -280,6 +298,7 @@
            "name": "f",
            "offset": 0,
            "const": false,
+           "spelling": "float",
            "declared": "Application/types.h:14",
            "type": {
             "kind": "base",
@@ -295,6 +314,7 @@
         "name": "samples",
         "offset": 36,
         "const": false,
+        "spelling": "uint16_t[8]",
         "declared": "Application/types.h:22",
         "type": {
          "kind": "array",
@@ -313,6 +333,7 @@
         "name": "matrix",
         "offset": 52,
         "const": false,
+        "spelling": "int8_t[2][3]",
         "declared": "Application/types.h:23",
         "type": {
          "kind": "array",
@@ -332,6 +353,7 @@
         "name": "anon",
         "offset": 58,
         "const": false,
+        "spelling": "struct",
         "declared": "Application/types.h:24",
         "type": {
          "kind": "struct",
@@ -344,6 +366,7 @@
            "name": "a",
            "offset": 0,
            "const": false,
+           "spelling": "uint8_t",
            "declared": "Application/types.h:24",
            "type": {
             "kind": "base",
@@ -356,6 +379,7 @@
            "name": "b",
            "offset": 2,
            "const": false,
+           "spelling": "uint16_t",
            "declared": "Application/types.h:24",
            "type": {
             "kind": "base",
@@ -371,6 +395,7 @@
         "name": "active_pid",
         "offset": 64,
         "const": false,
+        "spelling": "Pid_t *",
         "declared": "Application/types.h:25",
         "type": {
          "kind": "pointer",
@@ -387,6 +412,7 @@
             "name": "kp",
             "offset": 0,
             "const": false,
+            "spelling": "float",
             "declared": "Application/types.h:5",
             "type": {
              "kind": "base",
@@ -399,6 +425,7 @@
             "name": "ki",
             "offset": 4,
             "const": false,
+            "spelling": "float",
             "declared": "Application/types.h:5",
             "type": {
              "kind": "base",
@@ -411,6 +438,7 @@
             "name": "kd",
             "offset": 8,
             "const": false,
+            "spelling": "float",
             "declared": "Application/types.h:5",
             "type": {
              "kind": "base",
@@ -423,6 +451,7 @@
             "name": "integral",
             "offset": 12,
             "const": false,
+            "spelling": "float",
             "declared": "Application/types.h:5",
             "type": {
              "kind": "base",
@@ -439,6 +468,7 @@
         "name": "callback",
         "offset": 68,
         "const": false,
+        "spelling": "void (*)(void)",
         "declared": "Application/types.h:26",
         "type": {
          "kind": "pointer",
@@ -453,6 +483,7 @@
         "name": "name",
         "offset": 72,
         "const": false,
+        "spelling": "char[12]",
         "declared": "Application/types.h:27",
         "type": {
          "kind": "array",
@@ -475,6 +506,7 @@
      "address": 536871000,
      "const": false,
      "external": true,
+     "spelling": "int64_t",
      "declared": "Application/main.c:5",
      "type": {
       "kind": "base",
@@ -488,6 +520,7 @@
      "address": 536871008,
      "const": false,
      "external": true,
+     "spelling": "double",
      "declared": "Application/main.c:6",
      "type": {
       "kind": "base",
@@ -501,6 +534,7 @@
      "address": 536871016,
      "const": false,
      "external": true,
+     "spelling": "_Bool",
      "declared": "Application/main.c:7",
      "type": {
       "kind": "base",
@@ -514,6 +548,7 @@
      "address": 536871017,
      "const": false,
      "external": true,
+     "spelling": "char",
      "declared": "Application/main.c:8",
      "type": {
       "kind": "base",
@@ -527,6 +562,7 @@
      "address": 536871020,
      "const": false,
      "external": true,
+     "spelling": "Led_t",
      "declared": "Application/main.c:9",
      "type": {
       "kind": "enum",
@@ -555,6 +591,7 @@
      "address": 536871024,
      "const": false,
      "external": true,
+     "spelling": "Pid_t *",
      "declared": "Application/main.c:10",
      "type": {
       "kind": "pointer",
@@ -571,6 +608,7 @@
          "name": "kp",
          "offset": 0,
          "const": false,
+         "spelling": "float",
          "declared": "Application/types.h:5",
          "type": {
           "kind": "base",
@@ -583,6 +621,7 @@
          "name": "ki",
          "offset": 4,
          "const": false,
+         "spelling": "float",
          "declared": "Application/types.h:5",
          "type": {
           "kind": "base",
@@ -595,6 +634,7 @@
          "name": "kd",
          "offset": 8,
          "const": false,
+         "spelling": "float",
          "declared": "Application/types.h:5",
          "type": {
           "kind": "base",
@@ -607,6 +647,7 @@
          "name": "integral",
          "offset": 12,
          "const": false,
+         "spelling": "float",
          "declared": "Application/types.h:5",
          "type": {
           "kind": "base",
@@ -624,6 +665,7 @@
      "address": 134217840,
      "const": true,
      "external": true,
+     "spelling": "const uint8_t[4]",
      "declared": "Application/main.c:12",
      "type": {
       "kind": "array",
@@ -643,6 +685,7 @@
      "address": 536871056,
      "const": false,
      "external": true,
+     "spelling": "struct Motor[2]",
      "declared": "Application/main.c:3",
      "type": {
       "kind": "array",
@@ -660,6 +703,7 @@
          "name": "speed",
          "offset": 0,
          "const": false,
+         "spelling": "volatile float",
          "declared": "Application/types.h:16",
          "type": {
           "kind": "base",
@@ -672,6 +716,7 @@
          "name": "pole_pairs",
          "offset": 4,
          "const": true,
+         "spelling": "const int16_t",
          "declared": "Application/types.h:17",
          "type": {
           "kind": "base",
@@ -684,6 +729,7 @@
          "name": "mode",
          "offset": 8,
          "const": false,
+         "spelling": "Mode_t",
          "declared": "Application/types.h:18",
          "type": {
           "kind": "enum",
@@ -715,6 +761,7 @@
          "name": "pid",
          "offset": 12,
          "const": false,
+         "spelling": "Pid_t",
          "declared": "Application/types.h:19",
          "type": {
           "kind": "struct",
@@ -727,6 +774,7 @@
             "name": "kp",
             "offset": 0,
             "const": false,
+            "spelling": "float",
             "declared": "Application/types.h:5",
             "type": {
              "kind": "base",
@@ -739,6 +787,7 @@
             "name": "ki",
             "offset": 4,
             "const": false,
+            "spelling": "float",
             "declared": "Application/types.h:5",
             "type": {
              "kind": "base",
@@ -751,6 +800,7 @@
             "name": "kd",
             "offset": 8,
             "const": false,
+            "spelling": "float",
             "declared": "Application/types.h:5",
             "type": {
              "kind": "base",
@@ -763,6 +813,7 @@
             "name": "integral",
             "offset": 12,
             "const": false,
+            "spelling": "float",
             "declared": "Application/types.h:5",
             "type": {
              "kind": "base",
@@ -778,6 +829,7 @@
          "name": "flags",
          "offset": 28,
          "const": false,
+         "spelling": "Flags_t",
          "declared": "Application/types.h:20",
          "type": {
           "kind": "struct",
@@ -790,6 +842,7 @@
             "name": "enable",
             "offset": 0,
             "const": false,
+            "spelling": "uint32_t",
             "declared": "Application/types.h:7",
             "type": {
              "kind": "base",
@@ -807,6 +860,7 @@
             "name": "dir",
             "offset": 0,
             "const": false,
+            "spelling": "uint32_t",
             "declared": "Application/types.h:8",
             "type": {
              "kind": "base",
@@ -824,6 +878,7 @@
             "name": "prescaler",
             "offset": 0,
             "const": false,
+            "spelling": "uint32_t",
             "declared": "Application/types.h:9",
             "type": {
              "kind": "base",
@@ -841,6 +896,7 @@
             "name": "trim",
             "offset": 1,
             "const": false,
+            "spelling": "int32_t",
             "declared": "Application/types.h:10",
             "type": {
              "kind": "base",
@@ -858,6 +914,7 @@
             "name": "count",
             "offset": 2,
             "const": false,
+            "spelling": "uint32_t",
             "declared": "Application/types.h:12",
             "type": {
              "kind": "base",
@@ -878,6 +935,7 @@
          "name": "raw",
          "offset": 32,
          "const": false,
+         "spelling": "Raw_t",
          "declared": "Application/types.h:21",
          "type": {
           "kind": "union",
@@ -890,6 +948,7 @@
             "name": "word",
             "offset": 0,
             "const": false,
+            "spelling": "uint32_t",
             "declared": "Application/types.h:14",
             "type": {
              "kind": "base",
@@ -902,6 +961,7 @@
             "name": "bytes",
             "offset": 0,
             "const": false,
+            "spelling": "uint8_t[4]",
             "declared": "Application/types.h:14",
             "type": {
              "kind": "array",
@@ -920,6 +980,7 @@
             "name": "f",
             "offset": 0,
             "const": false,
+            "spelling": "float",
             "declared": "Application/types.h:14",
             "type": {
              "kind": "base",
@@ -935,6 +996,7 @@
          "name": "samples",
          "offset": 36,
          "const": false,
+         "spelling": "uint16_t[8]",
          "declared": "Application/types.h:22",
          "type": {
           "kind": "array",
@@ -953,6 +1015,7 @@
          "name": "matrix",
          "offset": 52,
          "const": false,
+         "spelling": "int8_t[2][3]",
          "declared": "Application/types.h:23",
          "type": {
           "kind": "array",
@@ -972,6 +1035,7 @@
          "name": "anon",
          "offset": 58,
          "const": false,
+         "spelling": "struct",
          "declared": "Application/types.h:24",
          "type": {
           "kind": "struct",
@@ -984,6 +1048,7 @@
             "name": "a",
             "offset": 0,
             "const": false,
+            "spelling": "uint8_t",
             "declared": "Application/types.h:24",
             "type": {
              "kind": "base",
@@ -996,6 +1061,7 @@
             "name": "b",
             "offset": 2,
             "const": false,
+            "spelling": "uint16_t",
             "declared": "Application/types.h:24",
             "type": {
              "kind": "base",
@@ -1011,6 +1077,7 @@
          "name": "active_pid",
          "offset": 64,
          "const": false,
+         "spelling": "Pid_t *",
          "declared": "Application/types.h:25",
          "type": {
           "kind": "pointer",
@@ -1027,6 +1094,7 @@
              "name": "kp",
              "offset": 0,
              "const": false,
+             "spelling": "float",
              "declared": "Application/types.h:5",
              "type": {
               "kind": "base",
@@ -1039,6 +1107,7 @@
              "name": "ki",
              "offset": 4,
              "const": false,
+             "spelling": "float",
              "declared": "Application/types.h:5",
              "type": {
               "kind": "base",
@@ -1051,6 +1120,7 @@
              "name": "kd",
              "offset": 8,
              "const": false,
+             "spelling": "float",
              "declared": "Application/types.h:5",
              "type": {
               "kind": "base",
@@ -1063,6 +1133,7 @@
              "name": "integral",
              "offset": 12,
              "const": false,
+             "spelling": "float",
              "declared": "Application/types.h:5",
              "type": {
               "kind": "base",
@@ -1079,6 +1150,7 @@
          "name": "callback",
          "offset": 68,
          "const": false,
+         "spelling": "void (*)(void)",
          "declared": "Application/types.h:26",
          "type": {
           "kind": "pointer",
@@ -1093,6 +1165,7 @@
          "name": "name",
          "offset": 72,
          "const": false,
+         "spelling": "char[12]",
          "declared": "Application/types.h:27",
          "type": {
           "kind": "array",
@@ -1116,6 +1189,7 @@
      "address": 536871052,
      "const": false,
      "external": true,
+     "spelling": "volatile uint32_t",
      "declared": "Application/main.c:4",
      "type": {
       "kind": "base",
@@ -1129,6 +1203,7 @@
      "address": 536871224,
      "const": false,
      "external": true,
+     "spelling": "float *",
      "declared": "Application/main.c:11",
      "type": {
       "kind": "pointer",
@@ -1147,6 +1222,7 @@
      "address": 536871228,
      "const": false,
      "external": true,
+     "spelling": "float[3][4]",
      "declared": "Application/main.c:14",
      "type": {
       "kind": "array",
@@ -1167,6 +1243,7 @@
      "address": 536871276,
      "const": false,
      "external": true,
+     "spelling": "Raw_t",
      "declared": "Application/main.c:15",
      "type": {
       "kind": "union",
@@ -1179,6 +1256,7 @@
         "name": "word",
         "offset": 0,
         "const": false,
+        "spelling": "uint32_t",
         "declared": "Application/types.h:14",
         "type": {
          "kind": "base",
@@ -1191,6 +1269,7 @@
         "name": "bytes",
         "offset": 0,
         "const": false,
+        "spelling": "uint8_t[4]",
         "declared": "Application/types.h:14",
         "type": {
          "kind": "array",
@@ -1209,6 +1288,7 @@
         "name": "f",
         "offset": 0,
         "const": false,
+        "spelling": "float",
         "declared": "Application/types.h:14",
         "type": {
          "kind": "base",
@@ -1225,6 +1305,7 @@
      "address": 536871032,
      "const": false,
      "external": false,
+     "spelling": "uint16_t",
      "declared": "Application/main.c:13",
      "type": {
       "kind": "base",
@@ -1243,6 +1324,7 @@
        "address": 536871028,
        "const": false,
        "external": false,
+       "spelling": "uint32_t",
        "declared": "Application/main.c:19",
        "type": {
         "kind": "base",
@@ -1263,6 +1345,7 @@
      "address": 536871036,
      "const": false,
      "external": true,
+     "spelling": "Pid_t",
      "declared": "Application/control.c:3",
      "type": {
       "kind": "struct",
@@ -1275,6 +1358,7 @@
         "name": "kp",
         "offset": 0,
         "const": false,
+        "spelling": "float",
         "declared": "Application/types.h:5",
         "type": {
          "kind": "base",
@@ -1287,6 +1371,7 @@
         "name": "ki",
         "offset": 4,
         "const": false,
+        "spelling": "float",
         "declared": "Application/types.h:5",
         "type": {
          "kind": "base",
@@ -1299,6 +1384,7 @@
         "name": "kd",
         "offset": 8,
         "const": false,
+        "spelling": "float",
         "declared": "Application/types.h:5",
         "type": {
          "kind": "base",
@@ -1311,6 +1397,7 @@
         "name": "integral",
         "offset": 12,
         "const": false,
+        "spelling": "float",
         "declared": "Application/types.h:5",
         "type": {
          "kind": "base",
@@ -1327,6 +1414,7 @@
      "address": 536871280,
      "const": false,
      "external": true,
+     "spelling": "uint32_t",
      "declared": "Application/control.c:2",
      "type": {
       "kind": "base",
@@ -1340,6 +1428,7 @@
      "address": 536871284,
      "const": false,
      "external": true,
+     "spelling": "struct Motor *",
      "declared": "Application/control.c:4",
      "type": {
       "kind": "pointer",
@@ -1356,6 +1445,7 @@
          "name": "speed",
          "offset": 0,
          "const": false,
+         "spelling": "volatile float",
          "declared": "Application/types.h:16",
          "type": {
           "kind": "base",
@@ -1368,6 +1458,7 @@
          "name": "pole_pairs",
          "offset": 4,
          "const": true,
+         "spelling": "const int16_t",
          "declared": "Application/types.h:17",
          "type": {
           "kind": "base",
@@ -1380,6 +1471,7 @@
          "name": "mode",
          "offset": 8,
          "const": false,
+         "spelling": "Mode_t",
          "declared": "Application/types.h:18",
          "type": {
           "kind": "enum",
@@ -1411,6 +1503,7 @@
          "name": "pid",
          "offset": 12,
          "const": false,
+         "spelling": "Pid_t",
          "declared": "Application/types.h:19",
          "type": {
           "kind": "struct",
@@ -1423,6 +1516,7 @@
             "name": "kp",
             "offset": 0,
             "const": false,
+            "spelling": "float",
             "declared": "Application/types.h:5",
             "type": {
              "kind": "base",
@@ -1435,6 +1529,7 @@
             "name": "ki",
             "offset": 4,
             "const": false,
+            "spelling": "float",
             "declared": "Application/types.h:5",
             "type": {
              "kind": "base",
@@ -1447,6 +1542,7 @@
             "name": "kd",
             "offset": 8,
             "const": false,
+            "spelling": "float",
             "declared": "Application/types.h:5",
             "type": {
              "kind": "base",
@@ -1459,6 +1555,7 @@
             "name": "integral",
             "offset": 12,
             "const": false,
+            "spelling": "float",
             "declared": "Application/types.h:5",
             "type": {
              "kind": "base",
@@ -1474,6 +1571,7 @@
          "name": "flags",
          "offset": 28,
          "const": false,
+         "spelling": "Flags_t",
          "declared": "Application/types.h:20",
          "type": {
           "kind": "struct",
@@ -1486,6 +1584,7 @@
             "name": "enable",
             "offset": 0,
             "const": false,
+            "spelling": "uint32_t",
             "declared": "Application/types.h:7",
             "type": {
              "kind": "base",
@@ -1503,6 +1602,7 @@
             "name": "dir",
             "offset": 0,
             "const": false,
+            "spelling": "uint32_t",
             "declared": "Application/types.h:8",
             "type": {
              "kind": "base",
@@ -1520,6 +1620,7 @@
             "name": "prescaler",
             "offset": 0,
             "const": false,
+            "spelling": "uint32_t",
             "declared": "Application/types.h:9",
             "type": {
              "kind": "base",
@@ -1537,6 +1638,7 @@
             "name": "trim",
             "offset": 1,
             "const": false,
+            "spelling": "int32_t",
             "declared": "Application/types.h:10",
             "type": {
              "kind": "base",
@@ -1554,6 +1656,7 @@
             "name": "count",
             "offset": 2,
             "const": false,
+            "spelling": "uint32_t",
             "declared": "Application/types.h:12",
             "type": {
              "kind": "base",
@@ -1574,6 +1677,7 @@
          "name": "raw",
          "offset": 32,
          "const": false,
+         "spelling": "Raw_t",
          "declared": "Application/types.h:21",
          "type": {
           "kind": "union",
@@ -1586,6 +1690,7 @@
             "name": "word",
             "offset": 0,
             "const": false,
+            "spelling": "uint32_t",
             "declared": "Application/types.h:14",
             "type": {
              "kind": "base",
@@ -1598,6 +1703,7 @@
             "name": "bytes",
             "offset": 0,
             "const": false,
+            "spelling": "uint8_t[4]",
             "declared": "Application/types.h:14",
             "type": {
              "kind": "array",
@@ -1616,6 +1722,7 @@
             "name": "f",
             "offset": 0,
             "const": false,
+            "spelling": "float",
             "declared": "Application/types.h:14",
             "type": {
              "kind": "base",
@@ -1631,6 +1738,7 @@
          "name": "samples",
          "offset": 36,
          "const": false,
+         "spelling": "uint16_t[8]",
          "declared": "Application/types.h:22",
          "type": {
           "kind": "array",
@@ -1649,6 +1757,7 @@
          "name": "matrix",
          "offset": 52,
          "const": false,
+         "spelling": "int8_t[2][3]",
          "declared": "Application/types.h:23",
          "type": {
           "kind": "array",
@@ -1668,6 +1777,7 @@
          "name": "anon",
          "offset": 58,
          "const": false,
+         "spelling": "struct",
          "declared": "Application/types.h:24",
          "type": {
           "kind": "struct",
@@ -1680,6 +1790,7 @@
             "name": "a",
             "offset": 0,
             "const": false,
+            "spelling": "uint8_t",
             "declared": "Application/types.h:24",
             "type": {
              "kind": "base",
@@ -1692,6 +1803,7 @@
             "name": "b",
             "offset": 2,
             "const": false,
+            "spelling": "uint16_t",
             "declared": "Application/types.h:24",
             "type": {
              "kind": "base",
@@ -1707,6 +1819,7 @@
          "name": "active_pid",
          "offset": 64,
          "const": false,
+         "spelling": "Pid_t *",
          "declared": "Application/types.h:25",
          "type": {
           "kind": "pointer",
@@ -1723,6 +1836,7 @@
              "name": "kp",
              "offset": 0,
              "const": false,
+             "spelling": "float",
              "declared": "Application/types.h:5",
              "type": {
               "kind": "base",
@@ -1735,6 +1849,7 @@
              "name": "ki",
              "offset": 4,
              "const": false,
+             "spelling": "float",
              "declared": "Application/types.h:5",
              "type": {
               "kind": "base",
@@ -1747,6 +1862,7 @@
              "name": "kd",
              "offset": 8,
              "const": false,
+             "spelling": "float",
              "declared": "Application/types.h:5",
              "type": {
               "kind": "base",
@@ -1759,6 +1875,7 @@
              "name": "integral",
              "offset": 12,
              "const": false,
+             "spelling": "float",
              "declared": "Application/types.h:5",
              "type": {
               "kind": "base",
@@ -1775,6 +1892,7 @@
          "name": "callback",
          "offset": 68,
          "const": false,
+         "spelling": "void (*)(void)",
          "declared": "Application/types.h:26",
          "type": {
           "kind": "pointer",
@@ -1789,6 +1907,7 @@
          "name": "name",
          "offset": 72,
          "const": false,
+         "spelling": "char[12]",
          "declared": "Application/types.h:27",
          "type": {
           "kind": "array",
@@ -1812,6 +1931,7 @@
      "address": 536871288,
      "const": false,
      "external": true,
+     "spelling": "Pair_t",
      "declared": "Application/control.c:6",
      "type": {
       "kind": "struct",
@@ -1824,6 +1944,7 @@
         "name": "a",
         "offset": 0,
         "const": false,
+        "spelling": "uint8_t",
         "declared": "Application/control.c:5",
         "type": {
          "kind": "base",
@@ -1836,6 +1957,7 @@
         "name": "b",
         "offset": 2,
         "const": false,
+        "spelling": "uint16_t",
         "declared": "Application/control.c:5",
         "type": {
          "kind": "base",
@@ -1858,6 +1980,7 @@
      "address": 536871292,
      "const": false,
      "external": true,
+     "spelling": "uint32_t",
      "declared": "Drivers/hal.c:2",
      "type": {
       "kind": "base",
@@ -1919,5 +2042,6 @@
    "size": 4,
    "declared": "Application/control.c:5"
   }
- ]
+ ],
+ "removed": []
 }

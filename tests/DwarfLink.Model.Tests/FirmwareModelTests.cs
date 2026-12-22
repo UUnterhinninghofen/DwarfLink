@@ -122,6 +122,22 @@ public sealed class FirmwareModelTests
         Assert.True(model.GetVariable("declared_first").IsConst);
     }
 
+    /// <summary>Variables that the linker removed are left out, but not one at the address 0 that they get, or without a symbol.</summary>
+    /// <param name="name">The name of the ELF file.</param>
+    [Theory]
+    [InlineData("removed_cm4_dwarf5")]
+    [InlineData("removed_x64_dwarf4")]
+    public void RemovedVariablesAreLeftOut(string name)
+    {
+        FirmwareModel model = TestFirmware.Load(name);
+
+        FirmwareUnit unit = Assert.Single(model.Units);
+        Assert.Equal(["used_at_zero", "used_static", "used_static_bss"], unit.Variables.Select(variable => variable.Name).Order());
+        Assert.Equal(0UL, model.GetVariable("used_at_zero").Address);
+        Assert.Equal("used_local", Assert.Single(Assert.Single(unit.Functions).StaticLocals).Name);
+        Assert.Equal(["removed_array", "removed_global", "removed_local"], model.RemovedVariables.Order());
+    }
+
     /// <summary>A file that is not an ELF file is reported with the exception of the model.</summary>
     [Fact]
     public void OtherFilesAreRejected()

@@ -29,10 +29,16 @@ public sealed class SymbolTableTests
 
         FirmwareModel model = TestFirmware.Load(name);
         IEnumerable<Variable> variables = model.Units.SelectMany(unit => unit.Variables.Concat(unit.Functions.SelectMany(function => function.StaticLocals)));
+        if (name == "removed_x64_dwarf4")
+        {
+            // Linked with --discard-all, so the symbol table only has external variables.
+            variables = variables.Where(variable => variable.IsExternal);
+        }
+
         SortedSet<string> actual = new SortedSet<string>(variables.Select(variable => $"{variable.Name} at 0x{variable.Address:x}, {variable.Type.Size} bytes"));
 
         Assert.Equal(expected, actual);
     }
 
-    private static readonly HashSet<string> functionNames = new HashSet<string> { "main", "use", "count_up" };
+    private static readonly HashSet<string> functionNames = new HashSet<string> { "main", "use", "count_up", "_start" };
 }

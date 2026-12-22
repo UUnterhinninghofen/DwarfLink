@@ -1,0 +1,78 @@
+{
+ "units": [
+  {
+   "path": "Removed/removed.c",
+   "variables": [
+    {
+     "name": "used_at_zero",
+     "address": 0,
+     "const": false,
+     "external": true,
+     "spelling": "uint32_t",
+     "declared": "Removed/removed.c:4",
+     "type": {
+      "kind": "base",
+      "name": "unsigned int",
+      "encoding": "unsigned",
+      "size": 4
+     }
+    },
+    {
+     "name": "used_static",
+     "address": 4,
+     "const": false,
+     "external": false,
+     "spelling": "volatile uint16_t",
+     "declared": "Removed/removed.c:7",
+     "type": {
+      "kind": "base",
+      "name": "short unsigned int",
+      "encoding": "unsigned",
+      "size": 2
+     }
+    },
+    {
+     "name": "used_static_bss",
+     "address": 6,
+     "const": false,
+     "external": false,
+     "spelling": "volatile uint16_t",
+     "declared": "Removed/removed.c:8",
+     "type": {
+      "kind": "base",
+      "name": "short unsigned int",
+      "encoding": "unsigned",
+      "size": 2
+     }
+    }
+   ],
+   "functions": [
+    {
+     "name": "_start",
+     "variables": [
+      {
+       "name": "used_local",
+       "address": 8,
+       "const": false,
+       "external": false,
+       "spelling": "volatile uint8_t",
+       "declared": "Removed/removed.c:14",
+       "type": {
+        "kind": "base",
+        "name": "unsigned char",
+        "encoding": "unsigned_char",
+        "size": 1
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "types": [],
+ "removed": [
+  "removed_global",
+  "removed_array",
+  "removed_local"
+ ]
+}
