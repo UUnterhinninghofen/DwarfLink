@@ -1,0 +1,151 @@
+{{~
+# Functions that write types and expressions of C#. A "type" is a TypeView.
+
+# The type of a value: "ushort", "Mode", "PidValue", "short[][]".
+func value_type(type)
+  case type.kind
+    when 'scalar', 'enum'
+      ret type.name
+    when 'composite'
+      ret type.composite.snapshot_name
+    when 'pointer'
+      ret 'ulong'
+    when 'array'
+      ret value_type(type.element) + '[]'
+    else
+      ret 'byte[]'
+  end
+end
+
+# Whether data of the type can be read as one value; not for structs without snapshots.
+func has_value(type)
+  case type.kind
+    when 'composite'
+      ret firmware.has_snapshots
+    when 'array'
+      ret has_value(type.element)
+    else
+      ret true
+  end
+end
+
+# The type of the view: "PidView", "ValueArrayView<ushort>".
+func view_type(type)
+  case type.kind
+    when 'composite'
+      ret type.composite.view_name
+    when 'pointer'
+      if type.element == null
+        ret 'PointerView'
+      else if type.element.is_value
+        ret 'ValuePointerView<' + type.element.name + '>'
+      else
+        ret 'PointerView<' + view_type(type.element) + '>'
+      end
+    when 'array'
+      if type.element.is_value
+        ret 'ValueArrayView<' + type.element.name + '>'
+      else if has_value(type.element)
+        ret 'ArrayView<' + view_type(type.element) + ', ' + value_type(type.element) + '>'
+      else
+        ret 'ArrayView<' + view_type(type.element) + '>'
+      end
+    else
+      ret 'OpaqueView'
+  end
+end
+
+# The function that creates the view of an element or pointer target.
+func create_view(type)
+  ret 'static (memory, address) => ' + new_view(type, 'memory', 'address')
+end
+
+# The expression that creates a view.
+func new_view(type, memory, address)
+  start = 'new ' + view_type(type) + '(' + memory + ', ' + address
+  case type.kind
+    when 'composite'
+      ret start + ')'
+    when 'pointer'
+      if type.element == null
+        ret start + ')'
+      end
+      const = ', isTargetConst: ' + (type.is_target_const ? 'true' : 'false') + ')'
+      if type.element.is_value
+        ret start + const
+      end
+      ret start + ', ' + type.element.size + ', ' + create_view(type.element) + const
+    when 'array'
+      if type.element.is_value
+        ret start + ', ' + type.length + ')'
+      end
+      ret start + ', ' + type.length + ', ' + type.element.size + ', ' + create_view(type.element) + ')'
+    else
+      ret start + ', ' + type.size + ')'
+  end
+end
+
+# The initial value of a property of a snapshot, or "" if the default value is right.
+func initial_value(type)
+  case type.kind
+    when 'scalar', 'enum', 'pointer'
+      ret ''
+    when 'composite'
+      ret 'new ' + type.composite.snapshot_name + '()'
+    when 'array'
+      if type.element.is_value || type.element.kind == 'pointer'
+        ret 'new ' + value_type(type.element) + '[' + type.length + ']'
+      end
+      ret 'SnapshotArray.Create(' + type.length + ', static () => ' + initial_value(type.element) + ')'
+    else
+      ret 'new byte[' + type.size + ']'
+  end
+end
+
+# The address of a member.
+func member_address(base, member)
+  if member.offset == 0
+    ret base
+  end
+  if base == '0'
+    ret member.offset + ''
+  end
+  ret base + ' + ' + member.offset
+end
+
+# The memory of a member or variable: writes to const data are refused, unless the option for them is set.
+func member_memory(memory, member)
+  ret member.is_const ? memory + '.AsReadOnly()' : memory
+end
+
+# The expression that reads the value of a member from a memory.
+func read_member(member, memory, base)
+  address = member_address(base, member)
+  if member.bit_field != null
+    bits = member.bit_field
+    ret memory + '.ReadBitField<' + member.type.name + '>(' + address + ', ' + bits.storage_size + ', ' + bits.least_significant_bit + ', ' + bits.bit_size + ')'
+  end
+  if member.type.is_value
+    ret memory + '.Read<' + member.type.name + '>(' + address + ')'
+  end
+  ret new_view(member.type, memory, address) + (member.type.kind == 'array' ? '.ReadAll()' : '.Read()')
+end
+
+# The expression that writes the value of a member to a memory.
+func write_member(member, memory, base, value)
+  address = member_address(base, member)
+  if member.bit_field != null
+    bits = member.bit_field
+    ret memory + '.WriteBitField<' + member.type.name + '>(' + address + ', ' + bits.storage_size + ', ' + bits.least_significant_bit + ', ' + bits.bit_size + ', ' + value + ')'
+  end
+  if member.type.is_value
+    ret memory + '.Write<' + member.type.name + '>(' + address + ', ' + value + ')'
+  end
+  ret new_view(member.type, memory, address) + (member.type.kind == 'array' ? '.WriteAll(' : '.Write(') + value + ')'
+end
+
+# ", Application/types.h:12", or "" if the place is unknown.
+func place(element)
+  ret element.location == null ? '' : ', ' + (xml element.location)
+end
+~}}

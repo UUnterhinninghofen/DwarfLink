@@ -52,6 +52,51 @@ public sealed class ViewTests
         Assert.Equal(4, ((ArrayView<PairView>)pairs).WithLength(2)[1].B);
     }
 
+    /// <summary>Data without a .NET type is available as bytes.</summary>
+    [Fact]
+    public void Opaque()
+    {
+        OpaqueView view = new OpaqueView(memory, Base + 2, 3);
+
+        view.Write([1, 2, 3]);
+
+        Assert.Equal([1, 2, 3], view.Read());
+        Assert.Equal(["W 0x1002 3", "R 0x1002 3"], access.Transfers);
+        Assert.Throws<ArgumentException>(() => view.Write([1, 2]));
+    }
+
+    /// <summary>The members of a union snapshot share its bytes, which are a copy.</summary>
+    /// <param name="isLittleEndian">The byte order.</param>
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void UnionSnapshot(bool isLittleEndian)
+    {
+        byte[] bytes = isLittleEndian ? [4, 3, 2, 1] : [1, 2, 3, 4];
+        UnionValue value = new UnionValue(bytes, isLittleEndian);
+        bytes[0] = 99;
+
+        Assert.Equal(0x01020304u, value.Word);
+        value.Word = 0x05060708;
+        byte[] copy = value.GetBytes();
+        Assert.Equal(isLittleEndian ? [8, 7, 6, 5] : [5, 6, 7, 8], copy);
+        copy[0] = 99;
+        Assert.Equal(0x05060708u, value.Word);
+        Assert.Equal(0u, new UnionValue(null, isLittleEndian).Word);
+        Assert.Throws<ArgumentException>(() => new UnionValue([1, 2, 3], isLittleEndian));
+    }
+
+    /// <summary>Every element of a new array is an object of its own.</summary>
+    [Fact]
+    public void NewSnapshotArray()
+    {
+        int[][] rows = SnapshotArray.Create(3, () => new int[2]);
+
+        Assert.Equal(3, rows.Length);
+        Assert.All(rows, row => Assert.Equal(2, row.Length));
+        Assert.NotSame(rows[0], rows[1]);
+    }
+
     /// <summary>The rows of a two-dimensional array are arrays, and the whole array is one transfer.</summary>
     [Fact]
     public void MultiDimensionalArray()
@@ -275,6 +320,20 @@ public sealed class ViewTests
             PairView view = new PairView(block.AsReadOnly(), Address);
             view.A = value.A;
             view.B = value.B;
+        }
+    }
+
+    private sealed class UnionValue : RawSnapshot
+    {
+        internal UnionValue(byte[]? bytes, bool isLittleEndian)
+            : base(bytes, 4, isLittleEndian, 4)
+        {
+        }
+
+        internal uint Word
+        {
+            get => Memory.Read<uint>(0);
+            set => Memory.Write(0, value);
         }
     }
 }

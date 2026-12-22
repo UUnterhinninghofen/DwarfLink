@@ -1,0 +1,12 @@
+{{~ enumeration = $1.enumeration ~}}
+/// <summary><c>{{ xml enumeration.path }}</c>{{ place enumeration }}.</summary>
+public enum {{ enumeration.name }} : {{ enumeration.underlying_type }}
+{
+    {{~ for item in enumeration.items ~}}
+    {{~ if !for.first ~}}
+
+    {{~ end ~}}
+    /// <summary><c>{{ xml item.c_name }}</c>.</summary>
+    {{ item.name }} = {{ item.value }},
+    {{~ end ~}}
+}
