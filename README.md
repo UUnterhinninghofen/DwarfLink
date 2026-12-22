@@ -12,17 +12,26 @@ ushort[] samples = mcu.Motor.Samples.ReadAll();
 int sum = mcu.Functions.Add(2, 3);     // calls a function of the firmware
 ```
 
+The same in MATLAB:
+
+```matlab
+fw.Motor.Pid.Kp = 1.2;
+samples = fw.Motor.Samples(:);
+sum = fw.Functions.add(2, 3);
+```
+
 ```sh
 dwarflink --elf firmware.elf --target csharp --out Generated
 ```
 
 It supports structs, unions, bit fields, enums, arrays, pointers and static locals, DWARF 2
 to 5, and both byte orders. Functions can be called on Cortex-M, with a small
-[server](runtimes/c/README.md) in the firmware. The target language is C#; MATLAB, Python, VB.NET and
+[server](runtimes/c/README.md) in the firmware. The target languages are C# and MATLAB; Python, VB.NET and
 JavaScript are planned. Targets are templates that can be changed or added without
 building DwarfLink.
 
 - [Getting started](docs/getting-started.md)
+- [MATLAB](docs/matlab.md)
 - [Remote procedure calls](docs/rpc.md)
 - [Configuration](docs/configuration.md)
 - [Writing a target](docs/writing-a-target.md)

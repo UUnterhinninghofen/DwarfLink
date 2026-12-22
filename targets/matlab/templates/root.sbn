@@ -1,0 +1,42 @@
+{{~ group = $1.group ~}}
+classdef {{ group.type_name }} < dwarflink.VariableGroup
+    % The variables of the firmware {{ firmware.source_name }}.
+    %
+    %   link = dwarflink.MemoryImage.fromElf('{{ firmware.source_name }}');  % or your transport
+    %   fw = {{ firmware.namespace }}.{{ group.type_name }}(link);
+    {{ include 'header.sbn' }}
+{{~ include 'member/properties.sbn' group.variables false ~}}
+{{~ include 'member/groups.sbn' group ~}}
+{{~ if firmware.functions ~}}
+
+    properties (Dependent)
+        % The functions of the firmware. They are called through its RPC server {{ firmware.functions.server_path }}.
+        Functions
+    end
+
+    properties (Access = private)
+        OwnFunctions
+    end
+{{~ end ~}}
+
+    methods
+        function obj = {{ group.type_name }}(access)
+            % Connects the variables to a firmware. access is the transport, a dwarflink.MemoryAccess.
+            obj@dwarflink.VariableGroup(dwarflink.TargetMemory(access, {{ firmware.is_little_endian }}, {{ firmware.address_size }}, {{ firmware.is_const_writable }}));
+            {{~ if firmware.functions ~}}
+            obj.OwnFunctions = {{ firmware.namespace }}.{{ firmware.functions.type_name }}(dwarflink.RemoteCaller(obj.Memory, 0x{{ hex firmware.functions.server_address }}u64, {{ firmware.functions.registers_size }}));
+            {{~ end ~}}
+        end
+        {{~ if firmware.functions ~}}
+
+        function value = get.Functions(obj)
+            value = obj.OwnFunctions;
+        end
+
+        function set.Functions(obj, value) %#ok<INUSL>
+            dwarflink.VariableGroup.checkGroup(value, '{{ firmware.namespace }}.{{ firmware.functions.type_name }}');
+        end
+        {{~ end ~}}
+{{~ include 'member/variables.sbn' group ~}}
+    end
+end

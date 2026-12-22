@@ -219,6 +219,32 @@ public sealed class ProjectorTests
         Assert.NotNull(Projector.Project(model, "test.elf", TestTargets.ReadTarget("csharp"), TestTargets.ReadProfile("csharp", "c-names")));
     }
 
+    /// <summary>In MATLAB a name cannot start with an underscore, and the escaped keyword can be the name of another element.</summary>
+    [Fact]
+    public void NamesOfMatlab()
+    {
+        FirmwareModel model = CreateModel(("a.c", ["_count", "end", "1x", "speed", "Speed", "delete"]));
+
+        Assert.Equal(["x_count", "end_", "x1x", "speed", "Speed", "delete_"], ProjectForMatlab(model, "c-names").Root.Variables.Select(variable => variable.Name));
+        Assert.Throws<ProjectionException>(() => ProjectForMatlab(CreateModel(("a.c", ["end", "end_"])), "c-names"));
+    }
+
+    /// <summary>In MATLAB each type has its own file in the folder of its package, and the file has the name of the type.</summary>
+    [Fact]
+    public void FilesOfMatlab()
+    {
+        EnumType error = new EnumType("Error", 1, false, [new Enumerator("Error", 1)], false, null);
+        EnumType other = new EnumType("error", 1, false, [], false, null);
+
+        FirmwareView view = ProjectForMatlab(CreateModel([error]), "c-names", """{ "namespace": "company.mcu" }""");
+
+        Assert.Equal(["+company/+mcu/Firmware.m", "+company/+mcu/FirmwareSymbols.m", "+company/+mcu/Error.m"], view.Files.Select(file => file.Path));
+        Assert.Equal("FirmwareSymbols", view.SymbolsName);
+        Assert.Equal("Error_", view.Enums[0].Items[0].Name);
+        Assert.Same(view.Enums[0], view.Root.Variables[0].Type.Enumeration);
+        Assert.Throws<ProjectionException>(() => ProjectForMatlab(CreateModel([error, other]), "c-names"));
+    }
+
     /// <summary>Units of the same file name get the name of their folder; a unit with the name of a variable gets its suffix.</summary>
     [Fact]
     public void UnitNames()
@@ -312,15 +338,18 @@ public sealed class ProjectorTests
     }
 
     /// <summary>Every test ELF can be projected with both profiles without a warning.</summary>
+    /// <param name="target">The name of the target.</param>
     /// <param name="profile">The name of the profile.</param>
     [Theory]
-    [InlineData("idiomatic")]
-    [InlineData("c-names")]
-    public void AllTestFirmware(string profile)
+    [InlineData("csharp", "idiomatic")]
+    [InlineData("csharp", "c-names")]
+    [InlineData("matlab", "idiomatic")]
+    [InlineData("matlab", "c-names")]
+    public void AllTestFirmware(string target, string profile)
     {
         foreach (string path in Directory.GetFiles(Path.Combine(AppContext.BaseDirectory, "testfirmware"), "*.elf"))
         {
-            FirmwareView view = Projector.Project(FirmwareModel.Load(path, new ModelOptions { IncludeFunctions = true }), Path.GetFileName(path), TestTargets.ReadTarget("csharp"), TestTargets.ReadProfile("csharp", profile));
+            FirmwareView view = Projector.Project(FirmwareModel.Load(path, new ModelOptions { IncludeFunctions = true }), Path.GetFileName(path), TestTargets.ReadTarget(target), TestTargets.ReadProfile(target, profile));
 
             Assert.Empty(view.Warnings);
             Assert.NotEmpty(view.Root.Variables);
@@ -342,6 +371,11 @@ public sealed class ProjectorTests
     private static FirmwareView Project(FirmwareModel model, string options = "{}")
     {
         return Projector.Project(model, "test.elf", TestTargets.ReadTarget("csharp"), TestTargets.ReadProfile("csharp", "idiomatic", options));
+    }
+
+    private static FirmwareView ProjectForMatlab(FirmwareModel model, string profile, string options = "{}")
+    {
+        return Projector.Project(model, "test.elf", TestTargets.ReadTarget("matlab"), TestTargets.ReadProfile("matlab", profile, options));
     }
 
     // A name with "-" in front is static.

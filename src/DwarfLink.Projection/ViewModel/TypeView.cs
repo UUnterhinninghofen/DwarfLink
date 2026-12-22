@@ -37,6 +37,9 @@ public sealed class TypeView
     /// <summary>The struct or union, else <see langword="null"/>.</summary>
     public CompositeView? Composite { get; init; }
 
+    /// <summary>The enum, else <see langword="null"/>.</summary>
+    public EnumView? Enumeration { get; init; }
+
     /// <summary>The type of the elements of an array or of the target of a pointer, else <see langword="null"/>.</summary>
     public TypeView? Element { get; init; }
 

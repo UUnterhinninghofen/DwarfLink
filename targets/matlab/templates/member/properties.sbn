@@ -1,0 +1,20 @@
+{{~ for is_value_const in [false, true] ~}}
+{{~ first = true ~}}
+{{~ for member in $1 ~}}
+{{~ if (member.type.is_value && !member.is_writable) == is_value_const ~}}
+{{~ if first ~}}
+
+    properties (Dependent{{ if is_value_const }}, SetAccess = private{{ end }})
+{{~ else ~}}
+
+{{~ end ~}}
+{{~ first = false ~}}
+        % {{ member.c_name }}: {{ member.c_type }}{{ if $2 }}{{ bits member }} at offset {{ member.offset }}{{ else }} at 0x{{ hex member.address }}{{ end }}{{ place member }}
+{{~ include 'member/const.sbn' member ~}}
+        {{ member.name }}
+{{~ end ~}}
+{{~ end ~}}
+{{~ if !first ~}}
+    end
+{{~ end ~}}
+{{~ end ~}}

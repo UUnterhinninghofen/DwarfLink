@@ -83,6 +83,7 @@ DwarfLink/
 │  ├─ DwarfLink.Rendering/       namespace DwarfLink.Rendering
 │  └─ DwarfLink.Cli/             namespace DwarfLink.Cli, command dwarflink
 ├─ targets/                      one folder per target language, data only
+│  ├─ matlab/                   as csharp/
 │  └─ csharp/
 │     ├─ target.json             target definition (section 4)
 │     ├─ profiles/               idiomatic.json, c-names.json
@@ -92,6 +93,7 @@ DwarfLink/
 │                                member/{variables,const}.sbn
 ├─ runtimes/
 │  ├─ c/                        RPC server for the firmware (D13)
+│  ├─ matlab/+dwarflink/        package dwarflink for MATLAB
 │  └─ dotnet/DwarfLink.Runtime/  namespace DwarfLink.Runtime
 ├─ schemas/                      JSON Schemas: project, profile, target
 ├─ tests/
@@ -100,6 +102,7 @@ DwarfLink/
 │  ├─ DwarfLink.Runtime.Tests/
 │  └─ DwarfLink.Generator.Tests/ renders every built-in template against the
 │                                test firmware; compiles the generated C#
+│  └─ matlab/                    checks of the MATLAB code, run by Generator.Tests in Octave
 ├─ testfirmware/                 sources, build.sh, test ELFs, expected/*.json
 ├─ tools/prototype/              Python prototype of the model builder
 ├─ docs/
@@ -128,6 +131,7 @@ What the language dictates; users do not change it:
 - file layout constraints (MATLAB: one `classdef` per file, file name equals
   class name, packages are `+folders`; Python: modules and packages with
   `__init__.py`; C#: free), against which profiles are validated;
+  `layout.namespaceFolder` puts each part of a namespace into a folder (`+mcu`);
 - default profile and view model version.
 
 ### Profile (`targets/<language>/profiles/*.json`, or a user file)
@@ -209,7 +213,7 @@ Grouping:
   "exclude": [],
   "outputs": [
     { "target": "csharp", "profile": "idiomatic", "out": "../pc/Generated", "options": { "namespace": "Mcu" } },
-    { "target": "matlab", "profile": "c-names",   "out": "../matlab/+mcu" }
+    { "target": "matlab", "profile": "c-names",   "out": "../matlab" }
   ]
 }
 ```
@@ -405,6 +409,20 @@ Snapshot write-back writes the whole struct, including fields the MCU may have
 changed since the read, `const` members and padding; documented in the
 generated XML docs.
 
+What is different in MATLAB (`docs/matlab.md`):
+
+- Views are handle classes and hold no data, as in .NET. Every property with a view also has a setter: MATLAB can end
+  `fw.Motor.Speed = 1` with an assignment of the view to itself, which does nothing; any other value is written.
+- Snapshots are structs of MATLAB, for the usual struct arrays. For a union they have the field `RawBytes`; `write` finds the
+  changed members by comparing with it, and refuses contradicting changes.
+- Arrays are indexed like those of MATLAB: from 1, with slices and `end`, several dimensions as one array. Offsets to a
+  pointer (`at`) count from 0.
+- Enumerators are integer constants, because the class of an enumeration cannot hold other values.
+- A value outside the range of its type is an error; MATLAB would saturate it.
+- Data that a function changes through a pointer is returned as a further result.
+- The code avoids what Octave does not support (abstract methods, `enumeration`, `arguments` blocks), so that it can be tested
+  without a license.
+
 Sketch of the generated C# with the idiomatic profile and `hybrid` grouping:
 
 ```csharp
@@ -451,6 +469,8 @@ SymbolInfo info = Firmware.Symbols["main.motor.speed"];
   as a secret (for example `ELFTOOLS_DEPLOY_KEY`) in DwarfLink, used by
   `actions/checkout` with `ssh-key`; alternatively a fine-grained token with
   read access. The user sets this up; the first session writes exact steps.
+- The generated MATLAB code runs in GNU Octave, on Linux only. MATLAB itself needs a license in the CI of a private
+  repository.
 - The test ELFs are committed; CI needs no ARM toolchain.
   `testfirmware/build.sh` reproduces them (clang + ld.lld, gcc).
 
@@ -505,11 +525,12 @@ SymbolInfo info = Firmware.Symbols["main.motor.speed"];
   target.
 
 ### M4 – MATLAB target
-- [ ] 4.1 MATLAB runtime `+dwarflink` (decoding with `typecast`/`swapbytes`),
-  handle classes for views (decide: handle vs. value classes), adapter
-  example for an existing proxy.
-- [ ] 4.2 Target definition, profiles, templates; optional `legacy-proxy`
-  profile emitting the prototype's `get_<type>`/`set_<type>` form.
+- [x] 4.1 MATLAB runtime `+dwarflink`: handle classes for views, `FunctionAccess` as the adapter for an existing proxy,
+  calls of functions.
+- [x] 4.2 Target definition, profiles, templates; tests in Octave; documentation.
+- [ ] 4.3 Run the checks in MATLAB itself (`runtimes/matlab/README.md`); so far only in Octave 8.4.
+- [ ] 4.4 Optional: `legacy-proxy` profile emitting the prototype's `get_<type>`/`set_<type>` form. Needs the prototype,
+  which is not in the repository.
 
 ### M5 – Python target, M6 – VB.NET target, M7 – JavaScript target
 - Defined when the previous milestone is complete.
@@ -548,7 +569,6 @@ firmware (D13). Concept: `docs/rpc.md`.
 - 2026-12-21 – License of DwarfLink (MIT if published, otherwise none for
   now); ElfTools.NET has no `LICENSE` file either.
 - 2026-12-21 – JavaScript target as TypeScript? Decide at M7.
-- 2026-12-21 – MATLAB views as handle or value classes? Decide at M4.
 
 ---
 
@@ -694,3 +714,11 @@ firmware (D13). Concept: `docs/rpc.md`.
   `docs/configuration.md`, `docs/writing-a-target.md`. `DocumentationTests` runs
   their examples, and checks that the reference names every setting. Milestone
   M3 is complete.
+- 2026-12-22 – 4.1 – `runtimes/matlab/+dwarflink`. Decided the open question: handle classes, because a view refers to
+  memory of the target and contains no data; values are ordinary arrays and structs. The user's proxy is connected with two
+  function handles (`FunctionAccess`), so no example for one special proxy is needed. The differences from the .NET runtime
+  are in section 7. MATLAB is not available for development or CI; everything runs in Octave.
+- 2026-12-22 – 4.2 – `targets/matlab`. The target definition got `underscorePrefix`, `typesCaseSensitive`, `namespaceFolder` and
+  `symbolsType`, which describe other languages, too; the view model got `TypeView.Enumeration` and `FirmwareView.SymbolsName`,
+  which does not break templates. New rule: a name that is equal to an escaped keyword (`end_` and `end`) is a collision. The
+  checks in `tests/matlab` follow those of C#; `packageChecks` also reads and writes all data of all test ELFs.

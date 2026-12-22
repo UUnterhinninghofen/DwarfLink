@@ -21,6 +21,9 @@ public sealed class FirmwareView
     /// <summary>The name of the root class.</summary>
     public required string Name { get; init; }
 
+    /// <summary>The name of the type with the symbol table, or <see langword="null"/> if the table belongs to the root class.</summary>
+    public required string? SymbolsName { get; init; }
+
     /// <summary>The namespace of the root class and the groups.</summary>
     public required string Namespace { get; init; }
 

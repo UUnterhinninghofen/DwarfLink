@@ -1,0 +1,23 @@
+{{~ group = $1.group ~}}
+{{~ case group.kind
+  when 'function'
+    summary = 'The static locals of the function ' + group.c_name + '.'
+  when 'folder'
+    summary = 'The variables of the source folder ' + group.c_name + '.'
+  else
+    summary = 'The variables of ' + group.c_name + '.'
+end ~}}
+classdef {{ group.type_name }} < dwarflink.VariableGroup
+    % {{ summary }}
+    {{ include 'header.sbn' }}
+{{~ include 'member/properties.sbn' group.variables false ~}}
+{{~ include 'member/groups.sbn' group ~}}
+
+    methods
+        function obj = {{ group.type_name }}(memory)
+            % Initializes the group with the memory of the target.
+            obj@dwarflink.VariableGroup(memory);
+        end
+{{~ include 'member/variables.sbn' group ~}}
+    end
+end

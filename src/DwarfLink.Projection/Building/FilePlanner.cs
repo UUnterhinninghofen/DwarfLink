@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 
 namespace DwarfLink.Projection;
@@ -60,7 +61,7 @@ internal sealed class FilePlanner
             _ => [],
         };
 
-        string path = string.Join('/', folders.Append(fileName).Select(MakeFileName)) + context.Target.FileExtension;
+        string path = string.Join('/', GetNamespaceFolders(itemNamespace).Concat(folders.Append(fileName).Select(MakeFileName))) + context.Target.FileExtension;
         if (!files.TryGetValue(path, out (string Path, List<(string Namespace, ItemView Item)> Items) file))
         {
             file = (path, new List<(string Namespace, ItemView Item)>());
@@ -68,6 +69,13 @@ internal sealed class FilePlanner
         }
 
         file.Items.Add((itemNamespace, item));
+    }
+
+    private IEnumerable<string> GetNamespaceFolders(string itemNamespace)
+    {
+        return context.Target.Layout.NamespaceFolder is string format
+            ? itemNamespace.Split('.').Select(part => string.Format(CultureInfo.InvariantCulture, format, part))
+            : [];
     }
 
     // Removes the escape of keywords, for example the "@" of C#.

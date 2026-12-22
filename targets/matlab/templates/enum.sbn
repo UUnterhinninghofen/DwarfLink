@@ -1,0 +1,31 @@
+{{~ enumeration = $1.enumeration ~}}
+classdef {{ enumeration.name }}
+    % {{ enumeration.path }}{{ place enumeration }}: the values as {{ enumeration.underlying_type }}.
+    %
+    % The constants are numbers and no MATLAB enumeration, because the memory of the target can contain
+    % other values, for example combined flags.
+    {{ include 'header.sbn' }}
+
+    properties (Constant)
+        {{~ for item in enumeration.items ~}}
+        {{~ if !for.first ~}}
+
+        {{~ end ~}}
+        % {{ item.c_name }}
+        {{ item.name }} = {{ enum_value item.value enumeration.underlying_type }}
+        {{~ end ~}}
+    end
+
+    methods (Static)
+        function name = nameOf(value)
+            % The C name of a value, or the number as text if the enum has no such value.
+            name = dwarflink.internal.enumName(value, [ ...
+                {{~ for item in enumeration.items ~}}
+                {{ enumeration.namespace }}.{{ enumeration.name }}.{{ item.name }}{{ for.last ? '], { ...' : ', ...' }}
+                {{~ end ~}}
+                {{~ for item in enumeration.items ~}}
+                '{{ item.c_name }}'{{ for.last ? '});' : ', ...' }}
+                {{~ end ~}}
+        end
+    end
+end

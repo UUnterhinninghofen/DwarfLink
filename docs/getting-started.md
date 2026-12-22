@@ -5,6 +5,8 @@ generates classes for a program on the PC, with one property per global
 variable. The transport to the target is yours: a debug probe, a serial
 protocol, a simulation.
 
+This page uses C#. For MATLAB, read step 1 and then [MATLAB](matlab.md).
+
 ## 1. Build
 
 DwarfLink needs the .NET 10 SDK. It is not published as a package yet, so clone it

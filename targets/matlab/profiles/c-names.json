@@ -1,0 +1,18 @@
+// The names of the C sources, for searching them in both places.
+{
+  "$schema": "../../../schemas/profile.schema.json",
+  "extends": "idiomatic",
+  "naming": {
+    "folder": { "case": "Keep", "suffix": "_folder" },
+    "unit": { "case": "Keep", "suffix": "_unit" },
+    "function": { "case": "Keep", "suffix": "" },
+    "type": { "case": "Keep", "stripSuffix": [] },
+    "view": { "suffix": "_view" },
+    "snapshot": { "suffix": "_value" },
+    "member": { "case": "Keep" },
+    "variable": { "case": "Keep", "stripPrefix": [] },
+    "enumItem": { "case": "Keep" },
+    "call": { "case": "Keep" },
+    "parameter": { "case": "Keep" }
+  }
+}

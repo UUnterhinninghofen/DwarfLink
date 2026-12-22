@@ -49,6 +49,16 @@ public sealed record IdentifierRules
     /// <summary>Text to put in front of a name that starts with a digit.</summary>
     public string DigitPrefix { get; init; } = "_";
 
+    /// <summary>Text to put in front of a name that starts with an underscore; empty if the language allows such names.</summary>
+    public string UnderscorePrefix { get; init; } = string.Empty;
+
+    /// <summary>
+    /// Whether the names of types that differ only in upper and lower case are different; if missing, as
+    /// <see cref="CaseSensitive"/>. It is <see langword="false"/> for a language in which the name of a file is the name of its
+    /// type, because Windows does not distinguish such files.
+    /// </summary>
+    public bool? TypesCaseSensitive { get; init; }
+
     /// <summary>Names that the runtime or the templates already use.</summary>
     public ReservedNames Reserved { get; init; } = new ReservedNames();
 }
@@ -68,7 +78,7 @@ public sealed record ReservedNames
     /// <summary>Names that no member of a struct or union can have.</summary>
     public IReadOnlyList<string> Members { get; init; } = [];
 
-    /// <summary>Names that no enumerator can have.</summary>
+    /// <summary>Names that no enumerator can have; <c>{type}</c> stands for the name of its enum.</summary>
     public IReadOnlyList<string> EnumItems { get; init; } = [];
 
     /// <summary>Names that no function can have.</summary>
@@ -89,4 +99,16 @@ public sealed record LayoutRules
 
     /// <summary>The allowed values of <see cref="Profile.TypePlacement"/>.</summary>
     public IReadOnlyList<TypePlacement> TypePlacement { get; init; } = [Projection.TypePlacement.Common, Projection.TypePlacement.ByHeader];
+
+    /// <summary>
+    /// The folder for each part of a namespace, if the language finds a type by its folder; <c>{0}</c> stands for the part,
+    /// for example <c>+{0}</c>. If missing, the folders do not depend on the namespace.
+    /// </summary>
+    public string? NamespaceFolder { get; init; }
+
+    /// <summary>
+    /// The name of the type with the symbol table, for example <c>{0}Symbols</c>; <c>{0}</c> stands for the name of the root
+    /// class. If missing, the symbol table belongs to the root class.
+    /// </summary>
+    public string? SymbolsType { get; init; }
 }

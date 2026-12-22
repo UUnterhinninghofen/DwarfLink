@@ -1,0 +1,67 @@
+// What MATLAB dictates. The shape of the generated code is in profiles/.
+{
+  "$schema": "../../schemas/target.schema.json",
+  "displayName": "MATLAB",
+  "viewModelVersion": 1,
+  "defaultProfile": "idiomatic",
+  "fileExtension": ".m",
+  "identifiers": {
+    "caseSensitive": true,
+    // Every class has its own file with the same name.
+    "typesCaseSensitive": false,
+    "keywords": [
+      "break", "case", "catch", "classdef", "continue", "else", "elseif", "end", "for", "function", "global", "if",
+      "otherwise", "parfor", "persistent", "return", "spmd", "switch", "try", "while",
+      // Start a block in a class.
+      "arguments", "enumeration", "events", "methods", "properties"
+    ],
+    "escape": "{0}_",
+    "digitPrefix": "x",
+    "underscorePrefix": "x",
+    "reserved": {
+      "suffix": "_",
+      // The members of dwarflink.VariableGroup, handle and the root class.
+      "variables": [
+        "Functions", "Memory", "OwnFunctions", "addlistener", "checkGroup", "delete", "eq", "findobj", "findprop", "ge", "gt",
+        "isvalid", "le", "listener", "lt", "ne", "notify"
+      ],
+      // The members of dwarflink.StructView and handle, and the field with the bytes of a union.
+      "members": [
+        "Address", "Memory", "RawBytes", "Size", "addlistener", "assign", "delete", "eq", "findobj", "findprop", "ge", "gt",
+        "isvalid", "le", "listener", "lt", "ne", "notify", "read", "readMembers", "readRaw", "write", "writeMember",
+        "writeMembers", "writeRaw"
+      ],
+      // A property cannot have the name of its class.
+      "enumItems": ["nameOf", "{type}"],
+      // The members of dwarflink.FunctionGroup and handle.
+      "functions": [
+        "Caller", "OwnCaller", "addlistener", "delete", "eq", "findobj", "findprop", "ge", "gt", "isvalid", "le", "listener",
+        "lt", "ne", "notify"
+      ],
+      // Names that the body of a function uses.
+      "parameters": ["address", "call", "dwarflink", "obj", "read", "result"]
+    }
+  },
+  // 128 bit integers, half precision and long double are missing: MATLAB has no such classes.
+  "types": {
+    "bool": "logical",
+    "int8": "int8",
+    "int16": "int16",
+    "int32": "int32",
+    "int64": "int64",
+    "uint8": "uint8",
+    "uint16": "uint16",
+    "uint32": "uint32",
+    "uint64": "uint64",
+    "float32": "single",
+    "float64": "double",
+    "char16": "uint16",
+    "char32": "uint32"
+  },
+  "layout": {
+    "files": ["perType"],
+    "folders": ["flat"],
+    "namespaceFolder": "+{0}",
+    "symbolsType": "{0}Symbols"
+  }
+}

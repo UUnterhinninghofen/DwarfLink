@@ -1,0 +1,57 @@
+{{~ group = $1.functions ~}}
+classdef {{ group.type_name }} < dwarflink.FunctionGroup
+    % The functions of the firmware {{ firmware.source_name }} that can be called.
+    %
+    % Every call throws an error if it fails, for example because the function does not return in time; see
+    % dwarflink.RemoteCaller. The functions run in the thread of the firmware that polls the RPC server.
+    {{ include 'header.sbn' }}
+
+    methods
+        function obj = {{ group.type_name }}(caller)
+            % Connects the functions to an RPC server through a dwarflink.RemoteCaller.
+            obj@dwarflink.FunctionGroup(caller);
+        end
+        {{~ for function in group.functions ~}}
+        {{~ result = function.result ~}}
+
+        function {{ results function }}{{ function.name }}(obj{{ for parameter in function.parameters }}, {{ parameter_name parameter }}{{ end }})
+            % {{ function.signature }}{{ place function }}
+            {{~ if function.parameters.size > 0 || result ~}}
+            %
+            {{~ end ~}}
+            {{~ for parameter in function.parameters ~}}
+            % {{ parameter_name parameter }}: {{ parameter.c_type }}{{ parameter_remark parameter }}
+            {{~ end ~}}
+            {{~ if result ~}}
+            % result: {{ result.c_type }}{{ if result.type.kind == 'pointer' }}{{ result.type.element?.kind == 'composite' ? ': the view of the data, or [] for the null pointer' : ': an address in the target' }}{{ end }}
+            {{~ end ~}}
+            call = obj.Caller.prepare('{{ function.c_name }}', 0x{{ hex function.address }}u64, {{ function.stack_size }}, {{ result && result.is_through_memory ? result.type.size : 0 }});
+            {{~ for parameter in function.parameters ~}}
+            {{ pass_parameter parameter }};
+            {{~ end ~}}
+            call.execute();
+            {{~ if result ~}}
+            {{~ address = result.is_through_memory ? 'call.ReturnedAddress' : 'call.getAddress(' + result.offset + ')' ~}}
+            {{~ if result.type.is_value ~}}
+            result = call.Memory.read({{ address }}, {{ value_class result.type }});
+            {{~ else if result.type.kind == 'composite' ~}}
+            result = read({{ new_view result.type 'call.Memory' address }});
+            {{~ else if result.type.element?.kind == 'composite' ~}}
+            result = [];
+            address = call.Memory.readAddress({{ address }});
+            if address ~= 0
+                result = {{ new_view result.type.element (result.type.is_target_const ? 'obj.Caller.Memory.asReadOnly()' : 'obj.Caller.Memory') 'address' }};
+            end
+            {{~ else ~}}
+            result = call.Memory.readAddress({{ address }});
+            {{~ end ~}}
+            {{~ end ~}}
+            {{~ for parameter in function.parameters ~}}
+            {{~ if is_returned parameter ~}}
+            {{ parameter_name parameter }} = call.getChanged({{ parameter.parts[0].offset }}, {{ parameter_name parameter }});
+            {{~ end ~}}
+            {{~ end ~}}
+        end
+        {{~ end ~}}
+    end
+end

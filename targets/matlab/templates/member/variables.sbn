@@ -1,0 +1,33 @@
+{{~ for variable in $1.variables ~}}
+{{~ address = '0x' + (hex variable.address) + 'u64' ~}}
+
+        function value = get.{{ variable.name }}(obj)
+            {{~ if variable.type.is_value ~}}
+            value = obj.Memory.read({{ address }}, {{ value_class variable.type }});
+            {{~ else ~}}
+            value = {{ new_view variable.type (member_memory 'obj.Memory' variable) address }};
+            {{~ end ~}}
+        end
+        {{~ if !variable.type.is_value ~}}
+
+        function set.{{ variable.name }}(obj, value)
+            view = obj.{{ variable.name }};
+            view.assign(value);
+        end
+        {{~ else if variable.is_writable ~}}
+
+        function set.{{ variable.name }}(obj, value)
+            obj.Memory.write({{ address }}, {{ value_class variable.type }}, value);
+        end
+        {{~ end ~}}
+{{~ end ~}}
+{{~ for group in $1.groups ~}}
+
+        function value = get.{{ group.name }}(obj)
+            value = {{ firmware.namespace }}.{{ group.type_name }}(obj.Memory);
+        end
+
+        function set.{{ group.name }}(obj, value) %#ok<INUSL>
+            dwarflink.VariableGroup.checkGroup(value, '{{ firmware.namespace }}.{{ group.type_name }}');
+        end
+{{~ end ~}}
