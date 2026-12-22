@@ -25,20 +25,26 @@
       "suffix": "_",
       // The types of DwarfLink.Runtime and the parameters of the generated code.
       "types": [
-        "ArrayView", "IMemoryAccess", "IValueView", "MemoryImage", "MemoryView", "OpaqueView", "PointerView",
-        "RawSnapshot", "SnapshotArray", "StructView", "SymbolCollection", "SymbolInfo", "TargetMemory",
+        "ArrayView", "IMemoryAccess", "IValueView", "MemoryImage", "MemoryView", "OpaqueView", "PointerArgument", "PointerView",
+        "RawSnapshot", "RemoteCall", "RemoteCaller", "RemoteCallError", "RemoteCallException", "SnapshotArray", "StructView", "SymbolCollection", "SymbolInfo", "TargetMemory",
         "ValueArrayView", "ValuePointerView", "VariableGroup"
       ],
       // The members of VariableGroup, object and the root class.
       "variables": [
-        "Equals", "Finalize", "GetHashCode", "GetType", "Memory", "MemberwiseClone", "ReferenceEquals", "Symbols", "ToString"
+        "Equals", "Finalize", "Functions", "GetHashCode", "GetType", "Memory", "MemberwiseClone", "ReferenceEquals", "Symbols", "ToString"
       ],
       // The members of StructView, RawSnapshot and object.
       "members": [
         "Address", "Equals", "Finalize", "GetBytes", "GetHashCode", "GetType", "Memory", "MemberwiseClone", "Read", "ReadMembers",
         "ReadRaw", "ReferenceEquals", "Size", "ToString", "Write", "WriteMembers", "WriteRaw"
       ],
-      "enumItems": ["value__"]
+      "enumItems": ["value__"],
+      // The members of the class with the functions and object.
+      "functions": [
+        "Caller", "Equals", "Finalize", "GetHashCode", "GetType", "MemberwiseClone", "ReferenceEquals", "ToString"
+      ],
+      // Names that the body of a function uses.
+      "parameters": ["Caller", "call", "returned"]
     }
   },
   "types": {

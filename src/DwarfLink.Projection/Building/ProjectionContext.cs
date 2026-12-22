@@ -31,6 +31,9 @@ internal sealed class ProjectionContext
     /// <summary>Problems that the user should know about.</summary>
     internal List<string> Warnings { get; } = new List<string>();
 
+    /// <summary>Messages that are no problems.</summary>
+    internal List<string> Notes { get; } = new List<string>();
+
     /// <summary>Creates a scope for names.</summary>
     /// <param name="description">What the scope is, for messages.</param>
     /// <param name="reserved">Names that are already in use.</param>

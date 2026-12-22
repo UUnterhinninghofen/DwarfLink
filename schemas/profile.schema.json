@@ -326,8 +326,74 @@
           },
           "additionalProperties": false
         },
+        "call": {
+          "description": "Functions that can be called.",
+          "type": "object",
+          "properties": {
+            "stripPrefix": {
+              "description": "Prefixes to remove; the first that matches.",
+              "$ref": "#/properties/naming/properties/folder/properties/stripPrefix"
+            },
+            "stripSuffix": {
+              "description": "Suffixes to remove; the first that matches.",
+              "$ref": "#/properties/naming/properties/folder/properties/stripSuffix"
+            },
+            "case": {
+              "description": "How the words are joined.\nKeep: The name stays as it is.\nPascal: MotorSpeed.\ncamel: motorSpeed.\nsnake: motor_speed.\nUpperSnake: MOTOR_SPEED.",
+              "enum": [
+                "Keep",
+                "Pascal",
+                "camel",
+                "snake",
+                "UpperSnake"
+              ]
+            },
+            "prefix": {
+              "description": "Text to put in front.",
+              "type": "string"
+            },
+            "suffix": {
+              "description": "Text to append.",
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        },
+        "parameter": {
+          "description": "Parameters of functions.",
+          "type": "object",
+          "properties": {
+            "stripPrefix": {
+              "description": "Prefixes to remove; the first that matches.",
+              "$ref": "#/properties/naming/properties/folder/properties/stripPrefix"
+            },
+            "stripSuffix": {
+              "description": "Suffixes to remove; the first that matches.",
+              "$ref": "#/properties/naming/properties/folder/properties/stripSuffix"
+            },
+            "case": {
+              "description": "How the words are joined.\nKeep: The name stays as it is.\nPascal: MotorSpeed.\ncamel: motorSpeed.\nsnake: motor_speed.\nUpperSnake: MOTOR_SPEED.",
+              "enum": [
+                "Keep",
+                "Pascal",
+                "camel",
+                "snake",
+                "UpperSnake"
+              ]
+            },
+            "prefix": {
+              "description": "Text to put in front.",
+              "type": "string"
+            },
+            "suffix": {
+              "description": "Text to append.",
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        },
         "rename": {
-          "description": "Names for single elements, which replace the converted name. The keys are C paths: main.c (unit), main.motor (variable), main.main (function), main.main.counter (static local), struct Motor, union Raw_t, enum Led_t (types, also without a tag), struct Motor.speed and enum Led_t.LED_RED.",
+          "description": "Names for single elements, which replace the converted name. The keys are C paths: main.c (unit), main.motor (variable), main.main (function, also as the group of its static locals), main.main.counter (static local), struct Motor, union Raw_t, enum Led_t (types, also without a tag), struct Motor.speed and enum Led_t.LED_RED.",
           "type": "object",
           "additionalProperties": {
             "type": "string"
@@ -371,6 +437,14 @@
     "includeStaticLocals": {
       "description": "Whether static locals are generated.",
       "type": "boolean"
+    },
+    "functions": {
+      "description": "Which functions can be called, if the firmware has an RPC server.\nnone: None.\nexternal: Those that other units can refer to, except names with _ in front, which C reserves for the compiler and its libraries.\nall: Also static functions and those of the compiler and its libraries.",
+      "enum": [
+        "none",
+        "external",
+        "all"
+      ]
     },
     "generateSnapshots": {
       "description": "Whether a type for the values of all members is generated for every struct and union.",

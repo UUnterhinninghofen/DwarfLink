@@ -29,6 +29,9 @@ public static class ItemKind
     /// <summary>Another group: <see cref="ItemView.Group"/>.</summary>
     public const string Group = "group";
 
+    /// <summary>The functions: <see cref="ItemView.Functions"/>. Only with <see cref="Profile.Functions"/>.</summary>
+    public const string Functions = "functions";
+
     /// <summary>The view of a struct or union: <see cref="ItemView.Composite"/>.</summary>
     public const string Struct = "struct";
 
@@ -47,6 +50,9 @@ public sealed class ItemView
 
     /// <summary>The group, else <see langword="null"/>.</summary>
     public GroupView? Group { get; init; }
+
+    /// <summary>The functions, else <see langword="null"/>.</summary>
+    public FunctionGroupView? Functions { get; init; }
 
     /// <summary>The struct or union, else <see langword="null"/>.</summary>
     public CompositeView? Composite { get; init; }

@@ -24,7 +24,7 @@ internal static class GenerateCommand
     {
         (ProjectConfiguration project, string projectFolder) = ReadProject(options, workingDirectory);
         TargetLibrary library = CreateLibrary(options, workingDirectory, projectFolder);
-        FirmwareModel model = FirmwareModel.Load(project.Elf);
+        FirmwareModel model = FirmwareModel.Load(project.Elf, new ModelOptions { IncludeFunctions = true });
         if (model.RemovedVariables.Count > 0)
         {
             output.WriteLine($"{model.RemovedVariables.Count} variables are left out, because the linker removed them.");
@@ -42,6 +42,11 @@ internal static class GenerateCommand
             foreach (string warning in view.Warnings.Prepend(renderer.CheckVersion(target)).OfType<string>())
             {
                 error.WriteLine($"dwarflink: warning: {configuration.Target}: {warning}");
+            }
+
+            foreach (string note in view.Notes)
+            {
+                output.WriteLine($"{configuration.Target}: {note}");
             }
 
             results.Add((configuration, renderer.Render(view)));

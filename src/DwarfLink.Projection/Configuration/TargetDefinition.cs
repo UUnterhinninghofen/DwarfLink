@@ -70,6 +70,12 @@ public sealed record ReservedNames
 
     /// <summary>Names that no enumerator can have.</summary>
     public IReadOnlyList<string> EnumItems { get; init; } = [];
+
+    /// <summary>Names that no function can have.</summary>
+    public IReadOnlyList<string> Functions { get; init; } = [];
+
+    /// <summary>Names that no parameter of a function can have.</summary>
+    public IReadOnlyList<string> Parameters { get; init; } = [];
 }
 
 /// <summary>The choices of a profile that a language allows.</summary>

@@ -269,6 +269,48 @@ public sealed class ProjectorTests
         Assert.Contains("a.v3", Assert.Single(view.Warnings), StringComparison.Ordinal);
     }
 
+    /// <summary>The functions with their parameters; what belongs to the RPC server is hidden.</summary>
+    [Fact]
+    public void Functions()
+    {
+        FirmwareView view = ProjectFunctions("functions_cm4_dwarf5", """{ "naming": { "rename": { "functions.add": "Sum2" } } }""");
+
+        FunctionGroupView group = Assert.IsType<FunctionGroupView>(view.Functions);
+        Assert.Equal(("FirmwareFunctions", "functions.rpc", 80), (group.TypeName, group.ServerPath, group.RegistersSize));
+        Assert.Equal(["Sum2", "Count", "Negate"], group.Functions.Take(3).Select(function => function.Name));
+        FunctionView apply = group.Functions.Single(function => function.CName == "apply");
+        Assert.Equal("int32_t apply(int32_t (*f)(int32_t, int32_t), int32_t a, int32_t b)", apply.Signature);
+        Assert.Equal(1ul, apply.Address & 1);
+        Assert.Equal(["f", "a", "b"], apply.Parameters.Select(parameter => parameter.Name));
+        Assert.Null(apply.Parameters[0].Type.Element);
+        Assert.Equal(2, group.Functions.Single(function => function.CName == "spread").Parameters[5].Parts.Count);
+        Assert.True(group.Functions.Single(function => function.CName == "make_record").Result?.IsThroughMemory);
+        Assert.Null(group.Functions.Single(function => function.CName == "count").Result);
+        Assert.DoesNotContain(group.Functions, function => function.CName is "main" or "twice" or "_start" or "dwarflink_rpc_poll");
+        string note = Assert.Single(view.Notes);
+        Assert.Contains("functions.print (variable arguments), functions.halt (does not return)", note, StringComparison.Ordinal);
+        Assert.Equal(["Calls", "Idle", "Pid"], view.Root.Variables.Select(variable => variable.Name).Order());
+        Assert.Empty(view.Root.Groups);
+    }
+
+    /// <summary>The profile and the filter for units decide about the functions.</summary>
+    [Fact]
+    public void FunctionSelections()
+    {
+        FirmwareView all = ProjectFunctions("functions_cm0_dwarf4", """{ "functions": "all" }""");
+        Assert.Contains(all.Functions?.Functions ?? [], function => function.CName == "twice");
+        FirmwareView none = ProjectFunctions("functions_cm0_dwarf4", """{ "functions": "none" }""");
+        Assert.Null(none.Functions);
+        Assert.Empty(none.Notes);
+        Assert.DoesNotContain(none.Composites, composite => composite.ViewName == "RecordView");
+        Assert.Null(ProjectFunctions("functions_cm0_dwarf4", "{}", new SourceFilter([], ["**/functions.c"])).Functions);
+        Assert.Null(ProjectFunctions("signatures_cm0_dwarf4", "{}").Functions);
+
+        FirmwareView withoutSnapshots = ProjectFunctions("functions_cm0_dwarf4", """{ "generateSnapshots": false }""");
+        Assert.DoesNotContain(withoutSnapshots.Functions?.Functions ?? [], function => function.CName == "scale");
+        Assert.Contains("functions.scale (struct by value needs 'generateSnapshots')", Assert.Single(withoutSnapshots.Notes), StringComparison.Ordinal);
+    }
+
     /// <summary>Every test ELF can be projected with both profiles without a warning.</summary>
     /// <param name="profile">The name of the profile.</param>
     [Theory]
@@ -278,7 +320,7 @@ public sealed class ProjectorTests
     {
         foreach (string path in Directory.GetFiles(Path.Combine(AppContext.BaseDirectory, "testfirmware"), "*.elf"))
         {
-            FirmwareView view = Projector.Project(FirmwareModel.Load(path), Path.GetFileName(path), TestTargets.ReadTarget("csharp"), TestTargets.ReadProfile("csharp", profile));
+            FirmwareView view = Projector.Project(FirmwareModel.Load(path, new ModelOptions { IncludeFunctions = true }), Path.GetFileName(path), TestTargets.ReadTarget("csharp"), TestTargets.ReadProfile("csharp", profile));
 
             Assert.Empty(view.Warnings);
             Assert.NotEmpty(view.Root.Variables);
@@ -288,6 +330,12 @@ public sealed class ProjectorTests
     private static FirmwareView Project(string name, string options = "{}", SourceFilter? filter = null)
     {
         FirmwareModel model = FirmwareModel.Load(Path.Combine(AppContext.BaseDirectory, "testfirmware", name + ".elf"));
+        return Projector.Project(model, name + ".elf", TestTargets.ReadTarget("csharp"), TestTargets.ReadProfile("csharp", "idiomatic", options), filter);
+    }
+
+    private static FirmwareView ProjectFunctions(string name, string options, SourceFilter? filter = null)
+    {
+        FirmwareModel model = FirmwareModel.Load(Path.Combine(AppContext.BaseDirectory, "testfirmware", name + ".elf"), new ModelOptions { IncludeFunctions = true });
         return Projector.Project(model, name + ".elf", TestTargets.ReadTarget("csharp"), TestTargets.ReadProfile("csharp", "idiomatic", options), filter);
     }
 

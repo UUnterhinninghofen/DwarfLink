@@ -144,6 +144,53 @@ func write_member(member, memory, base, value)
   ret new_view(member.type, memory, address) + (member.type.kind == 'array' ? '.WriteAll(' : '.Write(') + value + ')'
 end
 
+# Whether a pointer argument can be data that is copied to the target; otherwise it is an address.
+func is_copied(type)
+  ret type.kind == 'pointer' && type.element != null && (type.element.is_value || (type.element.kind == 'composite' && firmware.has_snapshots))
+end
+
+# The type of a parameter of a function: "int", "PidValue", "PointerArgument<float>?".
+func parameter_type(type)
+  ret is_copied(type) ? 'PointerArgument<' + value_type(type.element) + '>?' : value_type(type)
+end
+
+# The end of the documentation of a parameter.
+func parameter_remark(parameter)
+  if parameter.type.kind != 'pointer'
+    ret '.'
+  else if !is_copied(parameter.type)
+    ret ': an address in the target.'
+  end
+  ret parameter.type.is_target_const ? ': data to copy, or data in the target.' : ': an array, which gets the changes of the function, or data in the target.'
+end
+
+# The statement that passes an argument.
+func pass_parameter(parameter)
+  type = parameter.type
+  offset = parameter.parts[0].offset
+  if type.is_value
+    ret 'call.Pass(' + offset + ', ' + parameter.name + ')'
+  else if type.kind == 'composite'
+    parts = ''
+    for part in parameter.parts
+      parts = parts + ', (' + part.offset + ', ' + part.length + ')'
+    end
+    ret 'call.PassStruct(' + parameter.name + ', ' + type.size + ', ' + create_view(type) + parts + ')'
+  else if !is_copied(type)
+    ret 'call.PassAddress(' + offset + ', ' + parameter.name + ')'
+  end
+  const = type.is_target_const ? 'true' : 'false'
+  if type.element.is_value
+    ret 'call.PassPointer(' + offset + ', ' + parameter.name + ', isTargetConst: ' + const + ')'
+  end
+  ret 'call.PassStructPointer(' + offset + ', ' + parameter.name + ', ' + type.element.size + ', ' + create_view(type.element) + ', isTargetConst: ' + const + ')'
+end
+
+# The type of the result of a function: a pointer to a struct is its view, another pointer an address.
+func result_type(type)
+  ret type.kind == 'pointer' && type.element?.kind == 'composite' ? view_type(type.element) + '?' : value_type(type)
+end
+
 # ", Application/types.h:12", or "" if the place is unknown.
 func place(element)
   ret element.location == null ? '' : ', ' + (xml element.location)

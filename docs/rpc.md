@@ -1,9 +1,9 @@
-# Remote procedure calls: concept
+# Remote procedure calls
 
-Status: the approach is agreed (`PLAN.md`, D13). The server is implemented
-(`runtimes/c/`), the PC side not yet; the names in the C# samples can still
-change. The mechanism is tested with a prototype of the PC side
-(`tools/prototype/rpc/`), see [Verification](#verification).
+How the calls work, and why (`PLAN.md`, D13). How to use them is described in
+[Getting started](getting-started.md#4-call-functions). The server is in
+`runtimes/c/`, the PC side in the generator and the .NET runtime. Tested in an
+emulator, not yet on hardware, see [Verification](#verification).
 
 DwarfLink reads and writes the variables of a firmware. With RPC the PC also
 calls its functions:
@@ -122,7 +122,8 @@ which the function writes into the buffer.
   the pointer needs the address of a variable instead.
 
 **Which functions.** Those with code in the image and a symbol. By default only
-those with external linkage, further ones with patterns in `dwarflink.json`.
+those with external linkage and without `_` in front; the setting `functions` of the
+profile changes this. `include` and `exclude` select the units.
 Reported and left out are:
 
 - functions with variable arguments (possible later),
@@ -137,20 +138,22 @@ A function that nothing calls is removed by `--gc-sections`.
 
 ## Generated code
 
-Functions are a new kind of element beside variables and types, with the naming
-and grouping rules of variables.
+The functions are methods of one class. A `static` function has the name of its unit in
+front if there are several of its name.
 
 ```csharp
 Firmware mcu = new Firmware(link);
 int sum = mcu.Functions.Add(2, 3);
-PidValue pid = mcu.Functions.Scale(mcu.SpeedPid.Read(), 0.5f);
+PidValue pid = mcu.Functions.Scale(mcu.Pid.Read(), 0.5f);
 int[] values = { 5, -1, 3 };
 mcu.Functions.Sort(values, 3);        // copied to the target and back
-mcu.Functions.SetPid(mcu.SpeedPid);   // address of a variable
+mcu.Functions.SetPid(mcu.Pid);        // address of a variable
 ```
 
-The runtime gets a class `RemoteCaller` (mailbox, frame, timeout, errors).
-Without a mailbox in the ELF file no functions are generated. Asynchronous
+The runtime has the class `RemoteCaller` (mailbox, timeout, errors).
+Without a mailbox in the ELF file no functions are generated. With several, the functions use
+the first one, and DwarfLink says so; `new FirmwareFunctions(new RemoteCaller(...))` calls them
+through another one. The mailboxes themselves are not generated as variables. Asynchronous
 variants (`AddAsync`) are possible, because the wait is on the PC.
 
 ## C++ later
@@ -204,6 +207,8 @@ only by reading and writing memory while the firmware runs.
   each result compared, no difference.
 - By hand: strings, arrays in both directions, function pointers, functions that
   do not return, too much data, overflow of the request number; C++ as above.
+- The generated C# calls the functions of `testfirmware/Functions/` in the same emulator
+  (Cortex-M4 with hard float, Cortex-M0), in CI on Windows and Linux.
 
 Found on the way: gcc `-O2` merges equal functions and then describes only one
 of them with an address. The other one has its symbol only, so the address is

@@ -1,0 +1,50 @@
+{{~ group = $1.functions ~}}
+/// <summary>The functions of the firmware <c>{{ xml firmware.source_name }}</c> that can be called.</summary>
+/// <remarks>
+/// Every call throws a <see cref="RemoteCallException"/> if it fails, for example because the function does not return in time.
+/// The functions run in the thread of the firmware that polls the RPC server.
+/// </remarks>
+public sealed class {{ group.type_name }}
+{
+    /// <summary>Connects the functions to an RPC server.</summary>
+    /// <param name="caller">The connection to the server.</param>
+    public {{ group.type_name }}(RemoteCaller caller)
+    {
+        Caller = caller;
+    }
+
+    /// <summary>The connection to the RPC server, for example to change its timeout.</summary>
+    public RemoteCaller Caller { get; }
+    {{~ for function in group.functions ~}}
+    {{~ result = function.result ~}}
+
+    /// <summary><c>{{ xml function.signature }}</c>{{ place function }}.</summary>
+    {{~ for parameter in function.parameters ~}}
+    /// <param name="{{ string.remove_first parameter.name '@' }}"><c>{{ xml parameter.c_type }}</c>{{ parameter_remark parameter }}</param>
+    {{~ end ~}}
+    {{~ if result ~}}
+    /// <returns><c>{{ xml result.c_type }}</c>{{ result.type.kind == 'pointer' && result.type.element?.kind != 'composite' ? ': an address in the target.' : '.' }}</returns>
+    {{~ end ~}}
+    public {{ result ? result_type(result.type) : 'void' }} {{ function.name }}({{ for parameter in function.parameters }}{{ parameter_type parameter.type }} {{ parameter.name }}{{ if !for.last }}, {{ end }}{{ end }})
+    {
+        RemoteCall call = Caller.Prepare("{{ function.c_name }}", 0x{{ hex function.address }}, stackSize: {{ function.stack_size }}, returnedSize: {{ result && result.is_through_memory ? result.type.size : 0 }});
+        {{~ for parameter in function.parameters ~}}
+        {{ pass_parameter parameter }};
+        {{~ end ~}}
+        call.Execute();
+        {{~ if result ~}}
+        {{~ address = result.is_through_memory ? 'call.ReturnedAddress' : 'call.GetAddress(' + result.offset + ')' ~}}
+        {{~ if result.type.is_value ~}}
+        return call.Memory.Read<{{ result.type.name }}>({{ address }});
+        {{~ else if result.type.kind == 'composite' ~}}
+        return {{ new_view result.type 'call.Memory' address }}.Read();
+        {{~ else if result.type.element?.kind == 'composite' ~}}
+        ulong returned = call.Memory.ReadAddress({{ address }});
+        return returned == 0 ? null : {{ new_view result.type.element (result.type.is_target_const ? 'Caller.Memory.AsReadOnly()' : 'Caller.Memory') 'returned' }};
+        {{~ else ~}}
+        return call.Memory.ReadAddress({{ address }});
+        {{~ end ~}}
+        {{~ end ~}}
+    }
+    {{~ end ~}}
+}

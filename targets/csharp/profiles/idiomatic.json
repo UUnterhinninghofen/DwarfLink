@@ -12,13 +12,16 @@
     "snapshot": { "suffix": "Value" },
     "member": { "case": "Pascal" },
     "variable": { "case": "Pascal", "stripPrefix": ["g_"] },
-    "enumItem": { "case": "Pascal" }
+    "enumItem": { "case": "Pascal" },
+    "call": { "case": "Pascal" },
+    "parameter": { "case": "camel" }
   },
   "grouping": "hybrid",
   "typePlacement": "common",
   "files": "perType",
   "folders": "flat",
   "includeStaticLocals": true,
+  "functions": "external",
   "generateSnapshots": true,
   "writableConst": false,
   "collisions": "error"

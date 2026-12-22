@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Reflection;
+using DwarfLink.Model;
 using Xunit;
 
 namespace DwarfLink.Generator.Tests;
@@ -54,6 +55,44 @@ public sealed class CSharpTargetTests
         {
             GeneratedProject.Compile(GeneratedProject.Generate(firmware, options.Split(' ').SelectMany(option => new[] { "--set", option })));
         }
+    }
+
+    /// <summary>The code compiles with every selection of functions.</summary>
+    /// <param name="options">The values, separated by spaces.</param>
+    [Theory]
+    [InlineData("functions=none")]
+    [InlineData("functions=all collisions=suffix")]
+    [InlineData("functions=external generateSnapshots=false")]
+    [InlineData("functions=external files=perUnit typePlacement=byHeader")]
+    [InlineData("functions=external files=single folders=byKind writableConst=true")]
+    public void CompilesFunctionsWithOptions(string options)
+    {
+        foreach (string firmware in new[] { "functions_cm4_dwarf5", "signatures_cm0_dwarf4" })
+        {
+            GeneratedProject.Compile(GeneratedProject.Generate(firmware, options.Split(' ').SelectMany(option => new[] { "--set", option })));
+        }
+    }
+
+    /// <summary>The generated code calls functions of a firmware that runs in an emulator (<c>GeneratedCode/FunctionChecks.cs</c>).</summary>
+    /// <param name="firmware">The name of the ELF file.</param>
+    /// <param name="cpu">Its CPU.</param>
+    [Theory]
+    [InlineData("functions_cm4_dwarf5", "cm4")]
+    [InlineData("functions_cm0_dwarf4", "cm0")]
+    public void CallsFunctions(string firmware, string cpu)
+    {
+        string? python = Environment.GetEnvironmentVariable(EmulatedFirmware.PythonVariable);
+        Assert.SkipWhen(string.IsNullOrEmpty(python), $"The environment variable {EmulatedFirmware.PythonVariable} is not set.");
+        SortedDictionary<string, string> files = GeneratedProject.Generate(firmware);
+        files.Add("FunctionChecks.cs", File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "GeneratedCode", "FunctionChecks.cs")));
+        Type type = Assert.IsType<Type>(GeneratedProject.Compile(files).GetType("FunctionChecks"), exactMatch: false);
+        MethodInfo run = Assert.IsType<MethodInfo>(type.GetMethod("Run"), exactMatch: false);
+
+        string elf = GeneratedProject.GetElfPath(firmware);
+        ulong add = FirmwareModel.Load(elf, new ModelOptions { IncludeFunctions = true })
+            .Units.SelectMany(unit => unit.Subprograms).Single(function => function.Name == "add").Address | 1;
+        using EmulatedFirmware access = new EmulatedFirmware(python ?? string.Empty, elf, cpu);
+        run.Invoke(null, BindingFlags.DoNotWrapExceptions, null, [access, add], null);
     }
 
     /// <summary>The generated code reads and writes the initial values of the firmware (<c>GeneratedCode/*.cs</c>).</summary>

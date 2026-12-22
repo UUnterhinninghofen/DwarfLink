@@ -56,6 +56,13 @@ jobs:
         with:
           global-json-file: global.json
 
+      # Runs the test firmware in the test of the generated remote procedure calls.
+      - name: Install the emulator
+        shell: bash
+        run: |
+          python -m pip install --disable-pip-version-check unicorn==2.1.4 pyelftools==0.33
+          python -c "import sys; print('DWARFLINK_EMULATOR_PYTHON=' + sys.executable)" >> "$GITHUB_ENV"
+
       - name: Build
         run: dotnet build DwarfLink.sln --configuration Release
 
