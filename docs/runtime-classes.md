@@ -116,6 +116,32 @@ classDiagram
         +this[string path] SymbolInfo
         +TryGetSymbol(string path, out SymbolInfo symbol) bool
     }
+    class RemoteCaller {
+        +TimeSpan Timeout
+        +Prepare(name, function, stackSize, returnedSize) RemoteCall
+    }
+    class RemoteCall {
+        +TargetMemory Memory
+        +ulong ReturnedAddress
+        +GetAddress(int offset) ulong
+        +Pass~T~(int offset, T value)
+        +PassAddress(int offset, ulong address)
+        +PassStruct~TValue~(value, size, createView, parts)
+        +PassPointer~T~(offset, argument, isTargetConst)
+        +PassStructPointer~TValue~(offset, argument, size, createView, isTargetConst)
+        +Execute()
+    }
+    class PointerArgument {
+        <<static>>
+        +At~T~(ulong address)$ PointerArgument~T~
+    }
+    class PointerArgument_T["PointerArgument&lt;T&gt;"]
+    class RemoteCallException {
+        +RemoteCallError Error
+    }
+    class RemoteCallError {
+        <<enumeration>>
+    }
 
     MemoryView <|-- StructView
     MemoryView <|-- ValueArrayView
@@ -138,6 +164,12 @@ classDiagram
     VariableGroup --> TargetMemory
     RawSnapshot --> TargetMemory
     SymbolCollection *-- SymbolInfo
+    RemoteCaller --> TargetMemory
+    RemoteCaller ..> RemoteCall
+    RemoteCall ..> PointerArgument_T
+    RemoteCall ..> RemoteCallException
+    PointerArgument ..> PointerArgument_T
+    RemoteCallException --> RemoteCallError
 ```
 
 ## Which view belongs to which C type
@@ -157,6 +189,25 @@ classDiagram
 The generated snapshot of a struct is a class with one property per member; that
 of a union, or of a struct with an unnamed union, is based on `RawSnapshot`. The
 root class and the classes of units and functions are based on `VariableGroup`.
+
+## Remote procedure calls
+
+`RemoteCaller` calls functions through the RPC server of the firmware
+([concept](rpc.md)). The generated method of a function passes the arguments to a
+`RemoteCall`, which has a copy of the registers, the stack arguments and the
+buffer; `Execute` transfers it, waits for the function and copies the results.
+
+A pointer parameter takes a `PointerArgument<T>`, to which these convert:
+
+| Argument | Effect |
+|---|---|
+| array `T[]` | copied to the target, and back unless the parameter points to `const` |
+| single value `T`, `string` | copied to the target only |
+| view of a struct or an array | the address in the target, no copy |
+| `PointerArgument.At<T>(address)`, `null` | the address, the null pointer |
+
+`RemoteCallException.Error` has the reason if a call fails. After a timeout the
+function is still running; further calls fail with `Busy` until it returns.
 
 ## Rules
 

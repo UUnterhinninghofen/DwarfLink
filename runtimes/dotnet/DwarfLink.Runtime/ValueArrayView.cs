@@ -18,6 +18,13 @@ public sealed class ValueArrayView<T> : MemoryView, IValueView<T[]>
         Length = length;
     }
 
+    /// <summary>Passes the address of the first element to a function of the firmware; no data is copied.</summary>
+    /// <param name="view">The view; <see langword="null"/> is the null pointer.</param>
+    public static implicit operator PointerArgument<T>?(ValueArrayView<T>? view)
+    {
+        return view is null ? null : new PointerArgument<T>(view.Address);
+    }
+
     /// <summary>The number of elements.</summary>
     public int Length { get; }
 

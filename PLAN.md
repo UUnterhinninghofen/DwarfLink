@@ -524,7 +524,7 @@ firmware (D13). Concept: `docs/rpc.md`.
   be called; expected files.
 - [x] 8.3 Placement of arguments (AAPCS with and without VFP registers), tested
   against placements written by the prototype.
-- [ ] 8.4 .NET runtime: `RemoteCaller`, pointer arguments, timeout, errors.
+- [x] 8.4 .NET runtime: `RemoteCaller`, pointer arguments, timeout, errors.
 - [ ] 8.5 Projection and C# templates for functions; end-to-end test.
 - [ ] 8.6 Test on hardware; documentation.
 
@@ -654,6 +654,9 @@ firmware (D13). Concept: `docs/rpc.md`.
 - 2026-12-22 – 8.3 – `ArmCallingConvention` computes the `CallLayout` of a
   function; the prototype has the same rules in `calls.py`. The placement is part
   of the expected files, also for 63 random signatures per float variant.
+- 2026-12-22 – 8.4 – `RemoteCaller` and `RemoteCall` in the .NET runtime. The
+  generated code writes the arguments with the existing views into a copy of the
+  frame. `PointerArgument<T>` takes arrays, values, strings, views and addresses.
 - 2026-12-22 – 3.2 – `Projector` turns the model into the view model
   (`FirmwareView`): names, types, groups, symbols and files. Section 4 now has
   the rules for equal names. Decided the open question about unions: their
