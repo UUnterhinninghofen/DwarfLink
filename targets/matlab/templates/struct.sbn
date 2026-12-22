@@ -23,7 +23,7 @@ classdef {{ composite.view_name }} < {{ base }}
 
         function set.{{ member.name }}(obj, value)
             view = obj.{{ member.name }};
-            view.assign(value);
+            assign(view, value);
         end
         {{~ else if member.is_writable ~}}
 

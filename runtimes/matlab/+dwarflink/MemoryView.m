@@ -39,6 +39,7 @@ classdef MemoryView < handle
     methods (Hidden)
         function assign(obj, value)
             % Writes a value that is assigned to the property with this view; for generated code.
+            % Call it as assign(view, value): ismethod, which the subsref of the arrays uses, does not know hidden methods.
             %
             % fw.Motor.Speed = 1 can end with an assignment of the view fw.Motor to itself, which does
             % nothing. The view of other data is read, so that fw.Motors(1) = fw.Motor copies the data.

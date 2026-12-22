@@ -12,7 +12,7 @@
 
         function set.{{ variable.name }}(obj, value)
             view = obj.{{ variable.name }};
-            view.assign(value);
+            assign(view, value);
         end
         {{~ else if variable.is_writable ~}}
 

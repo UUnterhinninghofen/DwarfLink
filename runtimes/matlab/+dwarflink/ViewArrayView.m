@@ -77,7 +77,7 @@ classdef ViewArrayView < dwarflink.ArrayView
         function setElements(obj, offsets, value)
             % Writes one element.
             view = obj.getElements(offsets);
-            view.assign(value);
+            assign(view, value);
         end
     end
 

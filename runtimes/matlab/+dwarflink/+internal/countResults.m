@@ -5,5 +5,5 @@ last = s(end);
 if strcmp(last.type, '()') && numel(s) > 1
     last = s(end - 1);
 end
-count = double(~(strcmp(last.type, '.') && any(strcmp(last.subs, {'write', 'writeRaw', 'assign', 'delete'}))));
+count = double(~(strcmp(last.type, '.') && any(strcmp(last.subs, {'write', 'writeRaw', 'delete'}))));
 end

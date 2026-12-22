@@ -528,7 +528,7 @@ SymbolInfo info = Firmware.Symbols["main.motor.speed"];
 - [x] 4.1 MATLAB runtime `+dwarflink`: handle classes for views, `FunctionAccess` as the adapter for an existing proxy,
   calls of functions.
 - [x] 4.2 Target definition, profiles, templates; tests in Octave; documentation.
-- [ ] 4.3 Run the checks in MATLAB itself (`runtimes/matlab/README.md`); so far only in Octave 8.4.
+- [ ] 4.3 Run the checks in MATLAB itself (`runtimes/matlab/README.md`); so far only in Octave (8.4, 9.4, 10.3 and 11).
 - [ ] 4.4 Optional: `legacy-proxy` profile emitting the prototype's `get_<type>`/`set_<type>` form. Needs the prototype,
   which is not in the repository.
 
@@ -718,6 +718,8 @@ firmware (D13). Concept: `docs/rpc.md`.
   memory of the target and contains no data; values are ordinary arrays and structs. The user's proxy is connected with two
   function handles (`FunctionAccess`), so no example for one special proxy is needed. The differences from the .NET runtime
   are in section 7. MATLAB is not available for development or CI; everything runs in Octave.
+  `ismethod` does not know hidden methods in MATLAB and in Octave 9 or later, but it does in Octave 8: generated code calls
+  hidden methods as functions, `assign(view, value)`.
 - 2026-12-22 – 4.2 – `targets/matlab`. The target definition got `underscorePrefix`, `typesCaseSensitive`, `namespaceFolder` and
   `symbolsType`, which describe other languages, too; the view model got `TypeView.Enumeration` and `FirmwareView.SymbolsName`,
   which does not break templates. New rule: a name that is equal to an escaped keyword (`end_` and `end`) is a collision. The

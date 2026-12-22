@@ -29,7 +29,7 @@ classdef ViewPointerView < dwarflink.PointerView
 
         function set.Target(obj, value)
             view = obj.at(0);
-            view.assign(value);
+            assign(view, value);
         end
 
         function view = at(obj, index)
