@@ -19,12 +19,33 @@ classDiagram
     }
     class ModelOptions {
         +bool IncludeStaticLocals
+        +bool IncludeFunctions
     }
     class ModelException
     class FirmwareUnit {
         +SourceFile File
         +IReadOnlyList~Variable~ Variables
         +IReadOnlyList~FunctionScope~ Functions
+        +IReadOnlyList~FirmwareFunction~ Subprograms
+    }
+    class FirmwareFunction {
+        +string Name
+        +string LinkageName
+        +ulong Address
+        +IReadOnlyList~FunctionParameter~ Parameters
+        +ModelType ResultType
+        +string ResultTypeName
+        +CallObstacle Obstacle
+        +bool IsExternal
+        +SourceLocation? Location
+    }
+    class FunctionParameter {
+        +string? Name
+        +ModelType Type
+        +string TypeName
+    }
+    class CallObstacle {
+        <<enumeration>>
     }
     class FunctionScope {
         +string Name
@@ -125,6 +146,12 @@ classDiagram
     FirmwareModel ..> ModelException
     FirmwareUnit *-- Variable
     FirmwareUnit *-- FunctionScope
+    FirmwareUnit *-- FirmwareFunction
+    FirmwareFunction *-- FunctionParameter
+    FirmwareFunction --> ModelType : ResultType
+    FirmwareFunction --> CallObstacle
+    FirmwareFunction --> SourceLocation
+    FunctionParameter --> ModelType
     FirmwareUnit --> SourceFile
     FunctionScope *-- Variable
     Variable --> ModelType
@@ -144,7 +171,7 @@ classDiagram
 
 `ModelBuilder` (internal) reads the units and their variables, `VariableLocation`
 decodes the addresses, `RemovedVariableFilter` finds the variables that the
-linker removed, `TypeSpelling` writes types as in the C sources, `TypeBuilder` builds one type per type entry of the debug
+linker removed, `FunctionReader` reads the functions, `TypeSpelling` writes types as in the C sources, `TypeBuilder` builds one type per type entry of the debug
 information, and `SourceLocationReader` resolves the declaring files. Every unit
 has its own copy of the types of a header; at the end `TypeMerger` merges equal
 types, so that types can be compared by reference.

@@ -5,6 +5,9 @@
 typedef enum { MODE_STOP, MODE_RUN, MODE_FAULT = -1 } Mode_t;
 typedef struct { float kp, ki, kd; } Pid_t;
 typedef struct { int32_t id; double value; char name[8]; } Record_t;
+typedef struct { double x, y; } Point_t;
+typedef struct { uint8_t bytes[12]; } Block_t;
+typedef union { uint32_t word; uint8_t bytes[4]; } Word_t;
 
 DWARFLINK_RPC_SERVER(rpc);
 Pid_t pid = {1.0f, 0.5f, 0.0f};
@@ -40,6 +43,15 @@ void set_pid(const Pid_t *value) { pid = *value; }
 float *kp_of(Pid_t *p) { return &p->kp; }
 int32_t apply(int32_t (*f)(int32_t, int32_t), int32_t a, int32_t b) { return f(a, b); }
 int32_t print(const char *format, ...) { return format[0]; }
+/* The point is passed in registers with hard float, the block partly on the stack. */
+double spread(float a, Point_t p, float b, int32_t c, int32_t d, Block_t block, uint8_t e) { return a + p.x + p.y + b + c + d + block.bytes[0] + block.bytes[11] + e; }
+Word_t swap(Word_t w) { uint8_t b = w.bytes[0]; w.bytes[0] = w.bytes[3]; w.bytes[3] = b; return w; }
+Point_t mirror(Point_t p) { Point_t r = {p.y, p.x}; return r; }
+static int32_t twice(int32_t value) { return 2 * value; }
+/* gcc -O2 merges these two and describes only one of them with an address. */
+int32_t first_of_two(int32_t a) { return a * 7 + 3; }
+int32_t second_of_two(int32_t a) { return a * 7 + 3; }
+__attribute__((noreturn)) void halt(void) { for (;;) idle++; }
 void hang(void) { for (;;) idle++; }
 
 int32_t nested(void) { return dwarflink_rpc_poll(&rpc); }
@@ -59,6 +71,13 @@ DWARFLINK_RPC_KEEP(set_pid);
 DWARFLINK_RPC_KEEP(kp_of);
 DWARFLINK_RPC_KEEP(apply);
 DWARFLINK_RPC_KEEP(print);
+DWARFLINK_RPC_KEEP(spread);
+DWARFLINK_RPC_KEEP(swap);
+DWARFLINK_RPC_KEEP(mirror);
+DWARFLINK_RPC_KEEP(twice);
+DWARFLINK_RPC_KEEP(first_of_two);
+DWARFLINK_RPC_KEEP(second_of_two);
+DWARFLINK_RPC_KEEP(halt);
 DWARFLINK_RPC_KEEP(hang);
 DWARFLINK_RPC_KEEP(nested);
 

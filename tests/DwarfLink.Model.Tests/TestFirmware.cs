@@ -25,10 +25,11 @@ internal static class TestFirmware
 
     /// <summary>Loads the model of a test firmware.</summary>
     /// <param name="name">The name of the ELF file without extension.</param>
+    /// <param name="options">What the model contains; <see langword="null"/> for the default.</param>
     /// <returns>The model.</returns>
-    internal static FirmwareModel Load(string name)
+    internal static FirmwareModel Load(string name, ModelOptions? options = null)
     {
-        return FirmwareModel.Load(GetPath(name + ".elf"));
+        return FirmwareModel.Load(GetPath(name + ".elf"), options);
     }
 
     /// <summary>Finds a variable that is defined at file level.</summary>

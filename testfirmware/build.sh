@@ -1,6 +1,6 @@
 #!/bin/sh
 # Rebuilds the test ELF files from the sources in this folder.
-# Needs clang and ld.lld (Cortex-M and PowerPC images) and gcc (x86-64 images).
+# Needs clang and ld.lld (Cortex-M and PowerPC images), gcc (x86-64 images) and arm-none-eabi-gcc (Functions/).
 set -e
 cd "$(dirname "$0")"
 SRC="Application/main.c Application/control.c Drivers/hal.c"
@@ -33,3 +33,19 @@ clang --target=thumbv7em-none-eabi -mcpu=cortex-m4 -mfloat-abi=hard -O0 -g -gdwa
 gcc -O0 -g -gdwarf-4 -fno-pie -no-pie -nostdlib -ffreestanding -fdebug-prefix-map="$PWD"=/firmware \
     -ffunction-sections -fdata-sections -Wl,--gc-sections -Wl,--discard-all -Wl,-e,_start -Wl,-T,removed.ld \
     -Wl,--no-warn-rwx-segments Removed/removed.c -o removed_x64_dwarf4.elf
+
+# Functions (Functions/) and the RPC server that calls them; also linked with --gc-sections. The GNU toolchain
+# for Arm links both files, because its library has the arithmetic that the Cortex-M0 lacks.
+functions() {
+  for f in Functions/functions.c ../runtimes/c/dwarflink_rpc.c; do
+    "$@" -mthumb -g -std=c11 -ffreestanding -ffunction-sections -fdata-sections -I../runtimes/c \
+         -ffile-prefix-map="$(dirname "$PWD")"=/dwarflink -c $f -o "$(basename $f .c).o"
+  done
+  arm-none-eabi-gcc $CPU -mthumb -nostartfiles -Wl,-T,Functions/link.ld -Wl,--gc-sections -Wl,--no-warn-rwx-segments \
+      functions.o dwarflink_rpc.o -lgcc -o $OUT
+  rm functions.o dwarflink_rpc.o
+}
+CPU="-mcpu=cortex-m4 -mfpu=fpv4-sp-d16 -mfloat-abi=hard"
+OUT=functions_cm4_dwarf5.elf functions arm-none-eabi-gcc $CPU -O2 -gdwarf-5
+CPU="-mcpu=cortex-m0 -mfloat-abi=soft"
+OUT=functions_cm0_dwarf4.elf functions clang --target=arm-none-eabi $CPU -O0 -gdwarf-4

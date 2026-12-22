@@ -3,10 +3,11 @@
 Prototype of the PC side of the remote procedure calls (`docs/rpc.md`), not part
 of the product, and the test of the server in `runtimes/c/`.
 
-- `rpc.py`: the PC side: functions from the debug information, placement of the
-  arguments, calls. Uses the model builder in `tools/prototype/model.py`.
+- `rpc.py`: the PC side: placement of the arguments, calls. The functions come
+  from the model builder in `tools/prototype/model.py`.
 - `emulator.py`: a Cortex-M in the Unicorn emulator.
-- `demo.c`, `demo.cpp`, `link.ld`: firmware for the test.
+- `demo.cpp`: C++ firmware for the test; the C firmware is
+  `testfirmware/Functions/`.
 - `test_rpc.py`: builds the firmware with clang and gcc and calls its functions,
   also functions with random signatures.
 

@@ -66,6 +66,21 @@
       }
      ]
     }
+   ],
+   "subprograms": [
+    {
+     "name": "_start",
+     "linkage": "_start",
+     "address": 134217728,
+     "external": true,
+     "obstacle": null,
+     "declared": "Removed/removed.c:13",
+     "parameters": [],
+     "result": {
+      "kind": "void"
+     },
+     "spelling": "void"
+    }
    ]
   }
  ],

@@ -15,7 +15,7 @@ public sealed class ExpectedModelTests
     public void ModelEqualsReference(string name)
     {
         JsonNode? expected = JsonNode.Parse(File.ReadAllText(TestFirmware.GetPath(Path.Combine("expected", name + ".json"))));
-        JsonNode? actual = JsonNode.Parse(ModelJson.Write(TestFirmware.Load(name)).ToJsonString());
+        JsonNode? actual = JsonNode.Parse(ModelJson.Write(TestFirmware.Load(name, new ModelOptions { IncludeFunctions = true })).ToJsonString());
 
         List<string> differences = new List<string>();
         Compare(expected, actual, "$", differences);
