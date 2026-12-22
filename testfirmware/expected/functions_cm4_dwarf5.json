@@ -667,7 +667,14 @@
      "result": {
       "kind": "void"
      },
-     "spelling": "void"
+     "spelling": "void",
+     "layout": {
+      "places": [],
+      "result": null,
+      "indirect": false,
+      "stack": 0,
+      "stack_start": 80
+     }
     },
     {
      "name": "main",
@@ -683,7 +690,17 @@
       "encoding": "signed",
       "size": 4
      },
-     "spelling": "int"
+     "spelling": "int",
+     "layout": {
+      "places": [],
+      "result": [
+       0,
+       4
+      ],
+      "indirect": false,
+      "stack": 0,
+      "stack_start": 80
+     }
     },
     {
      "name": "nested",
@@ -699,7 +716,17 @@
       "encoding": "signed",
       "size": 4
      },
-     "spelling": "int32_t"
+     "spelling": "int32_t",
+     "layout": {
+      "places": [],
+      "result": [
+       0,
+       4
+      ],
+      "indirect": false,
+      "stack": 0,
+      "stack_start": 80
+     }
     },
     {
      "name": "hang",
@@ -712,7 +739,14 @@
      "result": {
       "kind": "void"
      },
-     "spelling": "void"
+     "spelling": "void",
+     "layout": {
+      "places": [],
+      "result": null,
+      "indirect": false,
+      "stack": 0,
+      "stack_start": 80
+     }
     },
     {
      "name": "halt",
@@ -725,7 +759,8 @@
      "result": {
       "kind": "void"
      },
-     "spelling": "void"
+     "spelling": "void",
+     "layout": null
     },
     {
      "name": "second_of_two",
@@ -752,7 +787,24 @@
       "encoding": "signed",
       "size": 4
      },
-     "spelling": "int32_t"
+     "spelling": "int32_t",
+     "layout": {
+      "places": [
+       [
+        [
+         0,
+         4
+        ]
+       ]
+      ],
+      "result": [
+       0,
+       4
+      ],
+      "indirect": false,
+      "stack": 0,
+      "stack_start": 80
+     }
     },
     {
      "name": "twice",
@@ -779,7 +831,24 @@
       "encoding": "signed",
       "size": 4
      },
-     "spelling": "int32_t"
+     "spelling": "int32_t",
+     "layout": {
+      "places": [
+       [
+        [
+         0,
+         4
+        ]
+       ]
+      ],
+      "result": [
+       0,
+       4
+      ],
+      "indirect": false,
+      "stack": 0,
+      "stack_start": 80
+     }
     },
     {
      "name": "mirror",
@@ -864,7 +933,24 @@
        }
       ]
      },
-     "spelling": "Point_t"
+     "spelling": "Point_t",
+     "layout": {
+      "places": [
+       [
+        [
+         16,
+         16
+        ]
+       ]
+      ],
+      "result": [
+       16,
+       16
+      ],
+      "indirect": false,
+      "stack": 0,
+      "stack_start": 80
+     }
     },
     {
      "name": "swap",
@@ -961,7 +1047,24 @@
        }
       ]
      },
-     "spelling": "Word_t"
+     "spelling": "Word_t",
+     "layout": {
+      "places": [
+       [
+        [
+         0,
+         4
+        ]
+       ]
+      ],
+      "result": [
+       0,
+       4
+      ],
+      "indirect": false,
+      "stack": 0,
+      "stack_start": 80
+     }
     },
     {
      "name": "spread",
@@ -1099,7 +1202,64 @@
       "encoding": "float",
       "size": 8
      },
-     "spelling": "double"
+     "spelling": "double",
+     "layout": {
+      "places": [
+       [
+        [
+         16,
+         4
+        ]
+       ],
+       [
+        [
+         24,
+         16
+        ]
+       ],
+       [
+        [
+         20,
+         4
+        ]
+       ],
+       [
+        [
+         0,
+         4
+        ]
+       ],
+       [
+        [
+         4,
+         4
+        ]
+       ],
+       [
+        [
+         8,
+         8
+        ],
+        [
+         80,
+         4
+        ]
+       ],
+       [
+        [
+         84,
+         1
+        ]
+       ]
+      ],
+      "result": [
+       16,
+       8
+      ],
+      "indirect": false,
+      "stack": 8,
+      "stack_start": 80
+     }
     },
     {
      "name": "print",
@@ -1131,7 +1291,8 @@
       "encoding": "signed",
       "size": 4
      },
-     "spelling": "int32_t"
+     "spelling": "int32_t",
+     "layout": null
     },
     {
      "name": "apply",
@@ -1180,7 +1341,36 @@
       "encoding": "signed",
       "size": 4
      },
-     "spelling": "int32_t"
+     "spelling": "int32_t",
+     "layout": {
+      "places": [
+       [
+        [
+         0,
+         4
+        ]
+       ],
+       [
+        [
+         4,
+         4
+        ]
+       ],
+       [
+        [
+         8,
+         4
+        ]
+       ]
+      ],
+      "result": [
+       0,
+       4
+      ],
+      "indirect": false,
+      "stack": 0,
+      "stack_start": 80
+     }
     },
     {
      "name": "kp_of",
@@ -1259,7 +1449,24 @@
        "size": 4
       }
      },
-     "spelling": "float *"
+     "spelling": "float *",
+     "layout": {
+      "places": [
+       [
+        [
+         0,
+         4
+        ]
+       ]
+      ],
+      "result": [
+       0,
+       4
+      ],
+      "indirect": false,
+      "stack": 0,
+      "stack_start": 80
+     }
     },
     {
      "name": "set_pid",
@@ -1330,7 +1537,21 @@
      "result": {
       "kind": "void"
      },
-     "spelling": "void"
+     "spelling": "void",
+     "layout": {
+      "places": [
+       [
+        [
+         0,
+         4
+        ]
+       ]
+      ],
+      "result": null,
+      "indirect": false,
+      "stack": 0,
+      "stack_start": 80
+     }
     },
     {
      "name": "sort",
@@ -1369,7 +1590,27 @@
      "result": {
       "kind": "void"
      },
-     "spelling": "void"
+     "spelling": "void",
+     "layout": {
+      "places": [
+       [
+        [
+         0,
+         4
+        ]
+       ],
+       [
+        [
+         4,
+         4
+        ]
+       ]
+      ],
+      "result": null,
+      "indirect": false,
+      "stack": 0,
+      "stack_start": 80
+     }
     },
     {
      "name": "sum",
@@ -1411,7 +1652,30 @@
       "encoding": "unsigned",
       "size": 4
      },
-     "spelling": "uint32_t"
+     "spelling": "uint32_t",
+     "layout": {
+      "places": [
+       [
+        [
+         0,
+         4
+        ]
+       ],
+       [
+        [
+         4,
+         4
+        ]
+       ]
+      ],
+      "result": [
+       0,
+       4
+      ],
+      "indirect": false,
+      "stack": 0,
+      "stack_start": 80
+     }
     },
     {
      "name": "make_record",
@@ -1511,7 +1775,33 @@
        }
       ]
      },
-     "spelling": "Record_t"
+     "spelling": "Record_t",
+     "layout": {
+      "places": [
+       [
+        [
+         4,
+         4
+        ]
+       ],
+       [
+        [
+         16,
+         8
+        ]
+       ],
+       [
+        [
+         8,
+         4
+        ]
+       ]
+      ],
+      "result": null,
+      "indirect": true,
+      "stack": 0,
+      "stack_start": 80
+     }
     },
     {
      "name": "scale",
@@ -1632,7 +1922,30 @@
        }
       ]
      },
-     "spelling": "Pid_t"
+     "spelling": "Pid_t",
+     "layout": {
+      "places": [
+       [
+        [
+         16,
+         12
+        ]
+       ],
+       [
+        [
+         28,
+         4
+        ]
+       ]
+      ],
+      "result": [
+       16,
+       12
+      ],
+      "indirect": false,
+      "stack": 0,
+      "stack_start": 80
+     }
     },
     {
      "name": "mix",
@@ -1709,7 +2022,54 @@
       "encoding": "signed",
       "size": 8
      },
-     "spelling": "int64_t"
+     "spelling": "int64_t",
+     "layout": {
+      "places": [
+       [
+        [
+         0,
+         1
+        ]
+       ],
+       [
+        [
+         8,
+         8
+        ]
+       ],
+       [
+        [
+         16,
+         4
+        ]
+       ],
+       [
+        [
+         24,
+         8
+        ]
+       ],
+       [
+        [
+         80,
+         2
+        ]
+       ],
+       [
+        [
+         88,
+         8
+        ]
+       ]
+      ],
+      "result": [
+       0,
+       8
+      ],
+      "indirect": false,
+      "stack": 16,
+      "stack_start": 80
+     }
     },
     {
      "name": "fail",
@@ -1740,7 +2100,17 @@
       ],
       "declared": "Functions/functions.c:5"
      },
-     "spelling": "Mode_t"
+     "spelling": "Mode_t",
+     "layout": {
+      "places": [],
+      "result": [
+       0,
+       1
+      ],
+      "indirect": false,
+      "stack": 0,
+      "stack_start": 80
+     }
     },
     {
      "name": "is_running",
@@ -1782,7 +2152,24 @@
       "encoding": "bool",
       "size": 1
      },
-     "spelling": "_Bool"
+     "spelling": "_Bool",
+     "layout": {
+      "places": [
+       [
+        [
+         0,
+         1
+        ]
+       ]
+      ],
+      "result": [
+       0,
+       1
+      ],
+      "indirect": false,
+      "stack": 0,
+      "stack_start": 80
+     }
     },
     {
      "name": "negate",
@@ -1809,7 +2196,24 @@
       "encoding": "signed_char",
       "size": 1
      },
-     "spelling": "int8_t"
+     "spelling": "int8_t",
+     "layout": {
+      "places": [
+       [
+        [
+         0,
+         1
+        ]
+       ]
+      ],
+      "result": [
+       0,
+       1
+      ],
+      "indirect": false,
+      "stack": 0,
+      "stack_start": 80
+     }
     },
     {
      "name": "count",
@@ -1822,7 +2226,14 @@
      "result": {
       "kind": "void"
      },
-     "spelling": "void"
+     "spelling": "void",
+     "layout": {
+      "places": [],
+      "result": null,
+      "indirect": false,
+      "stack": 0,
+      "stack_start": 80
+     }
     },
     {
      "name": "add",
@@ -1859,7 +2270,30 @@
       "encoding": "signed",
       "size": 4
      },
-     "spelling": "int32_t"
+     "spelling": "int32_t",
+     "layout": {
+      "places": [
+       [
+        [
+         0,
+         4
+        ]
+       ],
+       [
+        [
+         4,
+         4
+        ]
+       ]
+      ],
+      "result": [
+       0,
+       4
+      ],
+      "indirect": false,
+      "stack": 0,
+      "stack_start": 80
+     }
     },
     {
      "name": "first_of_two",
@@ -1886,7 +2320,24 @@
       "encoding": "signed",
       "size": 4
      },
-     "spelling": "int32_t"
+     "spelling": "int32_t",
+     "layout": {
+      "places": [
+       [
+        [
+         0,
+         4
+        ]
+       ]
+      ],
+      "result": [
+       0,
+       4
+      ],
+      "indirect": false,
+      "stack": 0,
+      "stack_start": 80
+     }
     }
    ]
   },
@@ -2109,7 +2560,24 @@
       "encoding": "signed",
       "size": 4
      },
-     "spelling": "int"
+     "spelling": "int",
+     "layout": {
+      "places": [
+       [
+        [
+         0,
+         4
+        ]
+       ]
+      ],
+      "result": [
+       0,
+       4
+      ],
+      "indirect": false,
+      "stack": 0,
+      "stack_start": 80
+     }
     },
     {
      "name": "invoke",
@@ -2170,7 +2638,39 @@
      "result": {
       "kind": "void"
      },
-     "spelling": "void"
+     "spelling": "void",
+     "layout": {
+      "places": [
+       [
+        [
+         0,
+         4
+        ]
+       ],
+       [
+        [
+         4,
+         4
+        ]
+       ],
+       [
+        [
+         8,
+         4
+        ]
+       ],
+       [
+        [
+         12,
+         4
+        ]
+       ]
+      ],
+      "result": null,
+      "indirect": false,
+      "stack": 0,
+      "stack_start": 80
+     }
     }
    ]
   },
@@ -2210,7 +2710,24 @@
       "encoding": "signed",
       "size": 8
      },
-     "spelling": "DItype"
+     "spelling": "DItype",
+     "layout": {
+      "places": [
+       [
+        [
+         16,
+         4
+        ]
+       ]
+      ],
+      "result": [
+       0,
+       8
+      ],
+      "indirect": false,
+      "stack": 0,
+      "stack_start": 80
+     }
     }
    ]
   },
@@ -2244,7 +2761,24 @@
       "encoding": "signed",
       "size": 8
      },
-     "spelling": "DItype"
+     "spelling": "DItype",
+     "layout": {
+      "places": [
+       [
+        [
+         16,
+         8
+        ]
+       ]
+      ],
+      "result": [
+       0,
+       8
+      ],
+      "indirect": false,
+      "stack": 0,
+      "stack_start": 80
+     }
     }
    ]
   },
@@ -2278,7 +2812,24 @@
       "encoding": "unsigned",
       "size": 8
      },
-     "spelling": "UDItype"
+     "spelling": "UDItype",
+     "layout": {
+      "places": [
+       [
+        [
+         16,
+         4
+        ]
+       ]
+      ],
+      "result": [
+       0,
+       8
+      ],
+      "indirect": false,
+      "stack": 0,
+      "stack_start": 80
+     }
     }
    ]
   },
@@ -2312,7 +2863,24 @@
       "encoding": "unsigned",
       "size": 8
      },
-     "spelling": "UDItype"
+     "spelling": "UDItype",
+     "layout": {
+      "places": [
+       [
+        [
+         16,
+         8
+        ]
+       ]
+      ],
+      "result": [
+       0,
+       8
+      ],
+      "indirect": false,
+      "stack": 0,
+      "stack_start": 80
+     }
     }
    ]
   },

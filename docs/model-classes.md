@@ -36,6 +36,7 @@ classDiagram
         +ModelType ResultType
         +string ResultTypeName
         +CallObstacle Obstacle
+        +CallLayout? Layout
         +bool IsExternal
         +SourceLocation? Location
     }
@@ -43,6 +44,17 @@ classDiagram
         +string? Name
         +ModelType Type
         +string TypeName
+    }
+    class CallLayout {
+        +IReadOnlyList~IReadOnlyList~FramePart~~ Arguments
+        +FramePart? Result
+        +bool ReturnsThroughMemory
+        +int StackOffset
+        +int StackSize
+    }
+    class FramePart {
+        +int Offset
+        +int Length
     }
     class CallObstacle {
         <<enumeration>>
@@ -150,6 +162,8 @@ classDiagram
     FirmwareFunction *-- FunctionParameter
     FirmwareFunction --> ModelType : ResultType
     FirmwareFunction --> CallObstacle
+    FirmwareFunction *-- CallLayout
+    CallLayout *-- FramePart
     FirmwareFunction --> SourceLocation
     FunctionParameter --> ModelType
     FirmwareUnit --> SourceFile
@@ -171,7 +185,7 @@ classDiagram
 
 `ModelBuilder` (internal) reads the units and their variables, `VariableLocation`
 decodes the addresses, `RemovedVariableFilter` finds the variables that the
-linker removed, `FunctionReader` reads the functions, `TypeSpelling` writes types as in the C sources, `TypeBuilder` builds one type per type entry of the debug
+linker removed, `FunctionReader` reads the functions, `ArmCallingConvention` places their arguments, `TypeSpelling` writes types as in the C sources, `TypeBuilder` builds one type per type entry of the debug
 information, and `SourceLocationReader` resolves the declaring files. Every unit
 has its own copy of the types of a header; at the end `TypeMerger` merges equal
 types, so that types can be compared by reference.

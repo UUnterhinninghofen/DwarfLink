@@ -319,6 +319,11 @@ reference for the C# tests.
   address. Without a symbol table, functions in allocated sections are kept.
   `DW_CC_nocall`, `DW_AT_noreturn` and `DW_TAG_unspecified_parameters` are
   obstacles to calling a function; it is listed with the first that applies.
+- **Calls** (32-bit Arm, little endian): arguments and results are placed by
+  AAPCS32; flag `0x400` of the ELF header selects the variant with VFP registers.
+  "Packed" is not in the debug information; it is concluded from a member or a
+  size that is not aligned. Complex and half-precision numbers, empty and
+  incomplete structs and other CPUs give the obstacle `UnsupportedSignature`.
 - **Enums:** underlying size from `DW_AT_byte_size`, signedness from the
   `DW_AT_type` base type or a negative enumerator. ElfTools reads
   `DW_FORM_dataN` as unsigned: when the enum is signed, a value beyond its
@@ -517,7 +522,7 @@ firmware (D13). Concept: `docs/rpc.md`.
   examples for a main loop and a thread.
 - [x] 8.2 Model: functions with parameters, result and the reason why one cannot
   be called; expected files.
-- [ ] 8.3 Placement of arguments (AAPCS with and without VFP registers), tested
+- [x] 8.3 Placement of arguments (AAPCS with and without VFP registers), tested
   against placements written by the prototype.
 - [ ] 8.4 .NET runtime: `RemoteCaller`, pointer arguments, timeout, errors.
 - [ ] 8.5 Projection and C# templates for functions; end-to-end test.
@@ -646,6 +651,9 @@ firmware (D13). Concept: `docs/rpc.md`.
 - 2026-12-22 – 8.2 – `FirmwareUnit.Subprograms` has the functions with parameters,
   result and obstacle (rule in section 6), off by default, so that generated code
   does not get the types that only functions use. New test firmware `Functions/`.
+- 2026-12-22 – 8.3 – `ArmCallingConvention` computes the `CallLayout` of a
+  function; the prototype has the same rules in `calls.py`. The placement is part
+  of the expected files, also for 63 random signatures per float variant.
 - 2026-12-22 – 3.2 – `Projector` turns the model into the view model
   (`FirmwareView`): names, types, groups, symbols and files. Section 4 now has
   the rules for equal names. Decided the open question about unions: their

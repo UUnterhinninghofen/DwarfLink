@@ -2,110 +2,13 @@
 import os, struct, sys, time
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 from model import Builder, ELFFile
+from calls import align, size_of
 
-REGISTER_BYTES = 16   # r0-r3
 IDLE, RUNNING, DONE, REJECTED = range(4)
 
 
 class RpcError(Exception):
     pass
-
-
-def align(value, alignment):
-    return (value + alignment - 1) // alignment * alignment
-
-
-# ---- Calling convention ----------------------------------------------------------------------------------------------
-
-def size_of(t):
-    if t['kind'] == 'array':
-        n = 1
-        for d in t['dims']:
-            n *= d
-        return n * size_of(t['element'])
-    return t['size']
-
-
-def alignment_of(t):
-    """The natural alignment; 1 for a packed struct, which shows in its offsets and size."""
-    if t['kind'] == 'array':
-        return alignment_of(t['element'])
-    if t['kind'] in ('struct', 'union'):
-        a = max([alignment_of(m['type']) for m in t['members']], default=1)
-        packed = size_of(t) % a or any('bits' not in m and m['offset'] % alignment_of(m['type']) for m in t['members'])
-        return 1 if packed else a
-    return t['size']
-
-
-def homogeneous(t):
-    """(element size, count) if the type consists of 1 to 4 equal floating-point values, otherwise None."""
-    def walk(t):
-        if t['kind'] == 'base':
-            return (t['size'], 1) if t['encoding'] == 'float' else None
-        if t['kind'] == 'array':
-            e = walk(t['element'])
-            return e and (e[0], size_of(t) // e[0])
-        if t['kind'] in ('struct', 'union'):
-            parts = [walk(m['type']) for m in t['members']]
-            if not parts or None in parts or len({p[0] for p in parts}) != 1 or any('bits' in m for m in t['members']):
-                return None
-            counts = [p[1] for p in parts]
-            return parts[0][0], max(counts) if t['kind'] == 'union' else sum(counts)
-        return None
-    h = walk(t)
-    return h if h and 1 <= h[1] <= 4 and h[0] * h[1] == size_of(t) else None
-
-
-def place(function, vfp):
-    """Where the arguments and the result are in the frame: r0-r3, with vfp s0-s15, then the stack arguments.
-    A place is a list of (frame offset, length). 'indirect' says that the caller passes memory for the result in r0."""
-    stack_start = REGISTER_BYTES + (64 if vfp else 0)
-    core, stack = 0, 0            # next core register, bytes of stack arguments (NCRN, NSAA)
-    free = [True] * 16 if vfp else []
-    r = function['result']
-    result, indirect = [], False
-    if r['kind'] != 'void':
-        size, h = size_of(r), homogeneous(r) if vfp else None
-        if h:
-            result = [(REGISTER_BYTES, size)]
-        elif r['kind'] in ('struct', 'union') and size > 4:
-            indirect, core = True, 1
-        elif size <= 8:
-            result = [(0, size)]
-        else:
-            raise RpcError('no rule for the result type')
-    places = []
-    for p in function['parameters']:
-        t = p['type']
-        size, h = size_of(t), homogeneous(t) if vfp else None
-        a = 8 if alignment_of(t) >= 8 else 4
-        if h:
-            step = h[0] // 4
-            count = step * h[1]
-            start = next((s for s in range(0, 17 - count, step) if all(free[s:s + count])), None)
-            if start is not None:
-                free[start:start + count] = [False] * count
-                places.append([(REGISTER_BYTES + 4 * start, size)])
-                continue
-            free = [False] * 16   # no back-filling once an argument is on the stack
-        else:
-            words = align(size, 4) // 4
-            if a == 8:
-                core = align(core, 2)
-            if core + words <= 4:
-                places.append([(4 * core, size)])
-                core += words
-                continue
-            if core < 4 and stack == 0:   # split between registers and stack
-                first = 4 * (4 - core)
-                places.append([(4 * core, first), (stack_start, size - first)])
-                core, stack = 4, align(size - first, 4)
-                continue
-            core = 4
-        stack = align(stack, a)
-        places.append([(stack_start + stack, size)])
-        stack += align(size, 4)
-    return {'places': places, 'result': result, 'indirect': indirect, 'stack': align(stack, 8), 'stack_start': stack_start}
 
 
 # ---- Marshalling -----------------------------------------------------------------------------------------------------
@@ -180,7 +83,8 @@ class Client:
         self.header = decode(v['type'], memory.read(self.address, v['type']['size']))
         if self.header['magic'] != 0x50524C44 or self.header['version'] != 1:
             raise RpcError('no RPC server at this address, is this the ELF file of the running firmware?')
-        self.vfp = self.header['abi'] == 2
+        if self.header['abi'] != (2 if self.builder.hard_float else 1):
+            raise RpcError('the server has another calling convention')
 
     def __getattr__(self, name):
         f = self.functions[name]
@@ -191,7 +95,7 @@ class Client:
             raise RpcError('%s: %s' % (function['name'], function['obstacle']))
         if len(arguments) != len(function['parameters']):
             raise RpcError('%s takes %d arguments' % (function['name'], len(function['parameters'])))
-        layout = place(function, self.vfp)
+        layout = function['layout']
         base = self.address + self.at['registers']
         frame = bytearray(layout['stack_start'] + layout['stack'])
 
@@ -253,5 +157,5 @@ class Client:
         r = function['result']
         if r['kind'] == 'void':
             return None
-        offset = result_offset if layout['indirect'] else layout['result'][0][0]
+        offset = result_offset if layout['indirect'] else layout['result'][0]
         return decode(r, out[offset:offset + size_of(r)])

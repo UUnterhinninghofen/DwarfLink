@@ -683,20 +683,21 @@
      "linkage": "_start",
      "address": 4198496,
      "external": true,
-     "obstacle": null,
+     "obstacle": "signature",
      "declared": "EdgeCases/first.c:33",
      "parameters": [],
      "result": {
       "kind": "void"
      },
-     "spelling": "void"
+     "spelling": "void",
+     "layout": null
     },
     {
      "name": "use",
      "linkage": "use",
      "address": 4198400,
      "external": true,
-     "obstacle": null,
+     "obstacle": "signature",
      "declared": "EdgeCases/first.c:27",
      "parameters": [
       {
@@ -716,7 +717,8 @@
       "encoding": "signed",
       "size": 4
      },
-     "spelling": "int"
+     "spelling": "int",
+     "layout": null
     }
    ]
   },
@@ -962,7 +964,7 @@
      "linkage": "second",
      "address": 4198528,
      "external": true,
-     "obstacle": null,
+     "obstacle": "signature",
      "declared": "EdgeCases/second.c:6",
      "parameters": [
       {
@@ -982,7 +984,8 @@
       "encoding": "signed",
       "size": 4
      },
-     "spelling": "int"
+     "spelling": "int",
+     "layout": null
     }
    ]
   }

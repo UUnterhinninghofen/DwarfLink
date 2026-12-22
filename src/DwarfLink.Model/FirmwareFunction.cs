@@ -26,6 +26,9 @@ public sealed record FirmwareFunction
     /// <summary>Why the function cannot be called from outside of the firmware.</summary>
     public required CallObstacle Obstacle { get; init; }
 
+    /// <summary>Where the arguments and the result are; <see langword="null"/> exactly if there is an <see cref="Obstacle"/>.</summary>
+    public required CallLayout? Layout { get; init; }
+
     /// <summary>Whether other units can refer to the function by name (<c>DW_AT_external</c>); <see langword="false"/> for <c>static</c> ones.</summary>
     public required bool IsExternal { get; init; }
 

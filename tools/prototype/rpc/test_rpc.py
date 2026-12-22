@@ -133,7 +133,10 @@ def random_source(rng, count):
             t = single or rng.choice(SCALARS + structs[:6])
             t = t if t != 'void *' else 'uint32_t'
             members.append('%s m%d%s;' % (t, k, rng.choice(['', '', '[2]', '[3]'])))
-        out.append('typedef %s { %s } S%d;' % (rng.choice(['struct'] * 5 + ['union']), ' '.join(members), i))
+        # A packed struct shows in its offsets only if a member is not aligned; the first byte ensures that.
+        packed = rng.random() < 0.15
+        out.append('typedef %s { %s } %sS%d;' % ('struct' if packed else rng.choice(['struct'] * 5 + ['union']),
+                   ' '.join(['uint8_t first;'] * packed + members), '__attribute__((packed)) ' * packed, i))
         structs.append('S%d' % i)
     for i in range(count):
         types = [rng.choice(SCALARS + structs) for _ in range(rng.randint(0, 9))]
@@ -206,7 +209,7 @@ def run(job):
                     f.write(random_source(random.Random(seed), count))
             else:
                 source = os.path.join(HERE, 'demo.cpp') if kind == 'c++' else os.path.join(FIRMWARE, 'functions.c')
-            path = build(folder, compiler, level, cpu, source, ['-DDWARFLINK_RPC_BUFFER_SIZE=4096'] if kind == 'random' else [], gc=kind == 'c')
+            path = build(folder, compiler, level, cpu, source, ['-DDWARFLINK_RPC_BUFFER_SIZE=4096', '-Wno-unaligned-access'] if kind == 'random' else [], gc=kind == 'c')
             target = Target(path, CPUS[cpu][1])
             target.run(5000)
             client = Client(path, target)
