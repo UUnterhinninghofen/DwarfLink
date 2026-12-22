@@ -464,15 +464,37 @@ SymbolInfo info = Firmware.Symbols["main.motor.speed"];
 ### M5 – Python target, M6 – VB.NET target, M7 – JavaScript target
 - Defined when the previous milestone is complete.
 
+### M8 – Remote procedure calls (after M3, before M4)
+Calls of firmware functions from the PC through a generic server in the
+firmware. Concept: `docs/rpc.md` (proposal, not agreed yet).
+- [x] 8.0 Concept and prototype (`tools/prototype/rpc/`).
+- [ ] 8.1 Server for the firmware: `runtimes/c/` with the Cortex-M port,
+  examples for a main loop and a thread.
+- [ ] 8.2 Model: functions with parameters, result and the reason why one cannot
+  be called; expected files.
+- [ ] 8.3 Placement of arguments (AAPCS with and without VFP registers), tested
+  against placements written by the prototype.
+- [ ] 8.4 .NET runtime: `RemoteCaller`, pointer arguments, timeout, errors.
+- [ ] 8.5 Projection and C# templates for functions; end-to-end test.
+- [ ] 8.6 Test on hardware; documentation.
+
+### M9 – C++
+- Model: inheritance, namespaces, references, templates, static members; then
+  calls of member functions, also virtual ones (`docs/rpc.md`). Defined after M8.
+
 ### Later
 - Transports: GDB Remote Serial Protocol (OpenOCD, ST-LINK GDB server,
-  J-Link GDB server, pyOCD), own RPC over UART/USB with a C counterpart.
+  J-Link GDB server, pyOCD), own protocol over UART/USB with a C counterpart,
+  which carries memory accesses and thereby calls, too.
 - Custom grouping rules; YAML configuration; access-width hint.
 
 ---
 
 ## Open questions
 
+- 2026-12-22 – RPC (M8): agree on the concept in `docs/rpc.md` (marshalling on
+  the PC by calling convention, mailbox over `IMemoryAccess`) and on the first
+  CPU architectures; then record it as a decision in section 1.
 - 2026-12-22 – Snapshots of unions: the members overlap, so after a change to
   one member of the snapshot it is unclear which one `Write` has to store. Keep
   the raw bytes in the snapshot instead of the members? Decide at M3.
@@ -574,3 +596,7 @@ SymbolInfo info = Firmware.Symbols["main.motor.speed"];
   section 4: `rootName` and the naming rules `folder`, `view` and `snapshot`.
   The idiomatic profile writes enumerators in Pascal case, as in the sketch of
   section 7. The command line moved to 3.3, where there is something to run.
+- 2026-12-22 – 8.0 – Concept for remote procedure calls (`docs/rpc.md`) and
+  prototype: a generic server in C for Cortex-M and the PC side in Python,
+  tested in an emulator with random signatures (clang and gcc, hard and soft
+  float); virtual C++ functions work with the same server.
