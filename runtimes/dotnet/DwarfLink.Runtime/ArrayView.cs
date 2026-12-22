@@ -80,6 +80,13 @@ public sealed class ArrayView<TView, TValue> : ArrayView<TView>, IValueView<TVal
     {
     }
 
+    /// <summary>Passes the address of the first element to a function of the firmware; no data is copied.</summary>
+    /// <param name="view">The view; <see langword="null"/> is the null pointer.</param>
+    public static implicit operator PointerArgument<TValue>?(ArrayView<TView, TValue>? view)
+    {
+        return view is null ? null : new PointerArgument<TValue>(view.Address);
+    }
+
     /// <summary>Reads all elements in one transfer.</summary>
     /// <returns>The values.</returns>
     public TValue[] ReadAll()
