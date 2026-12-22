@@ -14,4 +14,7 @@ public enum CallObstacle
 
     /// <summary>The function has variable arguments (<c>...</c>).</summary>
     VariableArguments,
+
+    /// <summary>There is no rule how to pass the parameters or the result: the CPU or one of the types is not supported.</summary>
+    UnsupportedSignature,
 }

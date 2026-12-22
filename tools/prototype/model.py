@@ -1,6 +1,7 @@
 """Prototype of the DwarfLink model builder (needs pyelftools >= 0.31). Reference for the C# port, not part of the product."""
 import sys, posixpath
 from elftools.elf.elffile import ELFFile
+from calls import Unsupported, place
 
 ENC = {1: 'address', 2: 'bool', 4: 'float', 5: 'signed', 6: 'signed_char', 7: 'unsigned', 8: 'unsigned_char', 0x10: 'utf'}
 
@@ -60,9 +61,12 @@ class Builder:
     def __init__(self, elf):
         self.le = elf.little_endian
         self.dwarf = elf.get_dwarf_info()
+        self.arm = elf['e_machine'] == 'EM_ARM' and self.le
+        self.hard_float = bool(elf['e_flags'] & 0x400)   # EF_ARM_ABI_FLOAT_HARD
         self.files = {}      # (kind of unit, CU offset) -> list of source paths
         self.by_die = {}     # (kind of unit, DIE offset) -> type dict
         self.units = []
+        self.pending = []    # functions without a layout yet
         self.removed = []    # variables without memory in the image
         self.code_mask = ~1 if elf['e_machine'] == 'EM_ARM' else ~0   # bit 0 of a symbol says Thumb code
         table = elf.get_section_by_name('.symtab')
@@ -312,7 +316,7 @@ class Builder:
         """The functions of a unit that are in the image. 'obstacle' says why the PC cannot call one."""
         dies = [d for d in subprogram_dies(top) if 'DW_AT_declaration' not in d.attributes and self.name_of(d)]
         described = {self.linkage_name(d) for d in dies if 'DW_AT_low_pc' in d.attributes}
-        result = []
+        result, pending = [], self.pending
         for d in dies:
             symbol, address = self.linkage_name(d), attr(d, 'DW_AT_low_pc')
             if address is None:
@@ -333,11 +337,14 @@ class Builder:
                 obstacle = 'no_return'
             elif any(c.tag == 'DW_TAG_unspecified_parameters' for c in children):
                 obstacle = 'variable_arguments'
-            result.append({'name': self.name_of(d), 'linkage': symbol, 'address': address, 'external': self.flag(d, 'DW_AT_external'),
+            f = {'name': self.name_of(d), 'linkage': symbol, 'address': address, 'external': self.flag(d, 'DW_AT_external'),
                            'obstacle': obstacle, 'declared': self.declared_at(d),
                            'parameters': [{'name': self.name_of(c), 'type': self.resolve_type_of(c, None)[0], 'spelling': self.spell_type_of(c)}
                                           for c in children if c.tag == 'DW_TAG_formal_parameter'],
-                           'result': self.resolve_type_of(d, None)[0], 'spelling': self.spell_type_of(d)})
+                           'result': self.resolve_type_of(d, None)[0], 'spelling': self.spell_type_of(d), 'layout': None}
+            if obstacle is None:
+                pending.append(f)
+            result.append(f)
         return result
 
     def linkage_name(self, die):
@@ -371,6 +378,13 @@ class Builder:
             path = posixpath.normpath(posixpath.join(comp_dir, (attr(top, 'DW_AT_name') or b'').decode()))
             self.units.append({'path': relative(comp_dir, path), 'variables': variables, 'functions': functions, 'subprograms': self.subprograms(top)})
         self.complete_declarations()
+        for f in self.pending:   # after the completion, because a type can be declared only in one unit
+            try:
+                if not self.arm:
+                    raise Unsupported('architecture')
+                f['layout'] = place(f, self.hard_float)
+            except Unsupported:
+                f['obstacle'] = 'signature'
 
     def complete_declarations(self):
         """Replaces types that are only declared by their definition, if all definitions of the name are the same."""

@@ -76,7 +76,8 @@ internal static class ModelJson
                 CallObstacle.None => null,
                 CallObstacle.ChangedConvention => "convention",
                 CallObstacle.NoReturn => "no_return",
-                _ => "variable_arguments",
+                CallObstacle.VariableArguments => "variable_arguments",
+                _ => "signature",
             },
             ["declared"] = WriteLocation(function.Location),
             ["parameters"] = WriteAll(function.Parameters, parameter => new JsonObject
@@ -87,7 +88,20 @@ internal static class ModelJson
             }),
             ["result"] = WriteType(function.ResultType, []),
             ["spelling"] = function.ResultTypeName,
+            ["layout"] = function.Layout is not CallLayout layout ? null : new JsonObject
+            {
+                ["places"] = WriteAll(layout.Arguments, argument => WriteAll(argument, WritePart)),
+                ["result"] = layout.Result is FramePart result ? WritePart(result) : null,
+                ["indirect"] = layout.ReturnsThroughMemory,
+                ["stack"] = layout.StackSize,
+                ["stack_start"] = layout.StackOffset,
+            },
         };
+    }
+
+    private static JsonArray WritePart(FramePart part)
+    {
+        return new JsonArray(part.Offset, part.Length);
     }
 
     private static string GetKind(ModelType type)

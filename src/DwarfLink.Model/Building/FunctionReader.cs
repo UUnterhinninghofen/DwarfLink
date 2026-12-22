@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using ElfTools.Dwarf;
 using ElfTools.Elf;
 
@@ -7,6 +8,11 @@ namespace DwarfLink.Model;
 /// <summary>Reads the functions of a unit that have code in the image.</summary>
 internal sealed class FunctionReader
 {
+    // EF_ARM_ABI_FLOAT_HARD in the flags of the ELF header: the image passes floating-point values in VFP registers.
+    private const uint ArmHardFloatFlag = 0x400;
+
+    // Null if the CPU is not supported.
+    private readonly ArmCallingConvention? callingConvention;
     private readonly TypeBuilder types;
     private readonly SourceLocationReader locations;
     private readonly bool hasSymbols;
@@ -22,6 +28,11 @@ internal sealed class FunctionReader
     {
         this.types = types;
         this.locations = locations;
+        if (elf.Header.Machine == ElfMachine.Arm && elf.IsLittleEndian)
+        {
+            callingConvention = new ArmCallingConvention((elf.Header.Flags & ArmHardFloatFlag) != 0);
+        }
+
         foreach (ElfSection section in elf.EnumerateSections())
         {
             if ((section.Header.Flags & SectionAttributes.Alloc) != 0)
@@ -86,6 +97,21 @@ internal sealed class FunctionReader
         }
 
         return functions;
+    }
+
+    /// <summary>Completes a function whose types have been merged with the layout of its calls.</summary>
+    /// <param name="function">The function.</param>
+    /// <returns>The function with a layout or an obstacle.</returns>
+    /// <remarks>Only after the merge, because a unit can lack the definition of a struct that another one has.</remarks>
+    internal FirmwareFunction AddLayout(FirmwareFunction function)
+    {
+        if (function.Obstacle != CallObstacle.None)
+        {
+            return function;
+        }
+
+        CallLayout? layout = callingConvention?.Place([.. function.Parameters.Select(parameter => parameter.Type)], function.ResultType);
+        return function with { Layout = layout, Obstacle = layout is null ? CallObstacle.UnsupportedSignature : CallObstacle.None };
     }
 
     private static string? GetLinkageName(DebugInfoEntry die)
@@ -154,6 +180,7 @@ internal sealed class FunctionReader
             ResultType = types.ResolveTypeOf(die, null).Type,
             ResultTypeName = TypeSpelling.Write(die),
             Obstacle = obstacle,
+            Layout = null,
             IsExternal = die.HasFlag(DwarfAttributeName.External),
             Location = locations.GetLocation(die),
         };

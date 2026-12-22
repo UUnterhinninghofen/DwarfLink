@@ -49,3 +49,11 @@ CPU="-mcpu=cortex-m4 -mfpu=fpv4-sp-d16 -mfloat-abi=hard"
 OUT=functions_cm4_dwarf5.elf functions arm-none-eabi-gcc $CPU -O2 -gdwarf-5
 CPU="-mcpu=cortex-m0 -mfloat-abi=soft"
 OUT=functions_cm0_dwarf4.elf functions clang --target=arm-none-eabi $CPU -O0 -gdwarf-4
+
+# Random signatures for both calling conventions. In .bss, gcc for Arm writes no type into the symbols of static locals.
+signatures() {
+  "$@" -mthumb -O0 -g -gdwarf-4 -std=gnu11 -fno-zero-initialized-in-bss -mfp16-format=ieee -ffreestanding -nostdlib -ffile-prefix-map="$PWD"=/firmware \
+       -Wl,-T,link.ld -Wl,-e,_start -Wl,--no-warn-rwx-segments,-z,noexecstack Functions/signatures.c -lc -o $OUT
+}
+OUT=signatures_cm4_dwarf4.elf signatures arm-none-eabi-gcc -mcpu=cortex-m4 -mfpu=fpv4-sp-d16 -mfloat-abi=hard
+OUT=signatures_cm0_dwarf4.elf signatures arm-none-eabi-gcc -mcpu=cortex-m0 -mfloat-abi=soft

@@ -1342,20 +1342,21 @@
      "linkage": "_start",
      "address": 4198520,
      "external": true,
-     "obstacle": null,
+     "obstacle": "signature",
      "declared": "Application/main.c:24",
      "parameters": [],
      "result": {
       "kind": "void"
      },
-     "spelling": "void"
+     "spelling": "void",
+     "layout": null
     },
     {
      "name": "main",
      "linkage": "main",
      "address": 4198426,
      "external": true,
-     "obstacle": null,
+     "obstacle": "signature",
      "declared": "Application/main.c:18",
      "parameters": [],
      "result": {
@@ -1364,20 +1365,22 @@
       "encoding": "signed",
       "size": 4
      },
-     "spelling": "int"
+     "spelling": "int",
+     "layout": null
     },
     {
      "name": "cb",
      "linkage": "cb",
      "address": 4198400,
      "external": true,
-     "obstacle": null,
+     "obstacle": "signature",
      "declared": "Application/main.c:17",
      "parameters": [],
      "result": {
       "kind": "void"
      },
-     "spelling": "void"
+     "spelling": "void",
+     "layout": null
     }
    ]
   },

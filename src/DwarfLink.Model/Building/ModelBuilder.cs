@@ -160,7 +160,7 @@ internal sealed class ModelBuilder
         }
     }
 
-    private static FirmwareUnit Merge(FirmwareUnit unit, TypeMerger merger)
+    private FirmwareUnit Merge(FirmwareUnit unit, TypeMerger merger)
     {
         List<FunctionScope> functions = new List<FunctionScope>();
         foreach (FunctionScope function in unit.Functions)
@@ -177,7 +177,7 @@ internal sealed class ModelBuilder
                 parameters.Add(parameter with { Type = merger.GetMerged(parameter.Type) });
             }
 
-            subprograms.Add(function with { Parameters = parameters, ResultType = merger.GetMerged(function.ResultType) });
+            subprograms.Add(functionReader.AddLayout(function with { Parameters = parameters, ResultType = merger.GetMerged(function.ResultType) }));
         }
 
         return new FirmwareUnit { File = unit.File, Variables = Merge(unit.Variables, merger), Functions = functions, Subprograms = subprograms };
