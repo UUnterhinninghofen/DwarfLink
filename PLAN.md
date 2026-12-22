@@ -310,10 +310,12 @@ The runtime of each language provides on top of it:
 - Views: struct and union views (`Address`, `Size`, `ReadRaw`, `WriteRaw`,
   and with `generateSnapshots` `Read()`/`Write()` of a value object), array
   views (indexer, `Length`, `ReadAll()` as one transfer, `WriteAll()`),
-  nested arrays for further dimensions, pointer views (`Address` get/set,
-  `Dereference()`, indexer for pointer arithmetic, `ReadCString(max)` for
-  character pointers), opaque pointers.
-- `SymbolInfo` table: C path, address, size, C type, for recorders and scopes
+  nested arrays for further dimensions, pointer views (`TargetAddress` get/set,
+  `Dereference()`, indexer for pointer arithmetic, `AsArray(length)`,
+  `ReadCString(max)` for character pointers), opaque pointers. `Address` is in
+  every view the place of the data itself, also for a pointer. Flexible arrays
+  have the length 0 and get the real one with `WithLength(length)`.
+- `SymbolInfo` table (`SymbolCollection`): C path, address, size, C type, for recorders and scopes
   (successor of the `ID_*` constants of the MATLAB prototype).
 - `MemoryImage`: an in-memory `IMemoryAccess`, optionally initialized from
   the loadable segments of the ELF file (`.data` initial values), for tests
@@ -400,7 +402,7 @@ SymbolInfo info = Firmware.Symbols["main.motor.speed"];
 ### M2 – .NET runtime
 - [x] 2.1 `IMemoryAccess`, `TargetMemory` (byte order, base types, bit
   fields), `MemoryImage` (including initialization from ELF segments).
-- [ ] 2.2 Views: struct/union, arrays (multi-dimensional, bulk), pointers,
+- [x] 2.2 Views: struct/union, arrays (multi-dimensional, bulk), pointers,
   opaque pointers; `SymbolInfo`.
 - [ ] 2.3 Tests, including bit fields and big-endian byte order.
 
@@ -445,6 +447,9 @@ SymbolInfo info = Firmware.Symbols["main.motor.speed"];
 - 2026-12-21 – The projection keeps the C type spelling (section 2), but the
   model skips typedef names (`uint32_t` is `unsigned int`). Record the
   spelling in the model? Decide at M3.
+- 2026-12-22 – Snapshots of unions: the members overlap, so after a change to
+  one member of the snapshot it is unclear which one `Write` has to store. Keep
+  the raw bytes in the snapshot instead of the members? Decide at M3.
 - 2026-12-21 – Type units in DWARF 5 (`-fdebug-types-section`) are not
   supported by ElfTools.NET, as in pyelftools; DWARF 4 type units are.
 - 2026-12-21 – License of DwarfLink (MIT if published, otherwise none for
@@ -514,3 +519,11 @@ SymbolInfo info = Firmware.Symbols["main.motor.speed"];
   has the size of the C type, including enumerations with a matching underlying
   type. Strings are read in transfers aligned to 32 bytes, so that no transfer
   reaches into memory that does not exist.
+- 2026-12-22 – 2.2 – Views and `SymbolCollection`. A snapshot is decoded by the
+  same views as live data: `Read` copies the struct in one transfer and runs the
+  generated properties on the copy, so the templates need no second decoder. In
+  the copy `const` members can be written, as section 7 requires for snapshots.
+  The address in a pointer is `TargetAddress`, not `Address` as planned, because
+  every view already has an `Address`. Checked with a VB.NET program that the
+  views can be used and derived from there; implementing `IMemoryAccess` needs
+  C# or F#, because VB.NET does not support `Span`.
