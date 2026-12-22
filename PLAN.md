@@ -135,14 +135,17 @@ The shape of the output within a language; profiles inherit with `extends`:
 {
   "extends": "idiomatic",
   "namespace": "Mcu.Firmware",
+  "rootName": "Firmware",        // class through which the firmware is accessed
   "naming": {
     "unit":     { "case": "Pascal", "suffix": "Unit" },
     "type":     { "case": "Pascal", "stripSuffix": ["_t", "_T"] },
+    "view":     { "suffix": "View" },                        // applied to the name of the type
+    "snapshot": { "suffix": "Value" },                       // likewise
     "member":   { "case": "Pascal" },
     "variable": { "case": "Pascal", "stripPrefix": ["g_"] },
     "function": { "case": "Pascal", "suffix": "Function" },  // level of static locals
     "enumItem": { "case": "Keep" },
-    "rename":   { "main.motor": "Motor0" }
+    "rename":   { "main.motor": "Motor0", "struct Motor.pole_pairs": "PolePairs" }
   },
   "grouping": "hybrid",          // perUnit | flat | sourceTree | hybrid
   "typePlacement": "common",     // common | byHeader
@@ -185,6 +188,11 @@ Grouping:
   ]
 }
 ```
+
+Unknown properties are errors in all three files. In `extends` and `options` objects
+are merged; other values and arrays are replaced. The schemas are written by a
+test from the configuration classes and their XML documentation
+(`SchemaTests`).
 
 ---
 
@@ -430,14 +438,14 @@ SymbolInfo info = Firmware.Symbols["main.motor.speed"];
 
 ### M3 – Projection, rendering, CLI, C# target
 - [x] 3.0 Model: leave out variables that the linker removed; type spelling.
-- [ ] 3.1 Configuration loading (project, profile with `extends`, target
-  definition), JSON Schemas, command line.
+- [x] 3.1 Configuration loading (project, profile with `extends`, target
+  definition), JSON Schemas.
 - [ ] 3.2 Projection: naming pipeline, keyword escaping, type mapping,
   grouping, type placement, files and folders, collision checks, profile
   validation against target constraints; setters for `const` data with
   `writableConst` (D12).
 - [ ] 3.3 Rendering: layered template loader, embedded resources, view model
-  version check, `target export`.
+  version check, command line, `target export`.
 - [ ] 3.4 C# target: `target.json`, profiles `idiomatic` and `c-names`,
   templates, snapshots.
 - [ ] 3.5 End-to-end test: generate C# for the test firmware, compile it in
@@ -560,3 +568,9 @@ SymbolInfo info = Firmware.Symbols["main.motor.speed"];
   of the removed ones; one is linked with `--discard-all`, which showed that a
   missing symbol alone does not prove that a file-static variable was removed.
   The model now records the C spelling of types, also in the prototype.
+- 2026-12-22 – 3.1 – `ConfigurationReader` with the classes for the three kinds
+  of files, `targets/csharp/target.json` and both C# profiles. The schemas are
+  written from the classes, so that they cannot differ. New compared to
+  section 4: `rootName` and the naming rules `folder`, `view` and `snapshot`.
+  The idiomatic profile writes enumerators in Pascal case, as in the sketch of
+  section 7. The command line moved to 3.3, where there is something to run.

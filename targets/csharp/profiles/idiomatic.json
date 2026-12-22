@@ -1,0 +1,25 @@
+// Names and structure as usual in C#.
+{
+  "$schema": "../../../schemas/profile.schema.json",
+  "namespace": "Mcu",
+  "rootName": "Firmware",
+  "naming": {
+    "folder": { "case": "Pascal", "suffix": "Folder" },
+    "unit": { "case": "Pascal", "suffix": "Unit" },
+    "function": { "case": "Pascal", "suffix": "Function" },
+    "type": { "case": "Pascal", "stripSuffix": ["_t", "_T"] },
+    "view": { "suffix": "View" },
+    "snapshot": { "suffix": "Value" },
+    "member": { "case": "Pascal" },
+    "variable": { "case": "Pascal", "stripPrefix": ["g_"] },
+    "enumItem": { "case": "Pascal" }
+  },
+  "grouping": "hybrid",
+  "typePlacement": "common",
+  "files": "perType",
+  "folders": "flat",
+  "includeStaticLocals": true,
+  "generateSnapshots": true,
+  "writableConst": false,
+  "collisions": "error"
+}
