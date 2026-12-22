@@ -4,6 +4,9 @@ from elftools.elf.elffile import ELFFile
 
 ENC = {1: 'address', 2: 'bool', 4: 'float', 5: 'signed', 6: 'signed_char', 7: 'unsigned', 8: 'unsigned_char', 0x10: 'utf'}
 
+QUALIFIERS = {'DW_TAG_const_type': 'const', 'DW_TAG_volatile_type': 'volatile', 'DW_TAG_restrict_type': 'restrict', 'DW_TAG_atomic_type': '_Atomic'}
+KEYWORDS = {'DW_TAG_structure_type': 'struct', 'DW_TAG_class_type': 'class', 'DW_TAG_union_type': 'union', 'DW_TAG_enumeration_type': 'enum'}
+
 
 def attr(die, name):
     a = die.attributes.get(name)
@@ -47,6 +50,23 @@ class Builder:
         self.files = {}      # (kind of unit, CU offset) -> list of source paths
         self.by_die = {}     # (kind of unit, DIE offset) -> type dict
         self.units = []
+        self.removed = []    # variables without memory in the image
+        table = elf.get_section_by_name('.symtab')
+        self.symbols = {(part, s['st_value']) for s in table.iter_symbols() if s['st_shndx'] != 'SHN_UNDEF'
+                        for part in {s.name, *s.name.split('.')}} if table else None
+        self.allocated = [(s['sh_addr'], s['sh_addr'] + s['sh_size']) for s in elf.iter_sections() if s['sh_flags'] & 2]
+
+    def is_removed(self, die, name, address, external):
+        """Whether the linker removed the variable (--gc-sections), which leaves a meaningless address, usually 0."""
+        in_section = any(start <= address < end for start, end in self.allocated)
+        if self.symbols is None:   # stripped
+            return not in_section
+        linkage = owner(die, 'DW_AT_linkage_name')
+        names = [name] + ([attr(linkage, 'DW_AT_linkage_name').decode()] if linkage else [])
+        if any((n, address) in self.symbols for n in names):
+            return False
+        # The linker option --discard-all drops the symbols of variables that are not external.
+        return external or address == 0 or not in_section
 
     def name_of(self, die):
         d = owner(die, 'DW_AT_name')
@@ -82,6 +102,58 @@ class Builder:
         if index >= len(files) or files[index] is None:
             return None
         return '%s:%d' % (files[index], attr(owner(die, 'DW_AT_decl_line'), 'DW_AT_decl_line'))
+
+    def spell_type_of(self, die, declarator=''):
+        """The type as written in C, with typedef names, for example 'const uint8_t[4]' or 'void (*)(int)'."""
+        d = owner(die, 'DW_AT_type')
+        return self.spell(d.get_DIE_from_attribute('DW_AT_type') if d else None, declarator)
+
+    def spell(self, die, declarator):
+        words = []   # qualifiers, outermost first
+        while die is not None and die.tag in QUALIFIERS:
+            if QUALIFIERS[die.tag] not in words:
+                words.append(QUALIFIERS[die.tag])
+            die = owner(die, 'DW_AT_type')
+            die = die.get_DIE_from_attribute('DW_AT_type') if die else None
+        qualifiers = ''.join(w + ' ' for w in words)
+        tag = die.tag if die is not None else None
+        if tag == 'DW_TAG_pointer_type':
+            declarator = '*' + qualifiers + declarator
+            target = owner(die, 'DW_AT_type')
+            target = target.get_DIE_from_attribute('DW_AT_type') if target else None
+            inner = target
+            while inner is not None and inner.tag in QUALIFIERS:
+                inner = owner(inner, 'DW_AT_type')
+                inner = inner.get_DIE_from_attribute('DW_AT_type') if inner else None
+            if inner is not None and inner.tag in ('DW_TAG_array_type', 'DW_TAG_subroutine_type'):
+                declarator = '(' + declarator.rstrip() + ')'
+            return self.spell(target, declarator.rstrip())
+        if tag == 'DW_TAG_array_type':
+            dims = ''.join('[%s]' % (n or '') for n in self.dimensions(die))
+            text = self.spell_type_of(die, declarator + dims)
+            return text if qualifiers and text.startswith(qualifiers) else qualifiers + text
+        if tag == 'DW_TAG_subroutine_type':
+            parameters = [self.spell_type_of(c) if c.tag == 'DW_TAG_formal_parameter' else '...' for c in die.iter_children()
+                          if c.tag in ('DW_TAG_formal_parameter', 'DW_TAG_unspecified_parameters')]
+            if not parameters and attr(die, 'DW_AT_prototyped'):
+                parameters = ['void']
+            return self.spell_type_of(die, declarator + '(' + ', '.join(parameters) + ')')
+        name = 'void' if die is None else self.name_of(die)
+        keyword = KEYWORDS.get(tag)
+        text = ' '.join(x for x in (keyword, name) if x) or '?'
+        return qualifiers + text + (' ' + declarator if declarator[:1] in ('*', '(') else declarator)
+
+    def dimensions(self, die):
+        dims = []
+        for c in die.iter_children():
+            if c.tag == 'DW_TAG_subrange_type':
+                if 'DW_AT_count' in c.attributes:
+                    dims.append(attr(c, 'DW_AT_count'))
+                elif 'DW_AT_upper_bound' in c.attributes:
+                    dims.append(attr(c, 'DW_AT_upper_bound') - (attr(c, 'DW_AT_lower_bound') or 0) + 1)
+                else:
+                    dims.append(0)
+        return dims
 
     def resolve_type_of(self, die, hint):
         d = owner(die, 'DW_AT_type')
@@ -139,7 +211,7 @@ class Builder:
                     continue
                 mname = self.name_of(c)
                 mt, mconst = self.resolve_type_of(c, (t['name'] or 'anon') + '_' + (mname or 'anon'))
-                m = {'name': mname, 'type': mt, 'const': mconst, 'offset': 0, 'declared': self.declared_at(c)}
+                m = {'name': mname, 'type': mt, 'const': mconst, 'spelling': self.spell_type_of(c), 'offset': 0, 'declared': self.declared_at(c)}
                 loc = c.attributes.get('DW_AT_data_member_location')
                 if loc is not None:
                     if isinstance(loc.value, (list, bytes)):
@@ -164,15 +236,7 @@ class Builder:
             return t
         elif tag == 'DW_TAG_array_type':
             et, econst = self.resolve(die.get_DIE_from_attribute('DW_AT_type'), name_hint)
-            dims = []
-            for c in die.iter_children():
-                if c.tag == 'DW_TAG_subrange_type':
-                    if 'DW_AT_count' in c.attributes:
-                        dims.append(attr(c, 'DW_AT_count'))
-                    elif 'DW_AT_upper_bound' in c.attributes:
-                        dims.append(attr(c, 'DW_AT_upper_bound') - (attr(c, 'DW_AT_lower_bound') or 0) + 1)
-                    else:
-                        dims.append(0)
+            dims = self.dimensions(die)
             if et['kind'] == 'array':   # clang nests the arrays of a typedef, gcc joins them
                 dims, et = dims + et['dims'], et['element']
             t = {'kind': 'array', 'element': et, 'const_elements': econst, 'dims': dims}
@@ -209,10 +273,14 @@ class Builder:
         if addr is None or name is None or (name, addr) in seen:   # clang describes string literals without a name
             return None
         seen.add((name, addr))
-        vt, vconst = self.resolve_type_of(d, name + '_t')
         external = owner(d, 'DW_AT_external')
-        return {'name': name, 'address': addr, 'type': vt, 'const': vconst,
-                'external': bool(external and attr(external, 'DW_AT_external')), 'declared': self.declared_at(d)}
+        external = bool(external and attr(external, 'DW_AT_external'))
+        if self.is_removed(d, name, addr, external):
+            self.removed.append(name)
+            return None
+        vt, vconst = self.resolve_type_of(d, name + '_t')
+        return {'name': name, 'address': addr, 'type': vt, 'const': vconst, 'spelling': self.spell_type_of(d),
+                'external': external, 'declared': self.declared_at(d)}
 
     def static_locals(self, scope, seen):
         for d in scope.iter_children():

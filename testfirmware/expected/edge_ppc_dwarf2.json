@@ -8,6 +8,7 @@
      "address": 268632708,
      "const": false,
      "external": true,
+     "spelling": "struct Owner",
      "declared": "EdgeCases/first.c:6",
      "type": {
       "kind": "struct",
@@ -20,6 +21,7 @@
         "name": "first",
         "offset": 0,
         "const": false,
+        "spelling": "struct Node *",
         "declared": "EdgeCases/first.c:2",
         "type": {
          "kind": "pointer",
@@ -36,6 +38,7 @@
             "name": "value",
             "offset": 0,
             "const": false,
+            "spelling": "int32_t",
             "declared": "EdgeCases/edge.h:4",
             "type": {
              "kind": "base",
@@ -48,6 +51,7 @@
             "name": "next",
             "offset": 4,
             "const": false,
+            "spelling": "struct Node *",
             "declared": "EdgeCases/edge.h:4",
             "type": {
              "kind": "pointer",
@@ -64,6 +68,7 @@
             "name": "owner",
             "offset": 8,
             "const": false,
+            "spelling": "struct Owner *",
             "declared": "EdgeCases/edge.h:4",
             "type": {
              "kind": "pointer",
@@ -84,6 +89,7 @@
         "name": "count",
         "offset": 4,
         "const": false,
+        "spelling": "uint8_t",
         "declared": "EdgeCases/first.c:2",
         "type": {
          "kind": "base",
@@ -100,6 +106,7 @@
      "address": 268632716,
      "const": false,
      "external": true,
+     "spelling": "Bits_t",
      "declared": "EdgeCases/first.c:8",
      "type": {
       "kind": "struct",
@@ -112,6 +119,7 @@
         "name": "low",
         "offset": 0,
         "const": false,
+        "spelling": "uint16_t",
         "declared": "EdgeCases/edge.h:6",
         "type": {
          "kind": "base",
@@ -129,6 +137,7 @@
         "name": "middle",
         "offset": 0,
         "const": false,
+        "spelling": "uint16_t",
         "declared": "EdgeCases/edge.h:6",
         "type": {
          "kind": "base",
@@ -146,6 +155,7 @@
         "name": "high",
         "offset": 0,
         "const": false,
+        "spelling": "int16_t",
         "declared": "EdgeCases/edge.h:6",
         "type": {
          "kind": "base",
@@ -163,6 +173,7 @@
         "name": "after",
         "offset": 2,
         "const": false,
+        "spelling": "uint8_t",
         "declared": "EdgeCases/edge.h:6",
         "type": {
          "kind": "base",
@@ -179,6 +190,7 @@
      "address": 268632720,
      "const": false,
      "external": true,
+     "spelling": "Tagged_t",
      "declared": "EdgeCases/first.c:10",
      "type": {
       "kind": "struct",
@@ -191,6 +203,7 @@
         "name": null,
         "offset": 0,
         "const": false,
+        "spelling": "union",
         "declared": "EdgeCases/edge.h:8",
         "type": {
          "kind": "union",
@@ -203,6 +216,7 @@
            "name": "word",
            "offset": 0,
            "const": false,
+           "spelling": "uint32_t",
            "declared": "EdgeCases/edge.h:8",
            "type": {
             "kind": "base",
@@ -215,6 +229,7 @@
            "name": "bytes",
            "offset": 0,
            "const": false,
+           "spelling": "uint8_t[4]",
            "declared": "EdgeCases/edge.h:8",
            "type": {
             "kind": "array",
@@ -236,6 +251,7 @@
         "name": "label",
         "offset": 4,
         "const": false,
+        "spelling": "const char *",
         "declared": "EdgeCases/edge.h:8",
         "type": {
          "kind": "pointer",
@@ -257,6 +273,7 @@
      "address": 268435772,
      "const": true,
      "external": true,
+     "spelling": "const uint32_t[5]",
      "declared": "EdgeCases/first.c:13",
      "type": {
       "kind": "array",
@@ -276,6 +293,7 @@
      "address": 268435792,
      "const": true,
      "external": true,
+     "spelling": "int (*const)(int)",
      "declared": "EdgeCases/first.c:20",
      "type": {
       "kind": "pointer",
@@ -291,6 +309,7 @@
      "address": 268632732,
      "const": false,
      "external": true,
+     "spelling": "struct Node",
      "declared": "EdgeCases/first.c:5",
      "type": {
       "kind": "struct",
@@ -303,6 +322,7 @@
         "name": "value",
         "offset": 0,
         "const": false,
+        "spelling": "int32_t",
         "declared": "EdgeCases/edge.h:4",
         "type": {
          "kind": "base",
@@ -315,6 +335,7 @@
         "name": "next",
         "offset": 4,
         "const": false,
+        "spelling": "struct Node *",
         "declared": "EdgeCases/edge.h:4",
         "type": {
          "kind": "pointer",
@@ -331,6 +352,7 @@
         "name": "owner",
         "offset": 8,
         "const": false,
+        "spelling": "struct Owner *",
         "declared": "EdgeCases/edge.h:4",
         "type": {
          "kind": "pointer",
@@ -347,6 +369,7 @@
             "name": "first",
             "offset": 0,
             "const": false,
+            "spelling": "struct Node *",
             "declared": "EdgeCases/first.c:2",
             "type": {
              "kind": "pointer",
@@ -363,6 +386,7 @@
             "name": "count",
             "offset": 4,
             "const": false,
+            "spelling": "uint8_t",
             "declared": "EdgeCases/first.c:2",
             "type": {
              "kind": "base",
@@ -383,6 +407,7 @@
      "address": 268632744,
      "const": false,
      "external": true,
+     "spelling": "struct Local",
      "declared": "EdgeCases/first.c:7",
      "type": {
       "kind": "struct",
@@ -395,6 +420,7 @@
         "name": "a",
         "offset": 0,
         "const": false,
+        "spelling": "uint8_t",
         "declared": "EdgeCases/first.c:4",
         "type": {
          "kind": "base",
@@ -407,6 +433,7 @@
         "name": "b",
         "offset": 1,
         "const": false,
+        "spelling": "uint8_t",
         "declared": "EdgeCases/first.c:4",
         "type": {
          "kind": "base",
@@ -423,6 +450,7 @@
      "address": 268632748,
      "const": false,
      "external": true,
+     "spelling": "Packet_t *",
      "declared": "EdgeCases/first.c:9",
      "type": {
       "kind": "pointer",
@@ -439,6 +467,7 @@
          "name": "length",
          "offset": 0,
          "const": false,
+         "spelling": "uint8_t",
          "declared": "EdgeCases/edge.h:7",
          "type": {
           "kind": "base",
@@ -451,6 +480,7 @@
          "name": "data",
          "offset": 2,
          "const": false,
+         "spelling": "uint16_t[]",
          "declared": "EdgeCases/edge.h:7",
          "type": {
           "kind": "array",
@@ -474,6 +504,7 @@
      "address": 268632752,
      "const": false,
      "external": true,
+     "spelling": "struct *",
      "declared": "EdgeCases/first.c:11",
      "type": {
       "kind": "pointer",
@@ -490,6 +521,7 @@
          "name": "x",
          "offset": 0,
          "const": false,
+         "spelling": "uint8_t",
          "declared": "EdgeCases/first.c:11",
          "type": {
           "kind": "base",
@@ -507,6 +539,7 @@
      "address": 268632756,
      "const": false,
      "external": true,
+     "spelling": "Matrix_t[4]",
      "declared": "EdgeCases/first.c:15",
      "type": {
       "kind": "array",
@@ -528,6 +561,7 @@
      "address": 268632780,
      "const": false,
      "external": true,
+     "spelling": "enum",
      "declared": "EdgeCases/first.c:16",
      "type": {
       "kind": "enum",
@@ -552,6 +586,7 @@
      "address": 268632784,
      "const": false,
      "external": true,
+     "spelling": "Wide_t",
      "declared": "EdgeCases/first.c:18",
      "type": {
       "kind": "enum",
@@ -576,6 +611,7 @@
      "address": 268632788,
      "const": false,
      "external": true,
+     "spelling": "void *",
      "declared": "EdgeCases/first.c:19",
      "type": {
       "kind": "pointer",
@@ -591,6 +627,7 @@
      "address": 268632792,
      "const": false,
      "external": false,
+     "spelling": "int",
      "declared": "EdgeCases/first.c:23",
      "type": {
       "kind": "base",
@@ -609,6 +646,7 @@
        "address": 268632728,
        "const": false,
        "external": false,
+       "spelling": "uint8_t",
        "declared": "EdgeCases/first.c:28",
        "type": {
         "kind": "base",
@@ -622,6 +660,7 @@
        "address": 268632730,
        "const": false,
        "external": false,
+       "spelling": "uint16_t",
        "declared": "EdgeCases/first.c:29",
        "type": {
         "kind": "base",
@@ -642,6 +681,7 @@
      "address": 268632796,
      "const": false,
      "external": true,
+     "spelling": "struct Node",
      "declared": "EdgeCases/second.c:3",
      "type": {
       "kind": "struct",
@@ -654,6 +694,7 @@
         "name": "value",
         "offset": 0,
         "const": false,
+        "spelling": "int32_t",
         "declared": "EdgeCases/edge.h:4",
         "type": {
          "kind": "base",
@@ -666,6 +707,7 @@
         "name": "next",
         "offset": 4,
         "const": false,
+        "spelling": "struct Node *",
         "declared": "EdgeCases/edge.h:4",
         "type": {
          "kind": "pointer",
@@ -682,6 +724,7 @@
         "name": "owner",
         "offset": 8,
         "const": false,
+        "spelling": "struct Owner *",
         "declared": "EdgeCases/edge.h:4",
         "type": {
          "kind": "pointer",
@@ -698,6 +741,7 @@
             "name": "first",
             "offset": 0,
             "const": false,
+            "spelling": "struct Node *",
             "declared": "EdgeCases/first.c:2",
             "type": {
              "kind": "pointer",
@@ -714,6 +758,7 @@
             "name": "count",
             "offset": 4,
             "const": false,
+            "spelling": "uint8_t",
             "declared": "EdgeCases/first.c:2",
             "type": {
              "kind": "base",
@@ -734,6 +779,7 @@
      "address": 268632808,
      "const": false,
      "external": true,
+     "spelling": "struct Owner *",
      "declared": "EdgeCases/second.c:4",
      "type": {
       "kind": "pointer",
@@ -750,6 +796,7 @@
          "name": "first",
          "offset": 0,
          "const": false,
+         "spelling": "struct Node *",
          "declared": "EdgeCases/first.c:2",
          "type": {
           "kind": "pointer",
@@ -766,6 +813,7 @@
              "name": "value",
              "offset": 0,
              "const": false,
+             "spelling": "int32_t",
              "declared": "EdgeCases/edge.h:4",
              "type": {
               "kind": "base",
@@ -778,6 +826,7 @@
              "name": "next",
              "offset": 4,
              "const": false,
+             "spelling": "struct Node *",
              "declared": "EdgeCases/edge.h:4",
              "type": {
               "kind": "pointer",
@@ -794,6 +843,7 @@
              "name": "owner",
              "offset": 8,
              "const": false,
+             "spelling": "struct Owner *",
              "declared": "EdgeCases/edge.h:4",
              "type": {
               "kind": "pointer",
@@ -814,6 +864,7 @@
          "name": "count",
          "offset": 4,
          "const": false,
+         "spelling": "uint8_t",
          "declared": "EdgeCases/first.c:2",
          "type": {
           "kind": "base",
@@ -831,6 +882,7 @@
      "address": 268632812,
      "const": false,
      "external": true,
+     "spelling": "struct Local",
      "declared": "EdgeCases/second.c:5",
      "type": {
       "kind": "struct",
@@ -843,6 +895,7 @@
         "name": "c",
         "offset": 0,
         "const": false,
+        "spelling": "uint32_t",
         "declared": "EdgeCases/second.c:2",
         "type": {
          "kind": "base",
@@ -925,5 +978,6 @@
    "size": 4,
    "declared": "EdgeCases/second.c:2"
   }
- ]
+ ],
+ "removed": []
 }

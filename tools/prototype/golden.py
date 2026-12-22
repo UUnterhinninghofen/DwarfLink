@@ -12,7 +12,7 @@ def plain(t, path):
             return {'kind': k, 'name': t['name'], 'ref': True}
         path = path | {(k, t['name'])}
         return {'kind': k, 'name': t['name'], 'size': t['size'], 'declaration': t['declaration'], 'declared': t['declared'], 'members': [
-            dict({'name': m['name'], 'offset': m['offset'], 'const': m['const'], 'declared': m['declared'], 'type': plain(m['type'], path)},
+            dict({'name': m['name'], 'offset': m['offset'], 'const': m['const'], 'spelling': m['spelling'], 'declared': m['declared'], 'type': plain(m['type'], path)},
                  **({'bits': m['bits']} if 'bits' in m else {})) for m in t['members']]}
     if k == 'array':
         return {'kind': k, 'dims': t['dims'], 'element': plain(t['element'], path)}
@@ -23,7 +23,7 @@ def plain(t, path):
 
 def variables(items):
     return [{'name': v['name'], 'address': v['address'], 'const': v['const'], 'external': v['external'],
-             'declared': v['declared'], 'type': plain(v['type'], frozenset())} for v in items]
+             'spelling': v['spelling'], 'declared': v['declared'], 'type': plain(v['type'], frozenset())} for v in items]
 
 
 with open(sys.argv[1], 'rb') as elf:
@@ -32,6 +32,7 @@ with open(sys.argv[1], 'rb') as elf:
 # Unit and declaration paths are relative to the compilation directory.
 out = {'units': [{'path': u['path'], 'variables': variables(u['variables']),
                   'functions': [{'name': n, 'variables': variables(vs)} for n, vs in u['functions'].items()]} for u in b.units],
-       'types': [{'kind': t['kind'], 'name': t['name'], 'size': t['size'], 'declared': t['declared']} for t in b.named_types()]}
+       'types': [{'kind': t['kind'], 'name': t['name'], 'size': t['size'], 'declared': t['declared']} for t in b.named_types()],
+       'removed': b.removed}
 with open(sys.argv[2], 'w', newline='\n') as f:
     json.dump(out, f, indent=1)

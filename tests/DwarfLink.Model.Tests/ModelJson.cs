@@ -34,6 +34,7 @@ internal static class ModelJson
                 ["size"] = type.Size,
                 ["declared"] = WriteLocation(type.Location),
             }),
+            ["removed"] = WriteAll(model.RemovedVariables, name => JsonValue.Create(name)),
         };
     }
 
@@ -55,6 +56,7 @@ internal static class ModelJson
             ["address"] = variable.Address,
             ["const"] = variable.IsConst,
             ["external"] = variable.IsExternal,
+            ["spelling"] = variable.TypeName,
             ["declared"] = WriteLocation(variable.Location),
             ["type"] = WriteType(variable.Type, []),
         };
@@ -126,6 +128,7 @@ internal static class ModelJson
             ["name"] = member.Name,
             ["offset"] = member.Offset,
             ["const"] = member.IsConst,
+            ["spelling"] = member.TypeName,
             ["declared"] = WriteLocation(member.Location),
             ["type"] = WriteType(member.Type, enclosing),
         };

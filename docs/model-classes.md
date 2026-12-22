@@ -14,6 +14,7 @@ classDiagram
         +int AddressSize
         +IReadOnlyList~FirmwareUnit~ Units
         +IReadOnlyList~NamedType~ Types
+        +IReadOnlyList~string~ RemovedVariables
         +Load(string path, ModelOptions? options)$ FirmwareModel
     }
     class ModelOptions {
@@ -33,6 +34,7 @@ classDiagram
         +string Name
         +ulong Address
         +ModelType Type
+        +string TypeName
         +bool IsConst
         +bool IsExternal
         +SourceLocation? Location
@@ -93,6 +95,7 @@ classDiagram
     class CompositeMember {
         +string? Name
         +ModelType Type
+        +string TypeName
         +bool IsConst
         +ulong Offset
         +BitField? BitField
@@ -140,7 +143,8 @@ classDiagram
 ## How the model is built
 
 `ModelBuilder` (internal) reads the units and their variables, `VariableLocation`
-decodes the addresses, `TypeBuilder` builds one type per type entry of the debug
+decodes the addresses, `RemovedVariableFilter` finds the variables that the
+linker removed, `TypeSpelling` writes types as in the C sources, `TypeBuilder` builds one type per type entry of the debug
 information, and `SourceLocationReader` resolves the declaring files. Every unit
 has its own copy of the types of a header; at the end `TypeMerger` merges equal
 types, so that types can be compared by reference.

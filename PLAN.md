@@ -224,6 +224,18 @@ reference for the C# tests.
     this for DWARF 5: without it the DWARF 5 test ELF yields no variables.
   Anything else (location lists, TLS, register locations) is skipped, and so
   are variables without a name (clang describes string literals this way).
+- **Variables removed by the linker** (`--gc-sections`) are still in the debug
+  information, usually with address 0. They are left out and listed by name in
+  `FirmwareModel.RemovedVariables`. A variable is kept if the symbol table has
+  its name (or `DW_AT_linkage_name`) at its address; a part of a symbol name
+  between dots counts, because gcc writes `local.0` and clang `main.local`.
+  Without such a symbol, a variable that is not external is kept if its address
+  is not 0 and in an allocated section, because `--discard-all` drops the
+  symbols of such variables. Without a symbol table, the variables in allocated
+  sections are kept.
+- **Type spelling:** variables and members also have the type as written in C,
+  with typedef names and qualifiers (`const uint8_t[4]`, `void (*)(int)`), for
+  documentation. It does not distinguish types when they are merged.
 - **Static locals of unnamed functions:** clang puts the static locals of a
   function that is inlined everywhere into a `DW_TAG_subprogram` without name
   or link to the function. They become file-static variables of the unit.
@@ -417,6 +429,7 @@ SymbolInfo info = Firmware.Symbols["main.motor.speed"];
 - [x] 2.4 Option for writable `const` data (D12) in the runtime.
 
 ### M3 – Projection, rendering, CLI, C# target
+- [x] 3.0 Model: leave out variables that the linker removed; type spelling.
 - [ ] 3.1 Configuration loading (project, profile with `extends`, target
   definition), JSON Schemas, command line.
 - [ ] 3.2 Projection: naming pipeline, keyword escaping, type mapping,
@@ -452,12 +465,6 @@ SymbolInfo info = Firmware.Symbols["main.motor.speed"];
 
 ## Open questions
 
-- 2026-12-21 – Variables removed by the linker (`--gc-sections`) usually stay
-  in the debug information with address 0. Skip variables whose address is in
-  no allocated section, or compare with the symbol table? Decide before M3.
-- 2026-12-21 – The projection keeps the C type spelling (section 2), but the
-  model skips typedef names (`uint32_t` is `unsigned int`). Record the
-  spelling in the model? Decide at M3.
 - 2026-12-22 – Snapshots of unions: the members overlap, so after a change to
   one member of the snapshot it is unclear which one `Write` has to store. Keep
   the raw bytes in the snapshot instead of the members? Decide at M3.
@@ -547,3 +554,9 @@ SymbolInfo info = Firmware.Symbols["main.motor.speed"];
   `const` data writable. In the runtime it is `TargetMemory.IsConstWritable`,
   which snapshots now use for their copies too; the profile switch
   `writableConst` follows with the projection and the C# target in M3.
+- 2026-12-22 – 3.0 – Two open questions decided. The user wants variables that
+  the linker removed to be filtered with the symbol table. New test ELFs
+  `removed_*` have RAM at address 0, so that a remaining variable has the address
+  of the removed ones; one is linked with `--discard-all`, which showed that a
+  missing symbol alone does not prove that a file-static variable was removed.
+  The model now records the C spelling of types, also in the prototype.

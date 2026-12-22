@@ -26,6 +26,12 @@ public sealed class FirmwareModel
     /// </summary>
     public required IReadOnlyList<NamedType> Types { get; init; }
 
+    /// <summary>
+    /// The C names of the variables that the debug information describes but the linker removed from the image, because
+    /// nothing uses them (<c>--gc-sections</c>). They are not in <see cref="Units"/>.
+    /// </summary>
+    public required IReadOnlyList<string> RemovedVariables { get; init; }
+
     /// <summary>Reads the model of a firmware from its ELF file.</summary>
     /// <param name="path">The path of the ELF file.</param>
     /// <param name="options">What to include, or <see langword="null"/> for the defaults.</param>
