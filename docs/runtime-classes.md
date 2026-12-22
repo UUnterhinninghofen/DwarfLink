@@ -22,6 +22,7 @@ classDiagram
         +IMemoryAccess Access
         +bool IsLittleEndian
         +int AddressSize
+        +bool IsConstWritable
         +bool IsReadOnly
         +AsReadOnly() TargetMemory
         +AsWritable() TargetMemory
@@ -140,6 +141,12 @@ classDiagram
 - `const` data gets its views from `TargetMemory.AsReadOnly()`; each write then
   throws a `NotSupportedException`. A pointer in `const` data can still lead to
   data that is writable.
+- `isConstWritable: true` in the constructor of `TargetMemory` lifts this for all
+  `const` data; `AsReadOnly()` then returns the writable memory. Setters for
+  `const` scalars exist only in code generated with the profile switch
+  `writableConst`, which also sets this option. The write can still fail or have
+  no effect: the data may be in flash, or the compiler may have put the old value
+  into the code.
 - A value that does not fit into a bit field is refused, not cut off.
 - A flexible array (`uint16_t data[]`) has the length 0 until
   `WithLength(length)` gives it the real one.

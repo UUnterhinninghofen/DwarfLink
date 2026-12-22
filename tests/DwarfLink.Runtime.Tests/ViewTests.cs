@@ -102,6 +102,28 @@ public sealed class ViewTests
         Assert.Equal(new PairValue[2], array.ReadAll());
     }
 
+    /// <summary>With the option for writable <c>const</c> data, arrays, structs, pointers and pointer targets can be written.</summary>
+    [Fact]
+    public void ConstDataIsWritableWithOption()
+    {
+        TargetMemory unlocked = new TargetMemory(access, isLittleEndian: true, addressSize: 4, isConstWritable: true);
+        TargetMemory constMemory = unlocked.AsReadOnly();
+        ArrayView<PairView, PairValue> array = new ArrayView<PairView, PairValue>(constMemory, Base, 2, 4, (m, a) => new PairView(m, a));
+        PointerView<PairView> pointer = new PointerView<PairView>(constMemory, Base + 0x10, 4, (m, a) => new PairView(m, a), isTargetConst: true);
+        ValuePointerView<ushort> valuePointer = new ValuePointerView<ushort>(constMemory, Base + 0x10, isTargetConst: true);
+
+        array.WriteAll([new PairValue(1, 2), new PairValue(3, 4)]);
+        array[0].A = 10;
+        pointer.TargetAddress = array[1].Address;
+        pointer.Dereference().A = 30;
+        valuePointer[1] = 40;
+
+        Assert.True(unlocked.IsConstWritable);
+        Assert.False(constMemory.IsReadOnly);
+        Assert.Equal([new PairValue(10, 2), new PairValue(30, 40)], array.ReadAll());
+        Assert.False(memory.IsConstWritable);
+    }
+
     /// <summary>A pointer to a struct is followed, indexed in both directions and changed.</summary>
     [Fact]
     public void PointerToStruct()

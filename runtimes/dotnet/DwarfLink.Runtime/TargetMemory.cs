@@ -16,9 +16,6 @@ public sealed class TargetMemory
     /// </summary>
     private const int StringChunkSize = 32;
 
-    /// <summary>Whether this is a copy of a part of the memory, in which <c>const</c> data can be written too.</summary>
-    private readonly bool isBlock;
-
     private readonly TargetMemory? writable;
 
     private TargetMemory? readOnly;
@@ -27,7 +24,8 @@ public sealed class TargetMemory
     /// <param name="access">The transport.</param>
     /// <param name="isLittleEndian">Whether the target stores the least significant byte first.</param>
     /// <param name="addressSize">The size of a pointer of the target in bytes, 1 to 8.</param>
-    public TargetMemory(IMemoryAccess access, bool isLittleEndian, int addressSize)
+    /// <param name="isConstWritable">Whether <c>const</c> data can be written, see <see cref="IsConstWritable"/>.</param>
+    public TargetMemory(IMemoryAccess access, bool isLittleEndian, int addressSize, bool isConstWritable = false)
     {
         ArgumentNullException.ThrowIfNull(access);
         ArgumentOutOfRangeException.ThrowIfLessThan(addressSize, 1);
@@ -35,12 +33,13 @@ public sealed class TargetMemory
         Access = access;
         IsLittleEndian = isLittleEndian;
         AddressSize = addressSize;
+        IsConstWritable = isConstWritable;
     }
 
     private TargetMemory(TargetMemory original, MemoryBlock block)
-        : this(block, original.IsLittleEndian, original.AddressSize)
+        : this(block, original.IsLittleEndian, original.AddressSize, isConstWritable: true)
     {
-        isBlock = true;
+        // A snapshot is written as a whole, including the const members of the struct.
     }
 
     private TargetMemory(TargetMemory writable)
@@ -58,6 +57,14 @@ public sealed class TargetMemory
     /// <summary>The size of a pointer of the target in bytes.</summary>
     public int AddressSize { get; }
 
+    /// <summary>Whether data that is <c>const</c> in C can be written; <see langword="false"/> by default.</summary>
+    /// <remarks>
+    /// This only removes the check on the PC. The write fails or has no effect if the data is in flash and the
+    /// transport cannot write there, and the firmware does not see the new value where the compiler has put the
+    /// old one into the code.
+    /// </remarks>
+    public bool IsConstWritable { get; }
+
     /// <summary>Whether writes are refused, see <see cref="AsReadOnly"/>.</summary>
     public bool IsReadOnly => writable is not null;
 
@@ -65,10 +72,10 @@ public sealed class TargetMemory
     internal ulong MaximumAddress => ulong.MaxValue >> (64 - (8 * AddressSize));
 
     /// <summary>Returns the same memory without write access, for data that is <c>const</c> in C.</summary>
-    /// <returns>A memory whose write methods throw a <see cref="NotSupportedException"/>.</returns>
+    /// <returns>A memory whose write methods throw a <see cref="NotSupportedException"/>, or this memory if <see cref="IsConstWritable"/> is set.</returns>
     public TargetMemory AsReadOnly()
     {
-        return IsReadOnly || isBlock ? this : readOnly ??= new TargetMemory(this);
+        return IsReadOnly || IsConstWritable ? this : readOnly ??= new TargetMemory(this);
     }
 
     /// <summary>Returns the same memory with write access: a pointer in <c>const</c> data can point to data that is not.</summary>
@@ -365,7 +372,7 @@ public sealed class TargetMemory
     {
         if (IsReadOnly)
         {
-            throw new NotSupportedException($"The data at 0x{address:X} is const and cannot be written.");
+            throw new NotSupportedException($"The data at 0x{address:X} is const and cannot be written, unless the option for writable const data is set.");
         }
     }
 }

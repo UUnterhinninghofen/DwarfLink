@@ -31,6 +31,7 @@ and updates the status and the log at the end.
 | D9 | Idiomatic C# profile | Designed from scratch (the user's earlier C# interface came from an ActifSource model, not from an ELF file, and is not a template). |
 | D10 | Conventions | The rules of ElfTools.NET (`PORTING.md` there, section 3) apply to all C# of this repository; the analyzer is referenced from the submodule. Generated code follows section 8. |
 | D11 | Repository and CI | Private repo `UUnterhinninghofen/DwarfLink`; GitHub Actions builds and tests on Windows and Linux; work on branches, pull requests, merge when green; never push to `main` directly. |
+| D12 | Writable `const` data | Profile switch `writableConst`, default `false`: all `const` variables, members and pointer targets can be written (section 7). |
 
 ---
 
@@ -149,6 +150,7 @@ The shape of the output within a language; profiles inherit with `extends`:
   "folders": "flat",             // flat | sourceTree | byKind
   "includeStaticLocals": true,
   "generateSnapshots": true,
+  "writableConst": false,        // true: const data can be written
   "collisions": "error"          // error | suffix
 }
 ```
@@ -232,7 +234,7 @@ reference for the C# tests.
   Declarations without location (`extern`) are ignored; the defining unit
   provides the variable.
 - **Type chain:** `typedef`, `volatile`, `restrict`, `atomic` are skipped;
-  `const` sets `IsConst` (no setter); the first typedef name on the way names
+  `const` sets `IsConst` (no setter, unless `writableConst` is set); the first typedef name on the way names
   an anonymous struct, union or enum. No `DW_AT_type` means `void`.
 - **Struct and union members:** `DW_AT_data_member_location` as constant or,
   in DWARF 2, as block `DW_OP_plus_uconst` (0x23) + ULEB128. Anonymous nested
@@ -307,6 +309,13 @@ The runtime of each language provides on top of it:
   throw. The generated code creates the views of `const` arrays, structs and
   pointer targets with it, so one view class serves both; for scalars there is
   no setter.
+- Writable `const` data (D12): with the profile switch `writableConst` the
+  projection also creates setters for `const` scalars, and the generated root
+  class creates its `TargetMemory` with `isConstWritable: true`, so that
+  `AsReadOnly()` returns the writable memory. The generated views are otherwise
+  the same. The XML docs of `const` data keep the `const` in the C type and warn
+  that a write can fail or have no effect: the data may be in flash, or the
+  compiler may have put the old value into the code.
 - Views: struct and union views (`Address`, `Size`, `ReadRaw`, `WriteRaw`,
   and with `generateSnapshots` `Read()`/`Write()` of a value object), array
   views (indexer, `Length`, `ReadAll()` as one transfer, `WriteAll()`),
@@ -405,13 +414,15 @@ SymbolInfo info = Firmware.Symbols["main.motor.speed"];
 - [x] 2.2 Views: struct/union, arrays (multi-dimensional, bulk), pointers,
   opaque pointers; `SymbolInfo`.
 - [x] 2.3 Tests, including bit fields and big-endian byte order.
+- [x] 2.4 Option for writable `const` data (D12) in the runtime.
 
 ### M3 – Projection, rendering, CLI, C# target
 - [ ] 3.1 Configuration loading (project, profile with `extends`, target
   definition), JSON Schemas, command line.
 - [ ] 3.2 Projection: naming pipeline, keyword escaping, type mapping,
   grouping, type placement, files and folders, collision checks, profile
-  validation against target constraints.
+  validation against target constraints; setters for `const` data with
+  `writableConst` (D12).
 - [ ] 3.3 Rendering: layered template loader, embedded resources, view model
   version check, `target export`.
 - [ ] 3.4 C# target: `target.json`, profiles `idiomatic` and `c-names`,
@@ -532,3 +543,7 @@ SymbolInfo info = Firmware.Symbols["main.motor.speed"];
   both byte orders, both DWARF descriptions of bit fields, 4 and 8 byte
   addresses. Class diagram `docs/runtime-classes.md`, compared with the library
   by a test. Milestone M2 is complete.
+- 2026-12-22 – 2.4 – Decision D12, requested by the user: an option to make all
+  `const` data writable. In the runtime it is `TargetMemory.IsConstWritable`,
+  which snapshots now use for their copies too; the profile switch
+  `writableConst` follows with the projection and the C# target in M3.
