@@ -1,0 +1,20 @@
+{{~ group = $1.group ~}}
+{{~ case group.kind
+  when 'function'
+    summary = 'The static locals of the function <c>' + (xml group.c_name) + '</c>.'
+  when 'folder'
+    summary = 'The variables of the source folder <c>' + (xml group.c_name) + '</c>.'
+  else
+    summary = 'The variables of <c>' + (xml group.c_name) + '</c>.'
+end ~}}
+/// <summary>{{ summary }}</summary>
+public sealed class {{ group.type_name }} : VariableGroup
+{
+    /// <summary>Initializes the group.</summary>
+    /// <param name="memory">The memory with the variables.</param>
+    public {{ group.type_name }}(TargetMemory memory)
+        : base(memory)
+    {
+    }
+{{~ include 'member/variables.sbn' group ~}}
+}

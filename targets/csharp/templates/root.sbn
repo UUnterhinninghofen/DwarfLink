@@ -1,0 +1,12 @@
+{{~ group = $1.group ~}}
+/// <summary>The variables of the firmware <c>{{ xml firmware.source_name }}</c>.</summary>
+public sealed partial class {{ group.type_name }} : VariableGroup
+{
+    /// <summary>Connects the variables to a firmware.</summary>
+    /// <param name="access">The transport to the memory of the target.</param>
+    public {{ group.type_name }}(IMemoryAccess access)
+        : base(new TargetMemory(access, isLittleEndian: {{ firmware.is_little_endian }}, addressSize: {{ firmware.address_size }}, isConstWritable: {{ firmware.is_const_writable }}))
+    {
+    }
+{{~ include 'member/variables.sbn' group ~}}
+}

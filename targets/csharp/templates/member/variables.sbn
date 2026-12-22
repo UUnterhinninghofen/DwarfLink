@@ -1,0 +1,22 @@
+{{~ for variable in $1.variables ~}}
+
+    /// <summary><c>{{ xml variable.c_name }}</c>: <c>{{ xml variable.c_type }}</c> at 0x{{ hex variable.address }}{{ place variable }}.</summary>
+{{~ include 'member/const.sbn' variable ~}}
+{{~ address = '0x' + (hex variable.address) ~}}
+{{~ if variable.type.is_value ~}}
+    public {{ variable.type.name }} {{ variable.name }}
+    {
+        get => Memory.Read<{{ variable.type.name }}>({{ address }});
+        {{~ if variable.is_writable ~}}
+        set => Memory.Write<{{ variable.type.name }}>({{ address }}, value);
+        {{~ end ~}}
+    }
+{{~ else ~}}
+    public {{ view_type variable.type }} {{ variable.name }} => {{ new_view variable.type (member_memory 'Memory' variable) address }};
+{{~ end ~}}
+{{~ end ~}}
+{{~ for group in $1.groups ~}}
+
+    /// <summary>{{ group.kind == 'function' ? 'The static locals of <c>' : 'The variables of <c>' }}{{ xml group.c_name }}</c>.</summary>
+    public {{ group.type_name }} {{ group.name }} => new {{ group.type_name }}(Memory);
+{{~ end ~}}

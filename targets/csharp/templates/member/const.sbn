@@ -1,0 +1,6 @@
+{{~ if $1.is_const && firmware.is_const_writable ~}}
+    /// <remarks>
+    /// <c>const</c> in C. A write can fail or have no effect: the data may be in flash, or the compiler may have put the
+    /// old value into the code.
+    /// </remarks>
+{{~ end ~}}

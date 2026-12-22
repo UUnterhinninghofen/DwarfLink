@@ -88,8 +88,7 @@ public sealed class TemplateRenderer
             foreach (FileView file in firmware.Files)
             {
                 globals.SetValue("file", file, false);
-                string text = template.Render(context).ReplaceLineEndings("\n").Trim('\n') + "\n";
-                files.Add(new RenderedFile(file.Path, text));
+                files.Add(new RenderedFile(file.Path, CleanUp(template.Render(context))));
             }
 
             return files;
@@ -99,6 +98,13 @@ public sealed class TemplateRenderer
             // The message starts with the name of the template and the position.
             throw new RenderingException(exception.Message, exception);
         }
+    }
+
+    // Included text is indented, also its empty lines.
+    private static string CleanUp(string text)
+    {
+        IEnumerable<string> lines = text.ReplaceLineEndings("\n").Split('\n').Select(line => line.TrimEnd());
+        return string.Join('\n', lines).Trim('\n') + "\n";
     }
 
     // The path of a template is its name in messages, which also tells the layer.
