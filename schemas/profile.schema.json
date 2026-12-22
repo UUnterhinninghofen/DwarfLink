@@ -1,0 +1,392 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "DwarfLink profile",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "description": "The location of this schema, for editors."
+    },
+    "extends": {
+      "type": "string",
+      "description": "The name of a profile of the same target, or the path of a .json file, whose values apply where this one has none."
+    },
+    "namespace": {
+      "description": "The namespace of the generated code.",
+      "type": "string"
+    },
+    "rootName": {
+      "description": "The name of the class through which the firmware is accessed.",
+      "type": "string"
+    },
+    "naming": {
+      "description": "How C names become names of the target language.",
+      "type": "object",
+      "properties": {
+        "folder": {
+          "description": "Source folders with sourceTree. Prefix and suffix are only used for the type of the group.",
+          "type": "object",
+          "properties": {
+            "stripPrefix": {
+              "description": "Prefixes to remove; the first that matches.",
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "stripSuffix": {
+              "description": "Suffixes to remove; the first that matches.",
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "case": {
+              "description": "How the words are joined.\nKeep: The name stays as it is.\nPascal: MotorSpeed.\ncamel: motorSpeed.\nsnake: motor_speed.\nUpperSnake: MOTOR_SPEED.",
+              "enum": [
+                "Keep",
+                "Pascal",
+                "camel",
+                "snake",
+                "UpperSnake"
+              ]
+            },
+            "prefix": {
+              "description": "Text to put in front.",
+              "type": "string"
+            },
+            "suffix": {
+              "description": "Text to append.",
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        },
+        "unit": {
+          "description": "Compile units. Prefix and suffix are only used for the type of the group.",
+          "type": "object",
+          "properties": {
+            "stripPrefix": {
+              "description": "Prefixes to remove; the first that matches.",
+              "$ref": "#/properties/naming/properties/folder/properties/stripPrefix"
+            },
+            "stripSuffix": {
+              "description": "Suffixes to remove; the first that matches.",
+              "$ref": "#/properties/naming/properties/folder/properties/stripSuffix"
+            },
+            "case": {
+              "description": "How the words are joined.\nKeep: The name stays as it is.\nPascal: MotorSpeed.\ncamel: motorSpeed.\nsnake: motor_speed.\nUpperSnake: MOTOR_SPEED.",
+              "enum": [
+                "Keep",
+                "Pascal",
+                "camel",
+                "snake",
+                "UpperSnake"
+              ]
+            },
+            "prefix": {
+              "description": "Text to put in front.",
+              "type": "string"
+            },
+            "suffix": {
+              "description": "Text to append.",
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        },
+        "function": {
+          "description": "Functions, as groups of their static locals.",
+          "type": "object",
+          "properties": {
+            "stripPrefix": {
+              "description": "Prefixes to remove; the first that matches.",
+              "$ref": "#/properties/naming/properties/folder/properties/stripPrefix"
+            },
+            "stripSuffix": {
+              "description": "Suffixes to remove; the first that matches.",
+              "$ref": "#/properties/naming/properties/folder/properties/stripSuffix"
+            },
+            "case": {
+              "description": "How the words are joined.\nKeep: The name stays as it is.\nPascal: MotorSpeed.\ncamel: motorSpeed.\nsnake: motor_speed.\nUpperSnake: MOTOR_SPEED.",
+              "enum": [
+                "Keep",
+                "Pascal",
+                "camel",
+                "snake",
+                "UpperSnake"
+              ]
+            },
+            "prefix": {
+              "description": "Text to put in front.",
+              "type": "string"
+            },
+            "suffix": {
+              "description": "Text to append.",
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        },
+        "type": {
+          "description": "Structs, unions and enums.",
+          "type": "object",
+          "properties": {
+            "stripPrefix": {
+              "description": "Prefixes to remove; the first that matches.",
+              "$ref": "#/properties/naming/properties/folder/properties/stripPrefix"
+            },
+            "stripSuffix": {
+              "description": "Suffixes to remove; the first that matches.",
+              "$ref": "#/properties/naming/properties/folder/properties/stripSuffix"
+            },
+            "case": {
+              "description": "How the words are joined.\nKeep: The name stays as it is.\nPascal: MotorSpeed.\ncamel: motorSpeed.\nsnake: motor_speed.\nUpperSnake: MOTOR_SPEED.",
+              "enum": [
+                "Keep",
+                "Pascal",
+                "camel",
+                "snake",
+                "UpperSnake"
+              ]
+            },
+            "prefix": {
+              "description": "Text to put in front.",
+              "type": "string"
+            },
+            "suffix": {
+              "description": "Text to append.",
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        },
+        "view": {
+          "description": "The view of a struct or union; applied to the result of type.",
+          "type": "object",
+          "properties": {
+            "stripPrefix": {
+              "description": "Prefixes to remove; the first that matches.",
+              "$ref": "#/properties/naming/properties/folder/properties/stripPrefix"
+            },
+            "stripSuffix": {
+              "description": "Suffixes to remove; the first that matches.",
+              "$ref": "#/properties/naming/properties/folder/properties/stripSuffix"
+            },
+            "case": {
+              "description": "How the words are joined.\nKeep: The name stays as it is.\nPascal: MotorSpeed.\ncamel: motorSpeed.\nsnake: motor_speed.\nUpperSnake: MOTOR_SPEED.",
+              "enum": [
+                "Keep",
+                "Pascal",
+                "camel",
+                "snake",
+                "UpperSnake"
+              ]
+            },
+            "prefix": {
+              "description": "Text to put in front.",
+              "type": "string"
+            },
+            "suffix": {
+              "description": "Text to append.",
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        },
+        "snapshot": {
+          "description": "The snapshot of a struct or union; applied to the result of type.",
+          "type": "object",
+          "properties": {
+            "stripPrefix": {
+              "description": "Prefixes to remove; the first that matches.",
+              "$ref": "#/properties/naming/properties/folder/properties/stripPrefix"
+            },
+            "stripSuffix": {
+              "description": "Suffixes to remove; the first that matches.",
+              "$ref": "#/properties/naming/properties/folder/properties/stripSuffix"
+            },
+            "case": {
+              "description": "How the words are joined.\nKeep: The name stays as it is.\nPascal: MotorSpeed.\ncamel: motorSpeed.\nsnake: motor_speed.\nUpperSnake: MOTOR_SPEED.",
+              "enum": [
+                "Keep",
+                "Pascal",
+                "camel",
+                "snake",
+                "UpperSnake"
+              ]
+            },
+            "prefix": {
+              "description": "Text to put in front.",
+              "type": "string"
+            },
+            "suffix": {
+              "description": "Text to append.",
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        },
+        "member": {
+          "description": "Members of structs and unions.",
+          "type": "object",
+          "properties": {
+            "stripPrefix": {
+              "description": "Prefixes to remove; the first that matches.",
+              "$ref": "#/properties/naming/properties/folder/properties/stripPrefix"
+            },
+            "stripSuffix": {
+              "description": "Suffixes to remove; the first that matches.",
+              "$ref": "#/properties/naming/properties/folder/properties/stripSuffix"
+            },
+            "case": {
+              "description": "How the words are joined.\nKeep: The name stays as it is.\nPascal: MotorSpeed.\ncamel: motorSpeed.\nsnake: motor_speed.\nUpperSnake: MOTOR_SPEED.",
+              "enum": [
+                "Keep",
+                "Pascal",
+                "camel",
+                "snake",
+                "UpperSnake"
+              ]
+            },
+            "prefix": {
+              "description": "Text to put in front.",
+              "type": "string"
+            },
+            "suffix": {
+              "description": "Text to append.",
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        },
+        "variable": {
+          "description": "Variables.",
+          "type": "object",
+          "properties": {
+            "stripPrefix": {
+              "description": "Prefixes to remove; the first that matches.",
+              "$ref": "#/properties/naming/properties/folder/properties/stripPrefix"
+            },
+            "stripSuffix": {
+              "description": "Suffixes to remove; the first that matches.",
+              "$ref": "#/properties/naming/properties/folder/properties/stripSuffix"
+            },
+            "case": {
+              "description": "How the words are joined.\nKeep: The name stays as it is.\nPascal: MotorSpeed.\ncamel: motorSpeed.\nsnake: motor_speed.\nUpperSnake: MOTOR_SPEED.",
+              "enum": [
+                "Keep",
+                "Pascal",
+                "camel",
+                "snake",
+                "UpperSnake"
+              ]
+            },
+            "prefix": {
+              "description": "Text to put in front.",
+              "type": "string"
+            },
+            "suffix": {
+              "description": "Text to append.",
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        },
+        "enumItem": {
+          "description": "Enumerators.",
+          "type": "object",
+          "properties": {
+            "stripPrefix": {
+              "description": "Prefixes to remove; the first that matches.",
+              "$ref": "#/properties/naming/properties/folder/properties/stripPrefix"
+            },
+            "stripSuffix": {
+              "description": "Suffixes to remove; the first that matches.",
+              "$ref": "#/properties/naming/properties/folder/properties/stripSuffix"
+            },
+            "case": {
+              "description": "How the words are joined.\nKeep: The name stays as it is.\nPascal: MotorSpeed.\ncamel: motorSpeed.\nsnake: motor_speed.\nUpperSnake: MOTOR_SPEED.",
+              "enum": [
+                "Keep",
+                "Pascal",
+                "camel",
+                "snake",
+                "UpperSnake"
+              ]
+            },
+            "prefix": {
+              "description": "Text to put in front.",
+              "type": "string"
+            },
+            "suffix": {
+              "description": "Text to append.",
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        },
+        "rename": {
+          "description": "Names for single elements, which replace the converted name. The keys are C paths: main.c (unit), main.motor (variable), main.main (function), main.main.counter (static local), struct Motor, union Raw_t, enum Led_t (types, also without a tag), struct Motor.speed and enum Led_t.LED_RED.",
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "grouping": {
+      "description": "How variables are grouped.\nhybrid: External variables at the root, the others in a group for their compile unit.\nperUnit: One group per compile unit.\nflat: All variables at the root; file-static variables of the same name with the name of their unit in front.\nsourceTree: Nested groups for the source folders and the compile units.",
+      "enum": [
+        "hybrid",
+        "perUnit",
+        "flat",
+        "sourceTree"
+      ]
+    },
+    "typePlacement": {
+      "description": "The namespaces of the types.\ncommon: All types are in the namespace of the profile.\nbyHeader: Types are in a nested namespace for the source file that declares them.",
+      "enum": [
+        "common",
+        "byHeader"
+      ]
+    },
+    "files": {
+      "description": "What one file contains.\nperType: One type or group.\nperUnit: All types and groups of one source file.\nsingle: Everything.",
+      "enum": [
+        "perType",
+        "perUnit",
+        "single"
+      ]
+    },
+    "folders": {
+      "description": "The folders of the files.\nflat: No folders.\nsourceTree: The folders of the source files.\nbyKind: A folder per kind of element, for example one for all enums.",
+      "enum": [
+        "flat",
+        "sourceTree",
+        "byKind"
+      ]
+    },
+    "includeStaticLocals": {
+      "description": "Whether static locals are generated.",
+      "type": "boolean"
+    },
+    "generateSnapshots": {
+      "description": "Whether a type for the values of all members is generated for every struct and union.",
+      "type": "boolean"
+    },
+    "writableConst": {
+      "description": "Whether data that is const in C can be written.",
+      "type": "boolean"
+    },
+    "collisions": {
+      "description": "What happens if two elements get the same name.\nerror: The generator reports an error.\nsuffix: All but the first element get a number.",
+      "enum": [
+        "error",
+        "suffix"
+      ]
+    }
+  },
+  "additionalProperties": false
+}

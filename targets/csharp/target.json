@@ -1,0 +1,62 @@
+// What C# dictates. The shape of the generated code is in profiles/.
+{
+  "$schema": "../../schemas/target.schema.json",
+  "displayName": "C#",
+  "viewModelVersion": 1,
+  "defaultProfile": "idiomatic",
+  "fileExtension": ".cs",
+  "identifiers": {
+    "caseSensitive": true,
+    // Reserved keywords only; contextual ones ("value", "record") are valid names of members.
+    "keywords": [
+      "abstract", "as", "base", "bool", "break", "byte", "case", "catch", "char", "checked", "class", "const",
+      "continue", "decimal", "default", "delegate", "do", "double", "else", "enum", "event", "explicit", "extern",
+      "false", "finally", "fixed", "float", "for", "foreach", "goto", "if", "implicit", "in", "int", "interface",
+      "internal", "is", "lock", "long", "namespace", "new", "null", "object", "operator", "out", "override", "params",
+      "private", "protected", "public", "readonly", "ref", "return", "sbyte", "sealed", "short", "sizeof",
+      "stackalloc", "static", "string", "struct", "switch", "this", "throw", "true", "try", "typeof", "uint", "ulong",
+      "unchecked", "unsafe", "ushort", "using", "virtual", "void", "volatile", "while",
+      // Not allowed or ambiguous as the name of a type.
+      "record", "var", "dynamic", "nint", "nuint", "notnull", "unmanaged", "required", "scoped", "file", "partial",
+      "where", "yield", "await", "extension", "allows"
+    ],
+    "escape": "@{0}",
+    "reserved": {
+      "suffix": "_",
+      // The types of DwarfLink.Runtime and the parameters of the generated code.
+      "types": [
+        "ArrayView", "IMemoryAccess", "IValueView", "MemoryImage", "MemoryView", "OpaqueView", "PointerView",
+        "RawSnapshot", "SnapshotArray", "StructView", "SymbolCollection", "SymbolInfo", "TargetMemory",
+        "ValueArrayView", "ValuePointerView", "VariableGroup"
+      ],
+      // The members of VariableGroup, object and the root class.
+      "variables": [
+        "Equals", "Finalize", "GetHashCode", "GetType", "Memory", "MemberwiseClone", "ReferenceEquals", "Symbols", "ToString"
+      ],
+      // The members of StructView, RawSnapshot and object.
+      "members": [
+        "Address", "Equals", "Finalize", "GetBytes", "GetHashCode", "GetType", "Memory", "MemberwiseClone", "Read", "ReadMembers",
+        "ReadRaw", "ReferenceEquals", "Size", "ToString", "Write", "WriteMembers", "WriteRaw"
+      ],
+      "enumItems": ["value__"]
+    }
+  },
+  "types": {
+    "bool": "bool",
+    "int8": "sbyte",
+    "int16": "short",
+    "int32": "int",
+    "int64": "long",
+    "int128": "global::System.Int128",
+    "uint8": "byte",
+    "uint16": "ushort",
+    "uint32": "uint",
+    "uint64": "ulong",
+    "uint128": "global::System.UInt128",
+    "float16": "global::System.Half",
+    "float32": "float",
+    "float64": "double",
+    "char16": "char",
+    "char32": "uint"
+  }
+}

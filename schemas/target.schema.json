@@ -1,0 +1,156 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "DwarfLink target definition",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "description": "The location of this schema, for editors."
+    },
+    "displayName": {
+      "description": "The name of the language, for messages.",
+      "type": "string"
+    },
+    "viewModelVersion": {
+      "description": "The version of the view model for which the templates are written.",
+      "type": "integer"
+    },
+    "defaultProfile": {
+      "description": "The profile that is used if the project names none.",
+      "type": "string"
+    },
+    "fileExtension": {
+      "description": "The extension of the generated files with its dot.",
+      "type": "string"
+    },
+    "identifiers": {
+      "description": "The rules for names.",
+      "type": "object",
+      "properties": {
+        "caseSensitive": {
+          "description": "Whether names that differ only in upper and lower case are different.",
+          "type": "boolean"
+        },
+        "keywords": {
+          "description": "The words that cannot be used as names without escape.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "escape": {
+          "description": "How a keyword is written as a name; {0} stands for the keyword, for example @{0}.",
+          "type": "string"
+        },
+        "invalidCharacter": {
+          "description": "Text that replaces each character that is not an ASCII letter, a digit or an underscore.",
+          "type": "string"
+        },
+        "digitPrefix": {
+          "description": "Text to put in front of a name that starts with a digit.",
+          "type": "string"
+        },
+        "reserved": {
+          "description": "Names that the runtime or the templates already use.",
+          "type": "object",
+          "properties": {
+            "suffix": {
+              "description": "The text to append to an element with a reserved name.",
+              "type": "string"
+            },
+            "types": {
+              "description": "Names that no type can have.",
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "variables": {
+              "description": "Names that no variable or group can have.",
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "members": {
+              "description": "Names that no member of a struct or union can have.",
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "enumItems": {
+              "description": "Names that no enumerator can have.",
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "caseSensitive",
+        "keywords",
+        "escape"
+      ],
+      "additionalProperties": false
+    },
+    "types": {
+      "description": "The type of the language for each base type: bool, int8 to int128, uint8 to uint128, float16 to float128, char16, char32. Data of a type that is missing here can only be accessed as bytes.",
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
+    "layout": {
+      "description": "The choices of a profile that the language allows.",
+      "type": "object",
+      "properties": {
+        "files": {
+          "description": "The allowed values of files.",
+          "type": "array",
+          "items": {
+            "enum": [
+              "perType",
+              "perUnit",
+              "single"
+            ]
+          }
+        },
+        "folders": {
+          "description": "The allowed values of folders.",
+          "type": "array",
+          "items": {
+            "enum": [
+              "flat",
+              "sourceTree",
+              "byKind"
+            ]
+          }
+        },
+        "typePlacement": {
+          "description": "The allowed values of typePlacement.",
+          "type": "array",
+          "items": {
+            "enum": [
+              "common",
+              "byHeader"
+            ]
+          }
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "displayName",
+    "viewModelVersion",
+    "defaultProfile",
+    "fileExtension",
+    "identifiers",
+    "types"
+  ],
+  "additionalProperties": false
+}

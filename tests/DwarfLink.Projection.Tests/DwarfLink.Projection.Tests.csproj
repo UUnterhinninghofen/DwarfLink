@@ -15,6 +15,12 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Content Include="..\..\testfirmware\*.elf" LinkBase="testfirmware" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\..\targets\**\*.json" LinkBase="targets" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\..\schemas\*.json" LinkBase="schemas" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\..\src\DwarfLink.Projection\DwarfLink.Projection.csproj" />
   </ItemGroup>
 

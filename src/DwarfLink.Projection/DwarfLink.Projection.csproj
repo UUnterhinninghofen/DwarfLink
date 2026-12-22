@@ -8,6 +8,10 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <InternalsVisibleTo Include="DwarfLink.Projection.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\DwarfLink.Model\DwarfLink.Model.csproj" />
   </ItemGroup>
 
