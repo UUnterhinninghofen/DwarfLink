@@ -10,6 +10,15 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <InternalsVisibleTo Include="DwarfLink.Generator.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Read by EmbeddedTargetLayer; the names are the paths below the repository root. -->
+    <EmbeddedResource Include="..\..\targets\**\*" LogicalName="targets/%(RecursiveDir)%(Filename)%(Extension)" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\DwarfLink.Model\DwarfLink.Model.csproj" />
     <ProjectReference Include="..\DwarfLink.Projection\DwarfLink.Projection.csproj" />
     <ProjectReference Include="..\DwarfLink.Rendering\DwarfLink.Rendering.csproj" />

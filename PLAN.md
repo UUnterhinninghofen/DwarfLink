@@ -165,6 +165,28 @@ keywords. Collisions after conversion (`motor_speed` and `motorSpeed` both
 becoming `MotorSpeed`) are an error with a precise message, or get a suffix if
 the profile says so.
 
+Digits belong to the word before them (`i2c_bus` -> `I2cBus`), and `adc_1_2`
+keeps an underscore between the digits (`Adc1_2`), so that it differs from
+`adc_12`. These cases are no collisions and are solved without an error:
+
+- Names that the runtime or the templates use (`identifiers.reserved` in
+  `target.json`) get a suffix: a member `size` becomes `Size_`.
+- Different types of one C name get the file that declares them in front
+  (`FirstLocal`, `SecondLocal`), or the unit that uses them if that does not
+  tell them apart.
+- Units of the same file name get as many folders in front as needed.
+- A unit with the name of a variable (`motor.c` with `motor`) gets the prefix
+  and suffix of its type (`MotorUnit`), which it otherwise does not have.
+- Static locals of one name in nested blocks get a number.
+
+Elements are named in `rename`, in messages and in the symbol table by their C
+path: `main.motor` (unit and variable), `main.main.counter` (static local),
+`main.c` (unit), `struct Motor.speed`, `enum Led_t.LED_RED`.
+
+The members of unnamed structs and unions become members of the outer type, as
+in C. Data that the language has no type for (`types` in `target.json`) can only
+be accessed as bytes; a pointer to it only has its address.
+
 Grouping:
 
 | Value | Access path | Notes |
@@ -208,6 +230,12 @@ test from the configuration classes and their XML documentation
   3. embedded
 - A folder `targets/<new-language>/` with `target.json` and templates in
   layer 1 or 2 makes a new target available without rebuilding.
+- The entry point is `file.sbn`, rendered once per generated file with the
+  variables `firmware` (`FirmwareView`) and `file` (`FileView`); it includes the
+  others. Unknown variables and members are errors with file and line.
+- The generated files are listed in `.dwarflink-files` in the output folder. The
+  next run removes those that are no longer generated, writes only changed ones
+  and never replaces a file that is not in the list.
 - `dwarflink target export <language> <folder>` copies an embedded target to
   disk as a starting point.
 - The naming functions of the projection are also exposed to templates for
@@ -351,6 +379,10 @@ The runtime of each language provides on top of it:
   and offline use. The runtime reads the segments itself, so that it does not
   depend on ElfTools.NET. Only mapped memory can be accessed.
 
+A snapshot of a union, or of a struct with an unnamed union, keeps the raw bytes,
+and its properties decode and encode them. As in C, writing one member changes
+the others, and `Write` stores exactly these bytes.
+
 Snapshot write-back writes the whole struct, including fields the MCU may have
 changed since the read, `const` members and padding; documented in the
 generated XML docs.
@@ -440,11 +472,11 @@ SymbolInfo info = Firmware.Symbols["main.motor.speed"];
 - [x] 3.0 Model: leave out variables that the linker removed; type spelling.
 - [x] 3.1 Configuration loading (project, profile with `extends`, target
   definition), JSON Schemas.
-- [ ] 3.2 Projection: naming pipeline, keyword escaping, type mapping,
+- [x] 3.2 Projection: naming pipeline, keyword escaping, type mapping,
   grouping, type placement, files and folders, collision checks, profile
   validation against target constraints; setters for `const` data with
   `writableConst` (D12).
-- [ ] 3.3 Rendering: layered template loader, embedded resources, view model
+- [x] 3.3 Rendering: layered template loader, embedded resources, view model
   version check, command line, `target export`.
 - [ ] 3.4 C# target: `target.json`, profiles `idiomatic` and `c-names`,
   templates, snapshots.
@@ -495,9 +527,6 @@ firmware. Concept: `docs/rpc.md` (proposal, not agreed yet).
 - 2026-12-22 – RPC (M8): agree on the concept in `docs/rpc.md` (marshalling on
   the PC by calling convention, mailbox over `IMemoryAccess`) and on the first
   CPU architectures; then record it as a decision in section 1.
-- 2026-12-22 – Snapshots of unions: the members overlap, so after a change to
-  one member of the snapshot it is unclear which one `Write` has to store. Keep
-  the raw bytes in the snapshot instead of the members? Decide at M3.
 - 2026-12-21 – Type units in DWARF 5 (`-fdebug-types-section`) are not
   supported by ElfTools.NET, as in pyelftools; DWARF 4 type units are.
 - 2026-12-21 – License of DwarfLink (MIT if published, otherwise none for
@@ -596,6 +625,19 @@ firmware. Concept: `docs/rpc.md` (proposal, not agreed yet).
   section 4: `rootName` and the naming rules `folder`, `view` and `snapshot`.
   The idiomatic profile writes enumerators in Pascal case, as in the sketch of
   section 7. The command line moved to 3.3, where there is something to run.
+- 2026-12-22 – 3.2 – `Projector` turns the model into the view model
+  (`FirmwareView`): names, types, groups, symbols and files. Section 4 now has
+  the rules for equal names. Decided the open question about unions: their
+  snapshots keep the raw bytes, because a snapshot of the members could not
+  tell which one to write back. A variable that several units define
+  (`-fcommon`) is generated once. The names do not depend on `include` and
+  `exclude`.
+- 2026-12-22 – 3.3 – `TargetLibrary` (layers per file), `TemplateRenderer`
+  (Scriban 7.7.0, BSD-2-Clause), `OutputFolder` and the command line. The command
+  line is parsed by a small class of our own, which needs no package. Members in
+  templates are the property names in snake case (`c_type`). The version check
+  needs the exported `target.json` next to the changed templates, because it
+  states their version.
 - 2026-12-22 – 8.0 – Concept for remote procedure calls (`docs/rpc.md`) and
   prototype: a generic server in C for Cortex-M and the PC side in Python,
   tested in an emulator with random signatures (clang and gcc, hard and soft
