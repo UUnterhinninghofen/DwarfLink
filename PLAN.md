@@ -301,7 +301,12 @@ public interface IMemoryAccess
 The runtime of each language provides on top of it:
 
 - `TargetMemory`: wraps a transport with byte order and address size; typed
-  reads and writes of all base types; bit field read-modify-write.
+  reads and writes of all base types; bit field read-modify-write. A value that
+  does not fit into a bit field is an error, it is not cut off as in C.
+- `const` data: `TargetMemory.AsReadOnly()` is the same memory, but its writes
+  throw. The generated code creates the views of `const` arrays, structs and
+  pointer targets with it, so one view class serves both; for scalars there is
+  no setter.
 - Views: struct and union views (`Address`, `Size`, `ReadRaw`, `WriteRaw`,
   and with `generateSnapshots` `Read()`/`Write()` of a value object), array
   views (indexer, `Length`, `ReadAll()` as one transfer, `WriteAll()`),
@@ -312,7 +317,8 @@ The runtime of each language provides on top of it:
   (successor of the `ID_*` constants of the MATLAB prototype).
 - `MemoryImage`: an in-memory `IMemoryAccess`, optionally initialized from
   the loadable segments of the ELF file (`.data` initial values), for tests
-  and offline use.
+  and offline use. The runtime reads the segments itself, so that it does not
+  depend on ElfTools.NET. Only mapped memory can be accessed.
 
 Snapshot write-back writes the whole struct, including fields the MCU may have
 changed since the read, `const` members and padding; documented in the
@@ -392,7 +398,7 @@ SymbolInfo info = Firmware.Symbols["main.motor.speed"];
 - [x] 1.5 Tests against `testfirmware/expected/*.json` for all test ELFs.
 
 ### M2 – .NET runtime
-- [ ] 2.1 `IMemoryAccess`, `TargetMemory` (byte order, base types, bit
+- [x] 2.1 `IMemoryAccess`, `TargetMemory` (byte order, base types, bit
   fields), `MemoryImage` (including initialization from ELF segments).
 - [ ] 2.2 Views: struct/union, arrays (multi-dimensional, bulk), pointers,
   opaque pointers; `SymbolInfo`.
@@ -503,3 +509,8 @@ SymbolInfo info = Firmware.Symbols["main.motor.speed"];
   including static locals, now equal the data symbols of the ELF files.
 - 2026-12-21 – 1.5 – `ExpectedModelTests` compares the complete model of all
   seven test ELFs with the output of the prototype. Milestone M1 is complete.
+- 2026-12-22 – 2.1 – `IMemoryAccess`, `TargetMemory`, `MemoryImage`. Values are
+  read and written with generic methods (`Read<float>(address)`), whose type
+  has the size of the C type, including enumerations with a matching underlying
+  type. Strings are read in transfers aligned to 32 bytes, so that no transfer
+  reaches into memory that does not exist.
