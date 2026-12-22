@@ -230,6 +230,12 @@ test from the configuration classes and their XML documentation
   3. embedded
 - A folder `targets/<new-language>/` with `target.json` and templates in
   layer 1 or 2 makes a new target available without rebuilding.
+- The entry point is `file.sbn`, rendered once per generated file with the
+  variables `firmware` (`FirmwareView`) and `file` (`FileView`); it includes the
+  others. Unknown variables and members are errors with file and line.
+- The generated files are listed in `.dwarflink-files` in the output folder. The
+  next run removes those that are no longer generated, writes only changed ones
+  and never replaces a file that is not in the list.
 - `dwarflink target export <language> <folder>` copies an embedded target to
   disk as a starting point.
 - The naming functions of the projection are also exposed to templates for
@@ -470,7 +476,7 @@ SymbolInfo info = Firmware.Symbols["main.motor.speed"];
   grouping, type placement, files and folders, collision checks, profile
   validation against target constraints; setters for `const` data with
   `writableConst` (D12).
-- [ ] 3.3 Rendering: layered template loader, embedded resources, view model
+- [x] 3.3 Rendering: layered template loader, embedded resources, view model
   version check, command line, `target export`.
 - [ ] 3.4 C# target: `target.json`, profiles `idiomatic` and `c-names`,
   templates, snapshots.
@@ -604,3 +610,9 @@ SymbolInfo info = Firmware.Symbols["main.motor.speed"];
   tell which one to write back. A variable that several units define
   (`-fcommon`) is generated once. The names do not depend on `include` and
   `exclude`.
+- 2026-12-22 – 3.3 – `TargetLibrary` (layers per file), `TemplateRenderer`
+  (Scriban 7.7.0, BSD-2-Clause), `OutputFolder` and the command line. The command
+  line is parsed by a small class of our own, which needs no package. Members in
+  templates are the property names in snake case (`c_type`). The version check
+  needs the exported `target.json` next to the changed templates, because it
+  states their version.
