@@ -12,6 +12,8 @@
     <!-- xunit.v3 runs on Microsoft.Testing.Platform, selected in global.json, as in
          ElfTools.NET; the VSTest adapter packages are therefore not needed. -->
     <PackageReference Include="xunit.v3" Version="4.0.4" />
+    <!-- Compiles the generated C#. -->
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="5.13.0" />
   </ItemGroup>
 
   <ItemGroup>
@@ -20,6 +22,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\DwarfLink.Cli\DwarfLink.Cli.csproj" />
+    <ProjectReference Include="..\..\runtimes\dotnet\DwarfLink.Runtime\DwarfLink.Runtime.csproj" />
     <ProjectReference Include="..\..\src\DwarfLink.Rendering\DwarfLink.Rendering.csproj" />
   </ItemGroup>
 

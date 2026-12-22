@@ -1,0 +1,10 @@
+public sealed partial class {{ firmware.name }}
+{
+    /// <summary>The addresses of all variables and members by their C path, for example for recorders.</summary>
+    public static SymbolCollection Symbols { get; } = new SymbolCollection(new SymbolInfo[]
+    {
+        {{~ for symbol in firmware.symbols ~}}
+        new SymbolInfo("{{ symbol.path }}", 0x{{ hex symbol.address }}, {{ symbol.size }}, "{{ symbol.c_type }}"{{ if symbol.bit_field }}, {{ symbol.bit_field.least_significant_bit }}, {{ symbol.bit_field.bit_size }}{{ end }}),
+        {{~ end ~}}
+    });
+}

@@ -86,9 +86,10 @@ DwarfLink/
 │  └─ csharp/
 │     ├─ target.json             target definition (section 4)
 │     ├─ profiles/               idiomatic.json, c-names.json
-│     └─ templates/              file.sbn, root.sbn, unit.sbn, struct.sbn,
+│     └─ templates/              file.sbn, root.sbn, group.sbn, struct.sbn,
 │                                enum.sbn, snapshot.sbn, symbols.sbn,
-│                                member/{scalar,bitfield,array,pointer,struct}.sbn
+│                                types.sbn (functions for all kinds of types),
+│                                member/{variables,const}.sbn
 ├─ runtimes/
 │  └─ dotnet/DwarfLink.Runtime/  namespace DwarfLink.Runtime
 ├─ schemas/                      JSON Schemas: project, profile, target
@@ -373,15 +374,15 @@ The runtime of each language provides on top of it:
   `ReadCString(max)` for character pointers), opaque pointers. `Address` is in
   every view the place of the data itself, also for a pointer. Flexible arrays
   have the length 0 and get the real one with `WithLength(length)`.
-- `SymbolInfo` table (`SymbolCollection`): C path, address, size, C type, for recorders and scopes
-  (successor of the `ID_*` constants of the MATLAB prototype).
+- `SymbolInfo` table (`SymbolCollection`): C path, address, size, C type and the
+  position of bit fields, for recorders and scopes (successor of the `ID_*` constants of the MATLAB prototype).
 - `MemoryImage`: an in-memory `IMemoryAccess`, optionally initialized from
   the loadable segments of the ELF file (`.data` initial values), for tests
   and offline use. The runtime reads the segments itself, so that it does not
   depend on ElfTools.NET. Only mapped memory can be accessed.
 
 A snapshot of a union, or of a struct with an unnamed union, keeps the raw bytes,
-and its properties decode and encode them. As in C, writing one member changes
+and its properties decode and encode them (`RawSnapshot`). As in C, writing one member changes
 the others, and `Write` stores exactly these bytes.
 
 Snapshot write-back writes the whole struct, including fields the MCU may have
@@ -479,7 +480,7 @@ SymbolInfo info = Firmware.Symbols["main.motor.speed"];
   `writableConst` (D12).
 - [x] 3.3 Rendering: layered template loader, embedded resources, view model
   version check, command line, `target export`.
-- [ ] 3.4 C# target: `target.json`, profiles `idiomatic` and `c-names`,
+- [x] 3.4 C# target: `target.json`, profiles `idiomatic` and `c-names`,
   templates, snapshots.
 - [ ] 3.5 End-to-end test: generate C# for the test firmware, compile it in
   the test, run it against `MemoryImage` initialized from the ELF and check
@@ -636,6 +637,13 @@ firmware (D13). Concept: `docs/rpc.md`.
   templates are the property names in snake case (`c_type`). The version check
   needs the exported `target.json` next to the changed templates, because it
   states their version.
+- 2026-12-22 – 3.4 – The C# templates. `types.sbn` has one function for each
+  question about a type (type of the view, how to create, read and write it),
+  because live data, snapshots and nested arrays need the same answers; therefore
+  there is no template for each kind of member. New in the runtime:
+  `VariableGroup`, `OpaqueView`, `RawSnapshot`, `SnapshotArray`, and the bit
+  position in `SymbolInfo`. A test compiles the code for all test ELFs with both
+  profiles, and for all groupings, files and folders, with warnings as errors.
 - 2026-12-22 – 8.0 – Concept for remote procedure calls (`docs/rpc.md`) and
   prototype: a generic server in C for Cortex-M and the PC side in Python,
   tested in an emulator with random signatures (clang and gcc, hard and soft
