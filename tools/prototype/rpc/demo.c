@@ -1,4 +1,4 @@
-/* Firmware for the RPC test: functions with the usual kinds of parameters. Nothing here refers to the RPC except the poll. */
+/* Firmware for the RPC test: functions with the usual kinds of parameters. Nothing in it calls them. */
 #include <stdbool.h>
 #include "dwarflink_rpc.h"
 
@@ -41,6 +41,26 @@ float *kp_of(Pid_t *p) { return &p->kp; }
 int32_t apply(int32_t (*f)(int32_t, int32_t), int32_t a, int32_t b) { return f(a, b); }
 int32_t print(const char *format, ...) { return format[0]; }
 void hang(void) { for (;;) idle++; }
+
+int32_t nested(void) { return dwarflink_rpc_poll(&rpc); }
+int32_t removed(void) { return 1; }
+
+DWARFLINK_RPC_KEEP(add);
+DWARFLINK_RPC_KEEP(count);
+DWARFLINK_RPC_KEEP(negate);
+DWARFLINK_RPC_KEEP(is_running);
+DWARFLINK_RPC_KEEP(fail);
+DWARFLINK_RPC_KEEP(mix);
+DWARFLINK_RPC_KEEP(scale);
+DWARFLINK_RPC_KEEP(make_record);
+DWARFLINK_RPC_KEEP(sum);
+DWARFLINK_RPC_KEEP(sort);
+DWARFLINK_RPC_KEEP(set_pid);
+DWARFLINK_RPC_KEEP(kp_of);
+DWARFLINK_RPC_KEEP(apply);
+DWARFLINK_RPC_KEEP(print);
+DWARFLINK_RPC_KEEP(hang);
+DWARFLINK_RPC_KEEP(nested);
 
 int main(void)
 {
