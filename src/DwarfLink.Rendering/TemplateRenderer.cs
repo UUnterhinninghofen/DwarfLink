@@ -131,7 +131,10 @@ public sealed class TemplateRenderer
         {
             ConfigurationFile file = library.FindTemplate(target, templateName)
                 ?? throw new RenderingException($"The target '{target}' has no template '{templateName}'.");
-            textsByPath[file.Name] = file.Text;
+
+            // The line break at the end of the file belongs to the file, not to the text that is included.
+            string text = file.Text.ReplaceLineEndings("\n");
+            textsByPath[file.Name] = text.EndsWith('\n') ? text[..^1] : text;
             return file;
         }
     }

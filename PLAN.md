@@ -486,7 +486,7 @@ SymbolInfo info = Firmware.Symbols["main.motor.speed"];
 - [x] 3.5 End-to-end test: generate C# for the test firmware, compile it in
   the test, run it against `MemoryImage` initialized from the ELF and check
   initial values (`motor.speed == 1.5f`, `motor.mode == MODE_RUN`, ...).
-- [ ] 3.6 Documentation: getting started, configuration reference, writing a
+- [x] 3.6 Documentation: getting started, configuration reference, writing a
   target.
 
 ### M4 – MATLAB target
@@ -659,3 +659,7 @@ firmware (D13). Concept: `docs/rpc.md`.
   unnamed unions, recursive types and flexible arrays, `WritableConstChecks`
   decision D12. The checks are C# files compiled together with the generated
   code, so they show how it is used.
+- 2026-12-22 – 3.6 – `README.md`, `docs/getting-started.md`,
+  `docs/configuration.md`, `docs/writing-a-target.md`. `DocumentationTests` runs
+  their examples, and checks that the reference names every setting. Milestone
+  M3 is complete.
