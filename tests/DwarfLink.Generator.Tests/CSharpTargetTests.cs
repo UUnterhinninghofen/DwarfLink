@@ -1,11 +1,13 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Reflection;
 using Xunit;
 
 namespace DwarfLink.Generator.Tests;
 
-/// <summary>Generates C# from the test ELFs and compiles it.</summary>
+/// <summary>Generates C# from the test ELFs, compiles it and runs it.</summary>
 public sealed class CSharpTargetTests
 {
     /// <summary>All test ELFs with both profiles.</summary>
@@ -52,5 +54,29 @@ public sealed class CSharpTargetTests
         {
             GeneratedProject.Compile(GeneratedProject.Generate(firmware, options.Split(' ').SelectMany(option => new[] { "--set", option })));
         }
+    }
+
+    /// <summary>The generated code reads and writes the initial values of the firmware (<c>GeneratedCode/*.cs</c>).</summary>
+    /// <param name="firmware">The name of the ELF file.</param>
+    /// <param name="checks">The name of the class with the checks.</param>
+    /// <param name="options">Values of the profile, separated by spaces.</param>
+    [Theory]
+    [InlineData("fw_cm4_dwarf4", "MotorChecks", "")]
+    [InlineData("fw_cm4_dwarf5", "MotorChecks", "")]
+    [InlineData("fw_x64_dwarf3", "MotorChecks", "")]
+    [InlineData("edge_ppc_dwarf2", "EdgeCaseChecks", "")]
+    [InlineData("edge_ppc_dwarf4", "EdgeCaseChecks", "")]
+    [InlineData("edge_x64_dwarf5", "EdgeCaseChecks", "")]
+    [InlineData("fw_cm4_dwarf5", "WritableConstChecks", "writableConst=true")]
+    public void AccessesInitialValues(string firmware, string checks, string options)
+    {
+        SortedDictionary<string, string> files = GeneratedProject.Generate(
+            firmware,
+            options.Split(' ', StringSplitOptions.RemoveEmptyEntries).SelectMany(option => new[] { "--set", option }));
+        files.Add(checks + ".cs", File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "GeneratedCode", checks + ".cs")));
+
+        Type type = Assert.IsType<Type>(GeneratedProject.Compile(files).GetType(checks), exactMatch: false);
+        MethodInfo run = Assert.IsType<MethodInfo>(type.GetMethod("Run"), exactMatch: false);
+        run.Invoke(null, BindingFlags.DoNotWrapExceptions, null, [GeneratedProject.GetElfPath(firmware)], null);
     }
 }
