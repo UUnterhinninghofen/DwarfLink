@@ -88,11 +88,29 @@ classDiagram
         +AsArray(int length) ValueArrayView~T~
         +ReadCString(int maximumLength) string
     }
+    class OpaqueView {
+        +Read() byte[]
+        +Write(byte[] value)
+    }
+    class VariableGroup {
+        <<abstract>>
+        +TargetMemory Memory
+    }
+    class RawSnapshot {
+        <<abstract>>
+        #TargetMemory Memory
+        +GetBytes() byte[]
+    }
+    class SnapshotArray {
+        +Create~T~(int length, Func~T~ createElement)$ T[]
+    }
     class SymbolInfo {
         +string Path
         +ulong Address
         +int Size
         +string TypeName
+        +int LeastSignificantBit
+        +int BitSize
     }
     class SymbolCollection {
         +this[string path] SymbolInfo
@@ -103,6 +121,7 @@ classDiagram
     MemoryView <|-- ValueArrayView
     MemoryView <|-- ArrayView_TView
     MemoryView <|-- PointerView
+    MemoryView <|-- OpaqueView
     StructView <|-- StructView_TValue
     ArrayView_TView <|-- ArrayView_TView_TValue
     PointerView <|-- PointerView_TView
@@ -113,8 +132,11 @@ classDiagram
     IValueView <|.. ValueArrayView
     IValueView <|.. ArrayView_TView_TValue
     IValueView <|.. PointerView
+    IValueView <|.. OpaqueView
     TargetMemory --> IMemoryAccess
     MemoryView --> TargetMemory
+    VariableGroup --> TargetMemory
+    RawSnapshot --> TargetMemory
     SymbolCollection *-- SymbolInfo
 ```
 
@@ -130,6 +152,11 @@ classDiagram
 | `float *` | `ValuePointerView<float>` |
 | `struct Motor *` | `PointerView<MotorView>` |
 | `void *`, function pointer | `PointerView` |
+| types that .NET does not have, for example `long double` | `OpaqueView` |
+
+The generated snapshot of a struct is a class with one property per member; that
+of a union, or of a struct with an unnamed union, is based on `RawSnapshot`. The
+root class and the classes of units and functions are based on `VariableGroup`.
 
 ## Rules
 

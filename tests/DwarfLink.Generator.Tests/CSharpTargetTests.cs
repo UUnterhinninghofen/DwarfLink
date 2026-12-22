@@ -1,0 +1,56 @@
+using System;
+using System.IO;
+using System.Linq;
+using Xunit;
+
+namespace DwarfLink.Generator.Tests;
+
+/// <summary>Generates C# from the test ELFs and compiles it.</summary>
+public sealed class CSharpTargetTests
+{
+    /// <summary>All test ELFs with both profiles.</summary>
+    /// <returns>The name of the ELF file and of the profile.</returns>
+    public static TheoryData<string, string> GetFirmwareAndProfiles()
+    {
+        TheoryData<string, string> data = new TheoryData<string, string>();
+        foreach (string path in Directory.GetFiles(Path.GetDirectoryName(GeneratedProject.GetElfPath("x")) ?? string.Empty, "*.elf").Order(StringComparer.Ordinal))
+        {
+            data.Add(Path.GetFileNameWithoutExtension(path), "idiomatic");
+            data.Add(Path.GetFileNameWithoutExtension(path), "c-names");
+        }
+
+        return data;
+    }
+
+    /// <summary>The code for every test ELF compiles without a warning.</summary>
+    /// <param name="firmware">The name of the ELF file.</param>
+    /// <param name="profile">The name of the profile.</param>
+    [Theory]
+    [MemberData(nameof(GetFirmwareAndProfiles))]
+    public void CompilesWithoutWarnings(string firmware, string profile)
+    {
+        GeneratedProject.Compile(GeneratedProject.Generate(firmware, "--profile", profile));
+    }
+
+    /// <summary>The code compiles with every value of the profile.</summary>
+    /// <param name="options">The values, separated by spaces.</param>
+    [Theory]
+    [InlineData("grouping=perUnit folders=byKind")]
+    [InlineData("grouping=flat files=perUnit")]
+    [InlineData("grouping=sourceTree folders=sourceTree")]
+    [InlineData("grouping=sourceTree files=perUnit folders=sourceTree")]
+    [InlineData("files=single")]
+    [InlineData("files=single typePlacement=byHeader")]
+    [InlineData("files=perUnit typePlacement=byHeader")]
+    [InlineData("typePlacement=byHeader namespace=Company.Mcu rootName=Board")]
+    [InlineData("generateSnapshots=false")]
+    [InlineData("generateSnapshots=false includeStaticLocals=false files=single")]
+    [InlineData("writableConst=true")]
+    public void CompilesWithOptions(string options)
+    {
+        foreach (string firmware in new[] { "fw_cm4_dwarf5", "edge_x64_dwarf5" })
+        {
+            GeneratedProject.Compile(GeneratedProject.Generate(firmware, options.Split(' ').SelectMany(option => new[] { "--set", option })));
+        }
+    }
+}
