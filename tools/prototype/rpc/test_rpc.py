@@ -7,6 +7,7 @@ from emulator import Target
 from rpc import Client, Data, ELFFile, RpcError, attr, decode, encode, functions, size_of
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+SERVER = os.path.normpath(os.path.join(HERE, '..', '..', '..', 'runtimes', 'c'))
 CPUS = {
     'm4-hard': (['-mcpu=cortex-m4', '-mfpu=fpv4-sp-d16', '-mfloat-abi=hard'], UC_CPU_ARM_CORTEX_M4),
     'm7-hard': (['-mcpu=cortex-m7', '-mfpu=fpv5-d16', '-mfloat-abi=hard'], UC_CPU_ARM_CORTEX_M7),
@@ -16,12 +17,12 @@ CPUS = {
 VARIANTS = [(c, o, cpu) for cpu in CPUS for c in ('clang', 'gcc') for o in ('-O0', '-O2')]
 
 
-def build(folder, compiler, level, cpu, source, extra=()):
+def build(folder, compiler, level, cpu, source, extra=(), gc=False):
     """Links with gcc, because its runtime library has the arithmetic that the CPU lacks."""
     cpp = source.endswith('.cpp')
-    flags = CPUS[cpu][0] + ['-mthumb', level, '-g', '-ffreestanding', '-I', HERE, *extra]
+    flags = CPUS[cpu][0] + ['-mthumb', level, '-g', '-ffreestanding', '-Wall', '-Wextra', '-Werror', '-ffunction-sections', '-fdata-sections', '-I', SERVER, *extra]
     objects = []
-    for s in (source, os.path.join(HERE, 'dwarflink_rpc.c')):
+    for s in (source, os.path.join(SERVER, 'dwarflink_rpc.c')):
         o = os.path.join(folder, os.path.basename(s) + '.o')
         language = ['-fno-exceptions', '-fno-rtti'] + ['-fstandalone-debug'] * (compiler == 'clang') if s.endswith('.cpp') else ['-std=c11']
         driver = ['clang', '--target=arm-none-eabi'] if compiler == 'clang' else ['arm-none-eabi-gcc']
@@ -29,7 +30,7 @@ def build(folder, compiler, level, cpu, source, extra=()):
         objects.append(o)
     elf = os.path.join(folder, 'firmware.elf')
     subprocess.run(['arm-none-eabi-gcc', *CPUS[cpu][0], '-mthumb', '-nostartfiles', '-Wl,-T,' + os.path.join(HERE, 'link.ld'),
-                    '-Wl,--no-warn-rwx-segments', *objects, '-lc', '-lgcc', '-lnosys', '-o', elf], check=True, stderr=subprocess.PIPE)
+                    '-Wl,--no-warn-rwx-segments', *(['-Wl,--gc-sections'] if gc else []), *objects, '-lc', '-lgcc', '-lnosys', '-o', elf], check=True, stderr=subprocess.PIPE)
     return elf
 
 
@@ -39,6 +40,8 @@ def demo(client, target):
     for _ in range(300):   # the request number wraps around
         c.count()
     assert struct.unpack('<i', target.read(c.variables['calls']['address'], 4))[0] == 300
+    assert c.nested() == 0   # the poll does nothing during a call
+    assert 'removed' not in c.functions   # by the linker, because it is not marked with DWARFLINK_RPC_KEEP
     assert c.negate(-7) == 7 and c.negate(7) == -7
     assert c.is_running(1) == 1 and c.is_running(0) == 0 and c.fail() == -1
     assert c.mix(200, -(1 << 40), 3.0, 1e6, 65535, 1 << 41) == 200 + (1 << 40) + 3 + 1000000 + 65535
@@ -196,7 +199,7 @@ def run(job):
                     f.write(random_source(random.Random(seed), count))
             else:
                 source = os.path.join(HERE, 'demo.cpp' if kind == 'c++' else 'demo.c')
-            path = build(folder, compiler, level, cpu, source, ['-DDWARFLINK_RPC_BUFFER_SIZE=4096'] if kind == 'random' else [])
+            path = build(folder, compiler, level, cpu, source, ['-DDWARFLINK_RPC_BUFFER_SIZE=4096'] if kind == 'random' else [], gc=kind == 'c')
             target = Target(path, CPUS[cpu][1])
             target.run(5000)
             client = Client(path, target)

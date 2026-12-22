@@ -90,6 +90,7 @@ DwarfLink/
 │                                enum.sbn, snapshot.sbn, symbols.sbn,
 │                                member/{scalar,bitfield,array,pointer,struct}.sbn
 ├─ runtimes/
+│  ├─ c/                        RPC server for the firmware (D13)
 │  └─ dotnet/DwarfLink.Runtime/  namespace DwarfLink.Runtime
 ├─ schemas/                      JSON Schemas: project, profile, target
 ├─ tests/
@@ -501,7 +502,7 @@ SymbolInfo info = Firmware.Symbols["main.motor.speed"];
 Calls of firmware functions from the PC through a generic server in the
 firmware (D13). Concept: `docs/rpc.md`.
 - [x] 8.0 Concept and prototype (`tools/prototype/rpc/`).
-- [ ] 8.1 Server for the firmware: `runtimes/c/` with the Cortex-M port,
+- [x] 8.1 Server for the firmware: `runtimes/c/` with the Cortex-M port,
   examples for a main loop and a thread.
 - [ ] 8.2 Model: functions with parameters, result and the reason why one cannot
   be called; expected files.
@@ -640,3 +641,7 @@ firmware (D13). Concept: `docs/rpc.md`.
   prototype: a generic server in C for Cortex-M and the PC side in Python,
   tested in an emulator with random signatures (clang and gcc, hard and soft
   float); virtual C++ functions work with the same server.
+- 2026-12-22 – 8.1 – RPC server in `runtimes/c/` with examples for a main loop
+  and a FreeRTOS task; tested by `tools/prototype/rpc/test_rpc.py`. gcc for
+  bare-metal Arm has no attribute `retain`, so `DWARFLINK_RPC_KEEP` puts a
+  pointer into a section that the server refers to.

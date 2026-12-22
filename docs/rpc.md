@@ -1,7 +1,8 @@
 # Remote procedure calls: concept
 
-Status: the approach is agreed (`PLAN.md`, D13), not implemented yet; the names in
-the code samples can still change. The mechanism is tested with a prototype
+Status: the approach is agreed (`PLAN.md`, D13). The server is implemented
+(`runtimes/c/`), the PC side not yet; the names in the C# samples can still
+change. The mechanism is tested with a prototype of the PC side
 (`tools/prototype/rpc/`), see [Verification](#verification).
 
 DwarfLink reads and writes the variables of a firmware. With RPC the PC also
@@ -39,7 +40,7 @@ generated method: ComputeLimit(1.5f, Mode.Run)
 frame -> result, changed data of pointers
 ```
 
-The server is generic: it does not depend on the signature. It is about 120
+The server is generic: it does not depend on the signature. It is about 130
 bytes of code (gcc `-Os`, Cortex-M4 and M0).
 
 ### Alternative: generated stubs
@@ -131,9 +132,8 @@ Reported and left out are:
   names `f.constprop.0` or `f.isra.0`. Mostly `static` functions are affected,
   hence the default.
 
-A function that nothing calls is removed by `--gc-sections`, or exists only
-inlined. `DWARFLINK_RPC_KEEP`, an attribute macro (`used`, `noinline`; with
-`KEEP` in the linker script or `retain`), keeps it.
+A function that nothing calls is removed by `--gc-sections`.
+`DWARFLINK_RPC_KEEP(name);` after the function keeps it.
 
 ## Generated code
 
@@ -190,7 +190,8 @@ functions). clang describes some classes only with `-fstandalone-debug`.
 
 ## Verification
 
-`tools/prototype/rpc/` has the server in C, the PC side in Python and a test,
+`tools/prototype/rpc/` has the PC side in Python and a test of the server in
+`runtimes/c/`,
 which compiles firmware, runs it in the Unicorn emulator and calls functions,
 only by reading and writing memory while the firmware runs.
 

@@ -1,9 +1,11 @@
-/* DwarfLink RPC server. It knows nothing about the functions it calls: the PC places the arguments. Prototype. */
+/* DwarfLink RPC server. It knows nothing about the functions it calls: the PC places the arguments. */
 #include "dwarflink_rpc.h"
 
 /* The port: loads the registers, copies the stack arguments, calls the function, stores the registers.
    Only instructions that Armv6-M has, too. r4: registers, r5: function, r6: new stack, r7: old stack. */
-__attribute__((naked, noinline)) static void invoke(uint32_t *registers, const void *stack, uint32_t stack_size, uint32_t function)
+#define IN_REGISTER __attribute__((unused)) /* read by the assembly code: r0 to r3 */
+__attribute__((naked, noinline)) static void invoke(IN_REGISTER uint32_t *registers, IN_REGISTER const void *stack,
+                                                    IN_REGISTER uint32_t stack_size, IN_REGISTER uint32_t function)
 {
     __asm volatile(
         ".syntax unified\n"
@@ -36,7 +38,11 @@ __attribute__((naked, noinline)) static void invoke(uint32_t *registers, const v
 #endif
         "mov   sp, r7\n"
         "add   sp, #4\n"
-        "pop   {r4-r7, pc}\n");
+        "pop   {r4-r7, pc}\n"
+        /* Not used by the code: makes the linker keep the section of DWARFLINK_RPC_KEEP. */
+        ".weak __start_dwarflink_rpc_keep\n"
+        ".align 2\n"
+        ".word __start_dwarflink_rpc_keep\n");
 }
 
 static void barrier(void)
@@ -47,7 +53,7 @@ static void barrier(void)
 int dwarflink_rpc_poll(dwarflink_rpc_server_t *server)
 {
     uint8_t request = server->request;
-    if (request == server->response) {
+    if (request == server->response || server->status == DWARFLINK_RPC_RUNNING) {
         return 0;
     }
     barrier(); /* the call is read after the request */

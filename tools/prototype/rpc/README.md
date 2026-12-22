@@ -1,9 +1,8 @@
 # RPC prototype
 
-Prototype of the remote procedure calls described in `docs/rpc.md`, not part of
-the product.
+Prototype of the PC side of the remote procedure calls (`docs/rpc.md`), not part
+of the product, and the test of the server in `runtimes/c/`.
 
-- `dwarflink_rpc.h`, `dwarflink_rpc.c`: the server for the firmware (Cortex-M).
 - `rpc.py`: the PC side: functions from the debug information, placement of the
   arguments, calls. Uses the model builder in `tools/prototype/model.py`.
 - `emulator.py`: a Cortex-M in the Unicorn emulator.
