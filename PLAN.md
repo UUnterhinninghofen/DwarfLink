@@ -481,7 +481,7 @@ SymbolInfo info = Firmware.Symbols["main.motor.speed"];
   version check, command line, `target export`.
 - [x] 3.4 C# target: `target.json`, profiles `idiomatic` and `c-names`,
   templates, snapshots.
-- [ ] 3.5 End-to-end test: generate C# for the test firmware, compile it in
+- [x] 3.5 End-to-end test: generate C# for the test firmware, compile it in
   the test, run it against `MemoryImage` initialized from the ELF and check
   initial values (`motor.speed == 1.5f`, `motor.mode == MODE_RUN`, ...).
 - [ ] 3.6 Documentation: getting started, configuration reference, writing a
@@ -624,3 +624,9 @@ SymbolInfo info = Firmware.Symbols["main.motor.speed"];
   `VariableGroup`, `OpaqueView`, `RawSnapshot`, `SnapshotArray`, and the bit
   position in `SymbolInfo`. A test compiles the code for all test ELFs with both
   profiles, and for all groupings, files and folders, with warnings as errors.
+- 2026-12-22 – 3.5 – `CSharpTargetTests` runs the generated code against the
+  memory images of the test ELFs: `MotorChecks` follows the sketch of section 7,
+  `EdgeCaseChecks` covers both byte orders, bit fields across byte borders,
+  unnamed unions, recursive types and flexible arrays, `WritableConstChecks`
+  decision D12. The checks are C# files compiled together with the generated
+  code, so they show how it is used.
