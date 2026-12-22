@@ -82,9 +82,13 @@ types need no suffixes to tell views and snapshots apart.
 | `identifiers.caseSensitive` | whether names that differ only in case are different |
 | `identifiers.keywords`, `identifiers.escape` | keywords, and how one is written as a name, for example `@{0}` |
 | `identifiers.invalidCharacter`, `identifiers.digitPrefix` | replacement of characters that names cannot have, and text before a leading digit |
-| `identifiers.reserved` | names that the runtime or the templates use: `types`, `variables`, `members`, `enumItems`, `functions`, `parameters`; elements with these names get `suffix` |
+| `identifiers.underscorePrefix` | text before a leading underscore, if the language does not allow it |
+| `identifiers.typesCaseSensitive` | the same as `caseSensitive` for the names of types; `false` if each type has its own file, because Windows does not distinguish `Motor` and `motor` |
+| `identifiers.reserved` | names that the runtime or the templates use: `types`, `variables`, `members`, `enumItems`, `functions`, `parameters`; elements with these names get `suffix`. `{type}` in `enumItems` is the name of the enum |
 | `types` | type of the language for `bool`, `int8` to `int128`, `uint8` to `uint128`, `float16` to `float128`, `char16`, `char32`; data of a missing type can only be accessed as bytes |
-| `layout` | values of `files`, `folders` and `typePlacement` that the language allows |
+| `layout.files`, `layout.folders`, `layout.typePlacement` | values that the language allows |
+| `layout.namespaceFolder` | folder for each part of a namespace, for example `+{0}`; if missing, namespaces have no folders |
+| `layout.symbolsType` | name of the type with the symbol table, for example `{0}Symbols` for the root class `{0}`; if missing, the table belongs to the root class |
 
 ## Templates
 
@@ -103,7 +107,7 @@ The `kind` of an item tells what it is; the C# target has a template for each:
 | `item.kind` | Data | Meaning |
 |---|---|---|
 | `root` | `item.group` | class through which the firmware is accessed |
-| `symbols` | `firmware.symbols` | table of all variables and members |
+| `symbols` | `firmware.symbols` | table of all variables and members; its name is `firmware.symbols_name`, or null if it belongs to the root class |
 | `group` | `item.group` | folder, compile unit or function with its variables |
 | `functions` | `item.functions` | functions that can be called; only if the profile sets `functions` and the firmware has an RPC server |
 | `struct` | `item.composite` | view of a struct or union |
@@ -114,7 +118,7 @@ The type of a variable, member, element or pointer target has a `kind` too:
 
 | `type.kind` | Data |
 |---|---|
-| `scalar`, `enum` | `name`: type of the language |
+| `scalar`, `enum` | `name`: type of the language; for an enum also `enumeration` |
 | `composite` | `composite` |
 | `array` | `element`, `length` (0 for a flexible array); further dimensions are arrays as elements |
 | `pointer` | `element`, or null if only the address can be used; `is_target_const` |
@@ -123,6 +127,9 @@ The type of a variable, member, element or pointer target has a `kind` too:
 The parameters of a function have `parts` with `offset` and `length`: where the argument is in the
 frame that the runtime writes for the RPC server ([concept](rpc.md)). The result is in the frame at
 `offset`, or in the buffer if `is_through_memory` is set. `functions.sbn` of the C# target shows the use.
+
+In functions, write the names of variables with `$` (`$start = ...`). Without it, a variable replaces a function or a
+variable of the template that has the same name.
 
 Functions in addition to those of Scriban: `hex number` (at least eight digits),
 `xml text` (escapes text for XML documentation), `convert_case name 'snake'` (the cases of
@@ -135,4 +142,4 @@ a profile).
 
 The generated code should be thin and leave decoding to a runtime library. `PLAN.md`,
 section 7, describes what a runtime offers; `runtimes/dotnet/DwarfLink.Runtime` is the
-one for .NET.
+one for .NET, `runtimes/matlab` the one for MATLAB.

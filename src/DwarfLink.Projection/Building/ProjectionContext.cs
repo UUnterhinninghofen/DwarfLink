@@ -40,7 +40,15 @@ internal sealed class ProjectionContext
     /// <returns>The scope.</returns>
     internal NameScope CreateScope(string description, params IEnumerable<string> reserved)
     {
-        return new NameScope(description, Target.Identifiers, Profile.Collisions, reserved, Errors);
+        return new NameScope(description, Target.Identifiers, Profile.Collisions, reserved, Errors, Target.Identifiers.CaseSensitive);
+    }
+
+    /// <summary>Creates the scope for the names of all types.</summary>
+    /// <returns>The scope.</returns>
+    internal NameScope CreateTypeScope()
+    {
+        IdentifierRules rules = Target.Identifiers;
+        return new NameScope($"in the namespace '{Profile.Namespace}'", rules, Profile.Collisions, rules.Reserved.Types, Errors, rules.TypesCaseSensitive ?? rules.CaseSensitive);
     }
 
     /// <summary>Escapes a name if it is a keyword.</summary>

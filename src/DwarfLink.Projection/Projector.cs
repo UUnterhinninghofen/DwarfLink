@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using DwarfLink.Model;
 
@@ -55,8 +56,11 @@ public static class Projector
             context.Warnings.Add("No compile unit is selected. Check 'include' and 'exclude' in the project file.");
         }
 
-        NameScope typeNames = context.CreateScope($"in the namespace '{profile.Namespace}'", target.Identifiers.Reserved.Types);
+        NameScope typeNames = context.CreateTypeScope();
         string rootName = typeNames.Add(profile.RootName, "rootName");
+        string? symbolsName = target.Layout.SymbolsType is string format
+            ? typeNames.Add(string.Format(CultureInfo.InvariantCulture, format, rootName), "layout.symbolsType")
+            : null;
         IEnumerable<(ModelType Type, string UnitName)> variableTypes = units.Zip(selectedNames).SelectMany(pair =>
             pair.First.Variables
                 .Concat(profile.IncludeStaticLocals ? pair.First.Functions.SelectMany(function => function.StaticLocals) : [])
@@ -78,6 +82,7 @@ public static class Projector
         {
             SourceName = sourceName,
             Name = root.TypeName,
+            SymbolsName = symbolsName,
             Namespace = profile.Namespace,
             Namespaces = types.Namespaces.Prepend(profile.Namespace).Distinct().ToList(),
             IsLittleEndian = model.IsLittleEndian,
@@ -89,7 +94,7 @@ public static class Projector
             Composites = types.Composites.ToList(),
             Enums = types.Enums.ToList(),
             Symbols = CreateSymbols(root),
-            Files = CreateFiles(context, rootName, root, groups, functionGroup, types),
+            Files = CreateFiles(context, rootName, symbolsName, root, groups, functionGroup, types),
             Warnings = context.Warnings,
             Notes = context.Notes,
         };
@@ -163,12 +168,12 @@ public static class Projector
         return symbols;
     }
 
-    private static List<FileView> CreateFiles(ProjectionContext context, string rootName, GroupView root, GroupProjector groups, FunctionGroupView? functions, TypeProjector types)
+    private static List<FileView> CreateFiles(ProjectionContext context, string rootName, string? symbolsName, GroupView root, GroupProjector groups, FunctionGroupView? functions, TypeProjector types)
     {
         FilePlanner planner = new FilePlanner(context, rootName);
         string rootNamespace = context.Profile.Namespace;
         planner.Add(new ItemView { Kind = ItemKind.Root, Group = root }, rootNamespace, rootName, string.Empty, null);
-        planner.Add(new ItemView { Kind = ItemKind.Symbols, Group = root }, rootNamespace, rootName + ".Symbols", string.Empty, null);
+        planner.Add(new ItemView { Kind = ItemKind.Symbols, Group = root }, rootNamespace, symbolsName ?? rootName + ".Symbols", string.Empty, null);
         if (functions is not null)
         {
             planner.Add(new ItemView { Kind = ItemKind.Functions, Functions = functions }, rootNamespace, functions.TypeName, "Groups", null);

@@ -1,0 +1,3 @@
+{{~ include 'types.sbn' ~}}
+{{~ item = file.namespaces[0].items[0] ~}}
+{{ include (item.kind + '.sbn') item }}

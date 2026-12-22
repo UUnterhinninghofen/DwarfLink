@@ -20,7 +20,7 @@ Paths are relative to the project file.
 | `include` | patterns for the paths of compile units; if empty, all units |
 | `exclude` | patterns for units to leave out; stronger than `include` |
 | `outputs` | list of outputs |
-| `outputs[].target` | target, for example `csharp` |
+| `outputs[].target` | target: `csharp`, `matlab`, or an own one |
 | `outputs[].profile` | name of a profile of the target, or path of a `.json` file; if missing, the default of the target |
 | `outputs[].out` | output folder |
 | `outputs[].options` | settings of the profile to change for this output |
@@ -52,7 +52,7 @@ project, `--set` of the command line. Objects are merged; lists are replaced.
 
 | Setting | Values (default of `idiomatic` first) | Meaning |
 |---|---|---|
-| `namespace` | `Mcu` | namespace of the generated code |
+| `namespace` | `Mcu`, for MATLAB `mcu` | namespace of the generated code, in MATLAB the package |
 | `rootName` | `Firmware` | class through which the firmware is accessed |
 | `grouping` | `hybrid` | external variables at the root, the others in a group for their unit |
 | | `perUnit` | one group per compile unit |
@@ -76,7 +76,7 @@ project, `--set` of the command line. Objects are merged; lists are replaced.
 | | `suffix` | all but the first get a number |
 | `naming` | see below | how C names are converted |
 
-A target can restrict `files`, `folders` and `typePlacement`.
+A target can restrict `files`, `folders` and `typePlacement`. MATLAB only allows `perType` and `flat`.
 
 ### Naming
 
@@ -104,7 +104,7 @@ The parts of a rule are applied in this order:
 | `struct Motor`, `enum Led_t` | type |
 | `struct Motor.speed`, `enum Led_t.LED_RED` | member, enumerator |
 
-Keywords of the language are escaped, and names that the runtime needs get a suffix
+Keywords of the language are escaped (`@class` in C#, `end_` in MATLAB), and names that the runtime needs get a suffix
 (`size` becomes `Size_`).
 
 ## Command line

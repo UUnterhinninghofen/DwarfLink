@@ -235,7 +235,7 @@ internal sealed class TypeProjector
         }
 
         string enumName = typeNames.Add(name, path);
-        NameScope scope = context.CreateScope($"in the enum '{enumName}'", context.Target.Identifiers.Reserved.EnumItems);
+        NameScope scope = context.CreateScope($"in the enum '{enumName}'", context.Target.Identifiers.Reserved.EnumItems.Select(reserved => reserved == "{type}" ? enumName : reserved));
         List<EnumItemView> items = new List<EnumItemView>();
         foreach (Enumerator enumerator in type.Enumerators)
         {
@@ -337,7 +337,7 @@ internal sealed class TypeProjector
             case BaseType baseType when FindScalar(baseType) is string name:
                 return new TypeView { Kind = TypeKind.Scalar, Size = size, Name = name };
             case EnumType enumType when enums.TryGetValue(enumType, out EnumView? enumView):
-                return new TypeView { Kind = TypeKind.Enumeration, Size = size, Name = enumView.Name };
+                return new TypeView { Kind = TypeKind.Enumeration, Size = size, Name = enumView.Name, Enumeration = enumView };
             case CompositeType composite when composites.TryGetValue(composite, out CompositeView? compositeView):
                 return new TypeView { Kind = TypeKind.Composite, Size = size, Composite = compositeView };
             case ArrayType { Dimensions.Count: > 0 } array when GetView(array.Element) is TypeView element:

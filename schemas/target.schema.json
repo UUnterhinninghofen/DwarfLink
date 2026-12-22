@@ -50,6 +50,17 @@
           "description": "Text to put in front of a name that starts with a digit.",
           "type": "string"
         },
+        "underscorePrefix": {
+          "description": "Text to put in front of a name that starts with an underscore; empty if the language allows such names.",
+          "type": "string"
+        },
+        "typesCaseSensitive": {
+          "description": "Whether the names of types that differ only in upper and lower case are different; if missing, as caseSensitive. It is false for a language in which the name of a file is the name of its type, because Windows does not distinguish such files.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
         "reserved": {
           "description": "Names that the runtime or the templates already use.",
           "type": "object",
@@ -80,7 +91,7 @@
               }
             },
             "enumItems": {
-              "description": "Names that no enumerator can have.",
+              "description": "Names that no enumerator can have; {type} stands for the name of its enum.",
               "type": "array",
               "items": {
                 "type": "string"
@@ -153,6 +164,20 @@
               "byHeader"
             ]
           }
+        },
+        "namespaceFolder": {
+          "description": "The folder for each part of a namespace, if the language finds a type by its folder; {0} stands for the part, for example +{0}. If missing, the folders do not depend on the namespace.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "symbolsType": {
+          "description": "The name of the type with the symbol table, for example {0}Symbols; {0} stands for the name of the root class. If missing, the symbol table belongs to the root class.",
+          "type": [
+            "string",
+            "null"
+          ]
         }
       },
       "additionalProperties": false

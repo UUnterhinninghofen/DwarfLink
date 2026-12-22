@@ -1,0 +1,205 @@
+{{~
+# Functions that write types and expressions of MATLAB. A "type" is a TypeView.
+
+# The class of a value: 'single', and for an enum that of its numbers.
+func value_class(type)
+  ret "'" + (type.kind == 'enum' ? type.enumeration.underlying_type : type.name) + "'"
+end
+
+# The name of a class with its package.
+func view_name(composite)
+  ret composite.namespace + '.' + composite.view_name
+end
+
+func snapshot_name(composite)
+  ret composite.namespace + '.' + composite.snapshot_name
+end
+
+# The type of the elements of an array with all its dimensions.
+func element_type(type)
+  ret type.kind == 'array' ? element_type(type.element) : type
+end
+
+# The dimensions of an array as in C: "2, 3".
+func dimensions(type)
+  ret type.length + (type.element.kind == 'array' ? ', ' + dimensions(type.element) : '')
+end
+
+# The function that creates the view of an element or pointer target.
+func create_view(type)
+  if type.kind == 'composite'
+    ret '@' + view_name(type.composite)
+  end
+  ret '@(memory, address) ' + new_view(type, 'memory', 'address')
+end
+
+# The expression that creates a view.
+func new_view(type, memory, address)
+  $start = '(' + memory + ', ' + address
+  case type.kind
+    when 'composite'
+      ret view_name(type.composite) + $start + ')'
+    when 'pointer'
+      if type.element == null
+        ret 'dwarflink.PointerView' + $start + ')'
+      end
+      $const = ', ' + (type.is_target_const ? 'true' : 'false') + ')'
+      if type.element.is_value
+        ret 'dwarflink.ValuePointerView' + $start + ', ' + value_class(type.element) + $const
+      end
+      ret 'dwarflink.ViewPointerView' + $start + ', ' + type.element.size + ', ' + create_view(type.element) + $const
+    when 'array'
+      $element = element_type(type)
+      if $element.is_value
+        ret 'dwarflink.ValueArrayView' + $start + ', ' + value_class($element) + ', [' + dimensions(type) + '])'
+      end
+      ret 'dwarflink.ViewArrayView' + $start + ', [' + dimensions(type) + '], ' + $element.size + ', ' + create_view($element) + ')'
+    else
+      ret 'dwarflink.OpaqueView' + $start + ', ' + type.size + ')'
+  end
+end
+
+# Zeros of a type, for a new snapshot.
+func initial_value(type)
+  case type.kind
+    when 'scalar', 'enum'
+      ret type.name == 'logical' ? 'false' : string.replace(value_class(type), "'", '') + '(0)'
+    when 'composite'
+      ret snapshot_name(type.composite) + '()'
+    when 'pointer'
+      ret 'uint64(0)'
+    when 'array'
+      $element = element_type(type)
+      $shape = dimensions(type) + (type.element.kind == 'array' ? '' : ', 1')
+      if $element.kind == 'opaque'
+        ret 'repmat({' + initial_value($element) + '}, [' + $shape + '])'
+      end
+      ret 'repmat(' + initial_value($element) + ', [' + $shape + '])'
+    else
+      ret "zeros(1, " + type.size + ", 'uint8')"
+  end
+end
+
+# The address of a member.
+func member_address(member)
+  ret 'obj.Address' + (member.offset == 0 ? '' : ' + ' + member.offset)
+end
+
+# The memory of a member or variable: writes to const data are refused, unless the option for them is set.
+func member_memory(memory, member)
+  ret member.is_const ? memory + '.asReadOnly()' : memory
+end
+
+func bit_field_arguments(member)
+  $bits = member.bit_field
+  ret '(' + member_address(member) + ', ' + value_class(member.type) + ', ' + $bits.storage_size + ', ' + $bits.least_significant_bit + ', ' + $bits.bit_size
+end
+
+# The expression that reads the value of a member from a memory.
+func read_member(member, memory)
+  if member.bit_field != null
+    ret memory + '.readBitField' + bit_field_arguments(member) + ')'
+  end
+  if member.type.is_value
+    ret memory + '.read(' + member_address(member) + ', ' + value_class(member.type) + ')'
+  end
+  ret 'read(' + new_view(member.type, memory, member_address(member)) + ')'
+end
+
+# The expression that writes the value of a member to a memory.
+func write_member(member, memory, value)
+  if member.bit_field != null
+    ret memory + '.writeBitField' + bit_field_arguments(member) + ', ' + value + ')'
+  end
+  if member.type.is_value
+    ret memory + '.write(' + member_address(member) + ', ' + value_class(member.type) + ', ' + value + ')'
+  end
+  ret 'write(' + new_view(member.type, memory, member_address(member)) + ', ' + value + ')'
+end
+
+# The value of an enumerator. MATLAB reads a number as double, which cannot hold all numbers with more than 15 digits.
+func enum_value(value, class)
+  $digits = string.remove_first value '-'
+  $sign = $digits == value ? '' : '-'
+  if $digits.size <= 15
+    ret class + '(' + value + ')'
+  end
+  $low = string.slice $digits ($digits.size - 9) 9
+  $high = string.slice $digits 0 ($digits.size - 9)
+  ret class + '(' + $sign + $high + ') * 1000000000 ' + ($sign == '' ? '+ ' : '- ') + class + '(' + $low + ')'
+end
+
+# Whether a pointer argument can be data that is copied to the target; otherwise it is an address.
+func is_copied(type)
+  ret type.kind == 'pointer' && type.element != null && (type.element.is_value || (type.element.kind == 'composite' && firmware.has_snapshots))
+end
+
+# The name of a parameter; the package cannot be used in a function with a parameter of its name.
+func parameter_name(parameter)
+  ret parameter.name + (parameter.name == (string.split firmware.namespace '.')[0] ? '_' : '')
+end
+
+# The end of the documentation of a parameter.
+func parameter_remark(parameter)
+  if parameter.type.kind != 'pointer'
+    ret ''
+  else if !is_copied(parameter.type)
+    ret ': an address in the target'
+  end
+  ret parameter.type.is_target_const ? ': data to copy, or data in the target' : ': an array, which is returned with the changes of the function, or data in the target'
+end
+
+# The statement that passes an argument.
+func pass_parameter(parameter)
+  $type = parameter.type
+  $name = parameter_name(parameter)
+  $offset = parameter.parts[0].offset
+  if $type.is_value
+    ret 'call.pass(' + $offset + ', ' + $name + ', ' + value_class($type) + ')'
+  else if $type.kind == 'composite'
+    $offsets = ''
+    $lengths = ''
+    for part in parameter.parts
+      $offsets = $offsets + (for.first ? '' : ', ') + part.offset
+      $lengths = $lengths + (for.first ? '' : ', ') + part.length
+    end
+    ret 'call.passStruct([' + $offsets + '], [' + $lengths + '], ' + $name + ', ' + $type.size + ', ' + create_view($type) + ')'
+  else if !is_copied($type)
+    ret 'call.passAddress(' + $offset + ', ' + $name + ')'
+  end
+  $const = $type.is_target_const ? 'true' : 'false'
+  if $type.element.is_value
+    ret 'call.passPointer(' + $offset + ', ' + $name + ', ' + value_class($type.element) + ', ' + $const + ')'
+  end
+  ret 'call.passStructPointer(' + $offset + ', ' + $name + ', ' + $type.element.size + ', ' + create_view($type.element) + ', ' + $const + ')'
+end
+
+# Whether a function returns the data that a pointer parameter points to.
+func is_returned(parameter)
+  ret is_copied(parameter.type) && !parameter.type.is_target_const
+end
+
+# The beginning of a function with its results: "[result, values] = ".
+func results(function)
+  $names = function.result ? ['result'] : []
+  for parameter in function.parameters
+    if is_returned(parameter)
+      $names = array.add $names (parameter_name(parameter))
+    end
+  end
+  if $names.size == 0
+    ret ''
+  end
+  ret ($names.size == 1 ? $names[0] : '[' + (array.join $names ', ') + ']') + ' = '
+end
+
+# " : 3" for a bit field.
+func bits(member)
+  ret member.bit_field == null ? '' : ' : ' + member.bit_field.bit_size
+end
+
+# ", Application/types.h:12", or "" if the place is unknown.
+func place(element)
+  ret element.location == null ? '' : ', ' + element.location
+end
+~}}

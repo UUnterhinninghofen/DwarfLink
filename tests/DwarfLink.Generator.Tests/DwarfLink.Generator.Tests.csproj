@@ -22,6 +22,9 @@
     <Content Include="..\..\docs\*.md" LinkBase="docs" CopyToOutputDirectory="PreserveNewest" />
     <!-- Runs the test firmware. -->
     <Content Include="..\..\tools\prototype\**\*.py" LinkBase="prototype" CopyToOutputDirectory="PreserveNewest" />
+    <!-- Run by Octave together with the generated MATLAB code. -->
+    <Content Include="..\..\tests\matlab\*.m" LinkBase="matlab" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\..\runtimes\matlab\**\*.m" LinkBase="runtimes\matlab" CopyToOutputDirectory="PreserveNewest" />
     <!-- Compiled by the tests together with the generated code. -->
     <Compile Remove="GeneratedCode\**" />
     <Content Include="GeneratedCode\*.cs" CopyToOutputDirectory="PreserveNewest" />

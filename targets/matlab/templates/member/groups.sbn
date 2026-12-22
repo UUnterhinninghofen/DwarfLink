@@ -1,0 +1,12 @@
+{{~ if $1.groups.size > 0 ~}}
+
+    properties (Dependent)
+        {{~ for group in $1.groups ~}}
+        {{~ if !for.first ~}}
+
+        {{~ end ~}}
+        % {{ group.kind == 'function' ? 'The static locals of ' : 'The variables of ' }}{{ group.c_name }}
+        {{ group.name }}
+        {{~ end ~}}
+    end
+{{~ end ~}}

@@ -93,7 +93,7 @@ public sealed class CommandLineTests : IDisposable
     [InlineData("--profile missing", 1, "'missing'")]
     [InlineData("--set grouping=x", 1, "grouping")]
     [InlineData("--set colour=x", 1, "colour")]
-    [InlineData("--target basic --out out", 1, "Available: csharp, test")]
+    [InlineData("--target basic --out out", 1, "Available: csharp, matlab, test")]
     public void Errors(string arguments, int exitCode, string message)
     {
         (int actualExitCode, _, string error) = Run(arguments.Split(' '));

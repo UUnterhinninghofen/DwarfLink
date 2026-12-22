@@ -1,0 +1,13 @@
+function symbols = {{ firmware.symbols_name }}()
+% The addresses of all variables and members by their C path, for example for recorders. The result is a dwarflink.SymbolTable.
+{{ include 'header.sbn' }}
+persistent table
+if isempty(table)
+    table = dwarflink.SymbolTable({ ...
+        {{~ for symbol in firmware.symbols ~}}
+        '{{ symbol.path }}', 0x{{ hex symbol.address }}u64, {{ symbol.size }}, '{{ symbol.c_type }}', {{ symbol.bit_field?.least_significant_bit ?? 0 }}, {{ symbol.bit_field?.bit_size ?? 0 }}; ...
+        {{~ end ~}}
+        });
+end
+symbols = table;
+end

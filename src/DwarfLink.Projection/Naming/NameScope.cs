@@ -14,6 +14,7 @@ internal sealed class NameScope
     private readonly CollisionHandling collisions;
     private readonly List<string> errors;
     private readonly HashSet<string> reserved;
+    // By the name as it appears in the code: the keyword "end" and the name "end_" can become equal.
     private readonly Dictionary<string, string> pathsByName;
 
     /// <summary>Initializes an empty scope.</summary>
@@ -22,9 +23,10 @@ internal sealed class NameScope
     /// <param name="collisions">What to do with equal names.</param>
     /// <param name="reserved">Names that are already in use.</param>
     /// <param name="errors">Receives a message for each collision.</param>
-    internal NameScope(string description, IdentifierRules rules, CollisionHandling collisions, IEnumerable<string> reserved, List<string> errors)
+    /// <param name="caseSensitive">Whether names that differ only in case are different.</param>
+    internal NameScope(string description, IdentifierRules rules, CollisionHandling collisions, IEnumerable<string> reserved, List<string> errors, bool caseSensitive)
     {
-        StringComparer comparer = rules.CaseSensitive ? StringComparer.Ordinal : StringComparer.OrdinalIgnoreCase;
+        StringComparer comparer = caseSensitive ? StringComparer.Ordinal : StringComparer.OrdinalIgnoreCase;
         this.description = description;
         this.rules = rules;
         this.collisions = collisions;
@@ -39,7 +41,7 @@ internal sealed class NameScope
     internal bool IsFree(string name)
     {
         string valid = MakeValid(name, rules);
-        return !reserved.Contains(valid) && !pathsByName.ContainsKey(valid);
+        return !reserved.Contains(valid) && !pathsByName.ContainsKey(Escape(valid, rules));
     }
 
     /// <summary>Adds an element.</summary>
@@ -54,14 +56,15 @@ internal sealed class NameScope
             valid += rules.Reserved.Suffix;
         }
 
-        if (pathsByName.TryAdd(valid, path))
+        string escaped = Escape(valid, rules);
+        if (pathsByName.TryAdd(escaped, path))
         {
             return valid;
         }
 
         if (collisions == CollisionHandling.Error)
         {
-            errors.Add($"'{pathsByName[valid]}' and '{path}' both get the name '{valid}' {description}. Rename one of them with 'naming.rename' or set 'collisions' to 'suffix'.");
+            errors.Add($"'{pathsByName[escaped]}' and '{path}' both get the name '{valid}' {description}. Rename one of them with 'naming.rename' or set 'collisions' to 'suffix'.");
             return valid;
         }
 
@@ -110,6 +113,10 @@ internal sealed class NameScope
         if (valid.Length == 0 || char.IsAsciiDigit(valid[0]))
         {
             valid.Insert(0, rules.DigitPrefix);
+        }
+        else if (valid[0] == '_')
+        {
+            valid.Insert(0, rules.UnderscorePrefix);
         }
 
         return valid.ToString();

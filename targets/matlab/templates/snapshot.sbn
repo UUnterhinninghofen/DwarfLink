@@ -1,0 +1,19 @@
+{{~ composite = $1.composite ~}}
+function value = {{ composite.snapshot_name }}()
+% A struct of MATLAB with zeros for all members of {{ composite.path }}{{ place composite }}.
+%
+% It has the same fields as the result of read() of {{ composite.namespace }}.{{ composite.view_name }}, and can be written with write().
+{{~ if composite.has_overlapping_members ~}}
+% The members share memory. Change one of them; the others and RawBytes, the original bytes, are ignored when it is written.
+{{~ end ~}}
+{{ include 'header.sbn' }}
+value = struct();
+{{~ for member in composite.members ~}}
+{{~ if member.is_in_snapshot ~}}
+value.{{ member.name }} = {{ initial_value member.type }}; % {{ member.c_type }}{{ bits member }}
+{{~ end ~}}
+{{~ end ~}}
+{{~ if composite.has_overlapping_members ~}}
+value.RawBytes = zeros(1, {{ composite.size }}, 'uint8');
+{{~ end ~}}
+end
