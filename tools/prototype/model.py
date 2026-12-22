@@ -43,6 +43,19 @@ def relative(directory, path):
     return posixpath.relpath(path, directory)
 
 
+def function_symbols(table):
+    return [s for s in table.iter_symbols() if s['st_info']['type'] == 'STT_FUNC' and s['st_shndx'] != 'SHN_UNDEF'] if table else []
+
+
+def subprogram_dies(die):
+    """The functions of a unit; in C++ also those in namespaces and classes."""
+    for child in die.iter_children():
+        if child.tag == 'DW_TAG_subprogram':
+            yield child
+        elif child.tag in ('DW_TAG_namespace', 'DW_TAG_class_type', 'DW_TAG_structure_type'):
+            yield from subprogram_dies(child)
+
+
 class Builder:
     def __init__(self, elf):
         self.le = elf.little_endian
@@ -51,7 +64,11 @@ class Builder:
         self.by_die = {}     # (kind of unit, DIE offset) -> type dict
         self.units = []
         self.removed = []    # variables without memory in the image
+        self.code_mask = ~1 if elf['e_machine'] == 'EM_ARM' else ~0   # bit 0 of a symbol says Thumb code
         table = elf.get_section_by_name('.symtab')
+        self.functions = {(s.name, s['st_value'] & self.code_mask) for s in function_symbols(table)} if table else None
+        self.global_functions = {s.name: s['st_value'] & self.code_mask for s in function_symbols(table)
+                                 if s['st_info']['bind'] != 'STB_LOCAL'} if table else {}
         self.symbols = {(part, s['st_value']) for s in table.iter_symbols() if s['st_shndx'] != 'SHN_UNDEF'
                         for part in {s.name, *s.name.split('.')}} if table else None
         self.allocated = [(s['sh_addr'], s['sh_addr'] + s['sh_size']) for s in elf.iter_sections() if s['sh_flags'] & 2]
@@ -291,6 +308,46 @@ class Builder:
             elif d.tag == 'DW_TAG_lexical_block':
                 yield from self.static_locals(d, seen)
 
+    def subprograms(self, top):
+        """The functions of a unit that are in the image. 'obstacle' says why the PC cannot call one."""
+        dies = [d for d in subprogram_dies(top) if 'DW_AT_declaration' not in d.attributes and self.name_of(d)]
+        described = {self.linkage_name(d) for d in dies if 'DW_AT_low_pc' in d.attributes}
+        result = []
+        for d in dies:
+            symbol, address = self.linkage_name(d), attr(d, 'DW_AT_low_pc')
+            if address is None:
+                # Inlined everywhere; or gcc -O2 merged it with an equal function (-fipa-icf), then it has a symbol only.
+                if symbol in described or symbol not in self.global_functions:
+                    continue
+                address = self.global_functions[symbol]
+            elif self.functions is None:   # stripped
+                if address == 0 or not any(start <= address < end for start, end in self.allocated):
+                    continue
+            elif (symbol, address) not in self.functions:
+                continue   # removed by the linker, or a changed copy such as 'f.constprop.0'
+            children = [c for c in d.iter_children() if c.tag in ('DW_TAG_formal_parameter', 'DW_TAG_unspecified_parameters')]
+            obstacle = None
+            if attr(d, 'DW_AT_calling_convention') == 3:   # DW_CC_nocall
+                obstacle = 'convention'
+            elif self.flag(d, 'DW_AT_noreturn'):
+                obstacle = 'no_return'
+            elif any(c.tag == 'DW_TAG_unspecified_parameters' for c in children):
+                obstacle = 'variable_arguments'
+            result.append({'name': self.name_of(d), 'linkage': symbol, 'address': address, 'external': self.flag(d, 'DW_AT_external'),
+                           'obstacle': obstacle, 'declared': self.declared_at(d),
+                           'parameters': [{'name': self.name_of(c), 'type': self.resolve_type_of(c, None)[0], 'spelling': self.spell_type_of(c)}
+                                          for c in children if c.tag == 'DW_TAG_formal_parameter'],
+                           'result': self.resolve_type_of(d, None)[0], 'spelling': self.spell_type_of(d)})
+        return result
+
+    def linkage_name(self, die):
+        d = owner(die, 'DW_AT_linkage_name')
+        return attr(d, 'DW_AT_linkage_name').decode() if d else self.name_of(die)
+
+    def flag(self, die, name):
+        d = owner(die, name)
+        return bool(d and attr(d, name))
+
     def run(self):
         for cu in self.dwarf.iter_CUs():
             top = cu.get_top_DIE()
@@ -312,7 +369,7 @@ class Builder:
                         functions.setdefault(self.name_of(d), []).extend(found)
             comp_dir = (attr(top, 'DW_AT_comp_dir') or b'').decode()
             path = posixpath.normpath(posixpath.join(comp_dir, (attr(top, 'DW_AT_name') or b'').decode()))
-            self.units.append({'path': relative(comp_dir, path), 'variables': variables, 'functions': functions})
+            self.units.append({'path': relative(comp_dir, path), 'variables': variables, 'functions': functions, 'subprograms': self.subprograms(top)})
         self.complete_declarations()
 
     def complete_declarations(self):
@@ -346,6 +403,10 @@ class Builder:
         for u in self.units:
             for v in u['variables'] + [v for f in u['functions'].values() for v in f]:
                 visit(v['type'])
+        for u in self.units:
+            for f in u['subprograms']:
+                for t in [f['result']] + [p['type'] for p in f['parameters']]:
+                    visit(t)
         return list(result.values())
 
 

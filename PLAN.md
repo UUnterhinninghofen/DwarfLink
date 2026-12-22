@@ -309,6 +309,16 @@ reference for the C# tests.
   one array with all dimensions, as gcc writes it. `const` on the elements
   (clang) counts as `const` of the variable, member or pointer target that
   uses the array, as gcc writes it.
+- **Functions** (optional, `IncludeFunctions`): `DW_TAG_subprogram` children of
+  the unit's top DIE with `DW_AT_low_pc` that have a function symbol of exactly
+  their name (or `DW_AT_linkage_name`) at that address; on Arm, bit 0 of the
+  symbol (Thumb) is ignored. This leaves out functions that the linker removed and
+  copies with other parameters (`f.constprop.0`). Without `DW_AT_low_pc` a
+  function is taken if no other DIE of the name has one and there is a global
+  symbol: gcc `-O2` merges equal functions and describes only one with an
+  address. Without a symbol table, functions in allocated sections are kept.
+  `DW_CC_nocall`, `DW_AT_noreturn` and `DW_TAG_unspecified_parameters` are
+  obstacles to calling a function; it is listed with the first that applies.
 - **Enums:** underlying size from `DW_AT_byte_size`, signedness from the
   `DW_AT_type` base type or a negative enumerator. ElfTools reads
   `DW_FORM_dataN` as unsigned: when the enum is signed, a value beyond its
@@ -505,7 +515,7 @@ firmware (D13). Concept: `docs/rpc.md`.
 - [x] 8.0 Concept and prototype (`tools/prototype/rpc/`).
 - [x] 8.1 Server for the firmware: `runtimes/c/` with the Cortex-M port,
   examples for a main loop and a thread.
-- [ ] 8.2 Model: functions with parameters, result and the reason why one cannot
+- [x] 8.2 Model: functions with parameters, result and the reason why one cannot
   be called; expected files.
 - [ ] 8.3 Placement of arguments (AAPCS with and without VFP registers), tested
   against placements written by the prototype.
@@ -633,6 +643,9 @@ firmware (D13). Concept: `docs/rpc.md`.
   and a FreeRTOS task; tested by `tools/prototype/rpc/test_rpc.py`. gcc for
   bare-metal Arm has no attribute `retain`, so `DWARFLINK_RPC_KEEP` puts a
   pointer into a section that the server refers to.
+- 2026-12-22 – 8.2 – `FirmwareUnit.Subprograms` has the functions with parameters,
+  result and obstacle (rule in section 6), off by default, so that generated code
+  does not get the types that only functions use. New test firmware `Functions/`.
 - 2026-12-22 – 3.2 – `Projector` turns the model into the view model
   (`FirmwareView`): names, types, groups, symbols and files. Section 4 now has
   the rules for equal names. Decided the open question about unions: their

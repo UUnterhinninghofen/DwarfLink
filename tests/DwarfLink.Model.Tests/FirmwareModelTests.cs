@@ -55,6 +55,22 @@ public sealed class FirmwareModelTests
         Assert.Equal(2, model.Types.Count(type => type.Name == "Local"));
     }
 
+    /// <summary>Functions and the types that only they use are read on request.</summary>
+    [Fact]
+    public void FunctionsAreOptional()
+    {
+        FirmwareModel without = TestFirmware.Load("functions_cm4_dwarf5");
+        FirmwareModel with = TestFirmware.Load("functions_cm4_dwarf5", new ModelOptions { IncludeFunctions = true });
+
+        Assert.All(without.Units, unit => Assert.Empty(unit.Subprograms));
+        Assert.DoesNotContain(without.Types, type => type.Name == "Record_t");
+        FirmwareFunction scale = with.Units.SelectMany(unit => unit.Subprograms).Single(function => function.Name == "scale");
+        Assert.Same(with.GetVariable("pid").Type, scale.ResultType);
+        Assert.Same(scale.ResultType, scale.Parameters[0].Type);
+        Assert.Contains(with.Types, type => type.Name == "Record_t");
+        Assert.DoesNotContain(with.Units.SelectMany(unit => unit.Subprograms), function => function.Name == "removed");
+    }
+
     /// <summary>The model states byte order and address size of the target.</summary>
     /// <param name="name">The name of the ELF file.</param>
     /// <param name="isLittleEndian">The expected byte order.</param>

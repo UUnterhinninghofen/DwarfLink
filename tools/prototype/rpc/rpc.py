@@ -1,9 +1,8 @@
-"""Prototype of the PC side of the RPC: functions from DWARF, argument placement (AAPCS32), calls. See docs/rpc.md."""
+"""Prototype of the PC side of the RPC: argument placement (AAPCS32), calls. See docs/rpc.md."""
 import os, struct, sys, time
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
-from model import Builder, ELFFile, attr, owner, uleb
+from model import Builder, ELFFile
 
-NOCALL = 3   # DW_CC_nocall: the compiler changed the calling convention
 REGISTER_BYTES = 16   # r0-r3
 IDLE, RUNNING, DONE, REJECTED = range(4)
 
@@ -14,52 +13,6 @@ class RpcError(Exception):
 
 def align(value, alignment):
     return (value + alignment - 1) // alignment * alignment
-
-
-# ---- Model: functions ------------------------------------------------------------------------------------------------
-
-def functions(builder, elf):
-    """The functions of the image by unit. 'problem' says why a function cannot be called."""
-    table = elf.get_section_by_name('.symtab')
-    symbols = {(s.name, s['st_value'] & ~1) for s in table.iter_symbols() if s['st_info']['type'] == 'STT_FUNC'}
-    global_symbols = {s.name: s['st_value'] & ~1 for s in table.iter_symbols()
-                      if s['st_info']['type'] == 'STT_FUNC' and s['st_info']['bind'] != 'STB_LOCAL'}
-    result = []
-    for cu in builder.dwarf.iter_CUs():
-        dies = [d for d in all_dies(cu.get_top_DIE()) if 'DW_AT_declaration' not in d.attributes]
-        described = {builder.name_of(d) for d in dies if 'DW_AT_low_pc' in d.attributes}
-        for die in dies:
-            name, address = builder.name_of(die), attr(die, 'DW_AT_low_pc')
-            linkage = owner(die, 'DW_AT_linkage_name')
-            linkage = attr(linkage, 'DW_AT_linkage_name').decode() if linkage else name
-            if address is None:
-                # Inlined everywhere; or gcc -O2 merged it with an equal function (-fipa-icf), then it has a symbol only.
-                if name in described or linkage not in global_symbols:
-                    continue
-                address = global_symbols[linkage]
-            if (linkage, address) not in symbols:
-                continue   # removed by the linker, or a changed copy such as 'f.constprop.0'
-            flag = lambda n: bool(owner(die, n) and attr(owner(die, n), n))
-            problem = None
-            if attr(die, 'DW_AT_calling_convention') == NOCALL:
-                problem = 'calling convention changed by the compiler'
-            elif flag('DW_AT_noreturn'):
-                problem = 'does not return'
-            elif any(c.tag == 'DW_TAG_unspecified_parameters' for c in die.iter_children()):
-                problem = 'variable arguments'
-            parameters = [{'name': builder.name_of(c), 'type': builder.resolve_type_of(c, None)[0]}
-                          for c in die.iter_children() if c.tag == 'DW_TAG_formal_parameter']
-            result.append({'name': name, 'linkage': linkage, 'address': address, 'external': flag('DW_AT_external'), 'problem': problem,
-                           'parameters': parameters, 'result': builder.resolve_type_of(die, None)[0], 'die': die})
-    return result
-
-
-def all_dies(die):
-    for child in die.iter_children():
-        if child.tag == 'DW_TAG_subprogram':
-            yield child
-        elif child.tag in ('DW_TAG_namespace', 'DW_TAG_class_type', 'DW_TAG_structure_type'):
-            yield from all_dies(child)
 
 
 # ---- Calling convention ----------------------------------------------------------------------------------------------
@@ -216,8 +169,9 @@ class Client:
         self.memory = memory
         self.builder = Builder(elf)
         self.builder.run()
+        self.subprograms = [f for u in self.builder.units for f in u['subprograms']]
         self.functions = {}
-        for f in functions(self.builder, elf):
+        for f in self.subprograms:
             self.functions.setdefault(f['name'], f)
         self.variables = {v['name']: v for u in self.builder.units for v in u['variables']}
         v = self.variables[server]
@@ -233,8 +187,8 @@ class Client:
         return lambda *arguments: self.call(f, arguments)
 
     def call(self, function, arguments, address=None, timeout=1.0):
-        if function['problem']:
-            raise RpcError('%s: %s' % (function['name'], function['problem']))
+        if function['obstacle']:
+            raise RpcError('%s: %s' % (function['name'], function['obstacle']))
         if len(arguments) != len(function['parameters']):
             raise RpcError('%s takes %d arguments' % (function['name'], len(function['parameters'])))
         layout = place(function, self.vfp)

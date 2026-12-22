@@ -26,6 +26,7 @@ internal static class ModelJson
                     ["name"] = function.Name,
                     ["variables"] = WriteAll(function.StaticLocals, WriteVariable),
                 }),
+                ["subprograms"] = WriteAll(unit.Subprograms, WriteFunction),
             }),
             ["types"] = WriteAll(model.Types, type => new JsonObject
             {
@@ -59,6 +60,33 @@ internal static class ModelJson
             ["spelling"] = variable.TypeName,
             ["declared"] = WriteLocation(variable.Location),
             ["type"] = WriteType(variable.Type, []),
+        };
+    }
+
+    private static JsonObject WriteFunction(FirmwareFunction function)
+    {
+        return new JsonObject
+        {
+            ["name"] = function.Name,
+            ["linkage"] = function.LinkageName,
+            ["address"] = function.Address,
+            ["external"] = function.IsExternal,
+            ["obstacle"] = function.Obstacle switch
+            {
+                CallObstacle.None => null,
+                CallObstacle.ChangedConvention => "convention",
+                CallObstacle.NoReturn => "no_return",
+                _ => "variable_arguments",
+            },
+            ["declared"] = WriteLocation(function.Location),
+            ["parameters"] = WriteAll(function.Parameters, parameter => new JsonObject
+            {
+                ["name"] = parameter.Name,
+                ["type"] = WriteType(parameter.Type, []),
+                ["spelling"] = parameter.TypeName,
+            }),
+            ["result"] = WriteType(function.ResultType, []),
+            ["spelling"] = function.ResultTypeName,
         };
     }
 

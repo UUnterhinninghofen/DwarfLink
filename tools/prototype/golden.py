@@ -31,7 +31,9 @@ with open(sys.argv[1], 'rb') as elf:
     b.run()
 # Unit and declaration paths are relative to the compilation directory.
 out = {'units': [{'path': u['path'], 'variables': variables(u['variables']),
-                  'functions': [{'name': n, 'variables': variables(vs)} for n, vs in u['functions'].items()]} for u in b.units],
+                  'functions': [{'name': n, 'variables': variables(vs)} for n, vs in u['functions'].items()],
+                  'subprograms': [dict(f, result=plain(f['result'], frozenset()), parameters=[dict(p, type=plain(p['type'], frozenset())) for p in f['parameters']])
+                                  for f in u['subprograms']]} for u in b.units],
        'types': [{'kind': t['kind'], 'name': t['name'], 'size': t['size'], 'declared': t['declared']} for t in b.named_types()],
        'removed': b.removed}
 with open(sys.argv[2], 'w', newline='\n') as f:

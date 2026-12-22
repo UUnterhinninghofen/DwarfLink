@@ -16,4 +16,7 @@ public sealed class FirmwareUnit
 
     /// <summary>The functions with static locals; empty if static locals are not included.</summary>
     public required IReadOnlyList<FunctionScope> Functions { get; init; }
+
+    /// <summary>The functions that have code in the image; empty if functions are not included.</summary>
+    public IReadOnlyList<FirmwareFunction> Subprograms { get; init; } = [];
 }

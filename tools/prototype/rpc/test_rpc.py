@@ -4,9 +4,11 @@ import os, random, struct, subprocess, sys, tempfile, traceback
 from concurrent.futures import ProcessPoolExecutor
 from unicorn.arm_const import *
 from emulator import Target
-from rpc import Client, Data, ELFFile, RpcError, attr, decode, encode, functions, size_of
+from rpc import Client, Data, RpcError, decode, encode, size_of
+from model import attr
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+FIRMWARE = os.path.normpath(os.path.join(HERE, '..', '..', '..', 'testfirmware', 'Functions'))
 SERVER = os.path.normpath(os.path.join(HERE, '..', '..', '..', 'runtimes', 'c'))
 CPUS = {
     'm4-hard': (['-mcpu=cortex-m4', '-mfpu=fpv4-sp-d16', '-mfloat-abi=hard'], UC_CPU_ARM_CORTEX_M4),
@@ -29,7 +31,7 @@ def build(folder, compiler, level, cpu, source, extra=(), gc=False):
         subprocess.run([*driver, *flags, *language, '-c', s, '-o', o], check=True)
         objects.append(o)
     elf = os.path.join(folder, 'firmware.elf')
-    subprocess.run(['arm-none-eabi-gcc', *CPUS[cpu][0], '-mthumb', '-nostartfiles', '-Wl,-T,' + os.path.join(HERE, 'link.ld'),
+    subprocess.run(['arm-none-eabi-gcc', *CPUS[cpu][0], '-mthumb', '-nostartfiles', '-Wl,-T,' + os.path.join(FIRMWARE, 'link.ld'),
                     '-Wl,--no-warn-rwx-segments', *(['-Wl,--gc-sections'] if gc else []), *objects, '-lc', '-lgcc', '-lnosys', '-o', elf], check=True, stderr=subprocess.PIPE)
     return elf
 
@@ -53,6 +55,11 @@ def demo(client, target):
     values = Data([5, -1, 3])
     c.sort(values, 3)
     assert values.value == [-1, 3, 5]
+    block = {'bytes': [100] + [0] * 10 + [50]}
+    assert c.spread(0.5, {'x': 1.0, 'y': 2.0}, 0.25, 10, 20, block, 200) == 383.75
+    assert c.mirror({'x': 1.0, 'y': 2.0}) == {'x': 2.0, 'y': 1.0}
+    assert c.swap({'word': 0x11223344})['word'] == 0x44223311
+    assert c.twice(4) == 8 and c.first_of_two(1) == 10 and c.second_of_two(2) == 17
     c.set_pid(Data({'kp': 9.0, 'ki': 8.0, 'kd': 7.0}))
     pid = c.variables['pid']
     assert decode(pid['type'], target.read(pid['address'], 12)) == {'kp': 9.0, 'ki': 8.0, 'kd': 7.0}
@@ -62,14 +69,14 @@ def demo(client, target):
         c.print(0, 0)
         assert False
     except RpcError as e:
-        assert 'variable arguments' in str(e)
+        assert 'variable_arguments' in str(e)
     try:
         c.sum(Data([1] * 300), 300)
         assert False
     except RpcError as e:
         assert 'the buffer has 512' in str(e)
     # A function that does not return is reported, and further calls are refused.
-    hang = dict(c.functions['hang'], problem=None)
+    hang = dict(c.functions['hang'], obstacle=None)
     for text in ('has not returned', 'previous call'):
         try:
             c.call(hang, [], timeout=0.1)
@@ -81,7 +88,7 @@ def demo(client, target):
 def demo_cpp(client, target):
     c = client
     word = lambda a: struct.unpack('<I', target.read(a, 4))[0]
-    by_linkage = {f['linkage']: f for f in client.all}
+    by_linkage = {f['linkage']: f for f in client.subprograms}
     square = c.variables['square']['address']
     get_id = next(f for n, f in by_linkage.items() if 'get_id' in n)
     assert c.call(get_id, [square]) == 7
@@ -136,7 +143,7 @@ def random_source(rng, count):
             out.append('%s result_%d;' % (r, i))
         out.append('%s f%d(%s) { %s %s }' % (r, i, ', '.join('%s p%d' % (t, k) for k, t in enumerate(types)) or 'void',
                    ' '.join('seen_%d_%d = p%d;' % (i, k, k) for k in range(len(types))), 'return result_%d;' % i if r != 'void' else ''))
-    with open(os.path.join(HERE, 'demo.c')) as f:
+    with open(os.path.join(FIRMWARE, 'functions.c')) as f:
         main = f.read()
     return '\n'.join(out) + '\nint main(void) { for (;;) dwarflink_rpc_poll(&rpc); }\n' + main[main.index('__attribute__((naked))'):]
 
@@ -198,7 +205,7 @@ def run(job):
                 with open(source, 'w') as f:
                     f.write(random_source(random.Random(seed), count))
             else:
-                source = os.path.join(HERE, 'demo.cpp' if kind == 'c++' else 'demo.c')
+                source = os.path.join(HERE, 'demo.cpp') if kind == 'c++' else os.path.join(FIRMWARE, 'functions.c')
             path = build(folder, compiler, level, cpu, source, ['-DDWARFLINK_RPC_BUFFER_SIZE=4096'] if kind == 'random' else [], gc=kind == 'c')
             target = Target(path, CPUS[cpu][1])
             target.run(5000)
@@ -206,8 +213,6 @@ def run(job):
             if kind == 'random':
                 fuzz(client, target, random.Random(seed), count)
             elif kind == 'c++':
-                with open(path, 'rb') as f:
-                    client.all = functions(client.builder, ELFFile(f))
                 client.slots = vtable_slots(client)
                 demo_cpp(client, target)
             else:

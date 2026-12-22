@@ -1335,6 +1335,50 @@
       }
      ]
     }
+   ],
+   "subprograms": [
+    {
+     "name": "_start",
+     "linkage": "_start",
+     "address": 4198520,
+     "external": true,
+     "obstacle": null,
+     "declared": "Application/main.c:24",
+     "parameters": [],
+     "result": {
+      "kind": "void"
+     },
+     "spelling": "void"
+    },
+    {
+     "name": "main",
+     "linkage": "main",
+     "address": 4198426,
+     "external": true,
+     "obstacle": null,
+     "declared": "Application/main.c:18",
+     "parameters": [],
+     "result": {
+      "kind": "base",
+      "name": "int",
+      "encoding": "signed",
+      "size": 4
+     },
+     "spelling": "int"
+    },
+    {
+     "name": "cb",
+     "linkage": "cb",
+     "address": 4198400,
+     "external": true,
+     "obstacle": null,
+     "declared": "Application/main.c:17",
+     "parameters": [],
+     "result": {
+      "kind": "void"
+     },
+     "spelling": "void"
+    }
    ]
   },
   {
@@ -1970,7 +2014,8 @@
      }
     }
    ],
-   "functions": []
+   "functions": [],
+   "subprograms": []
   },
   {
    "path": "Drivers/hal.c",
@@ -1990,7 +2035,8 @@
      }
     }
    ],
-   "functions": []
+   "functions": [],
+   "subprograms": []
   }
  ],
  "types": [

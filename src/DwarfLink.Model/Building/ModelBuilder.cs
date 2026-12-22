@@ -12,6 +12,7 @@ internal sealed class ModelBuilder
     private readonly SourceLocationReader locations = new SourceLocationReader();
     private readonly TypeBuilder types;
     private readonly RemovedVariableFilter filter;
+    private readonly FunctionReader functionReader;
     private readonly List<string> removedVariables = new List<string>();
 
     // The variables of the current unit, to read each only once.
@@ -26,6 +27,7 @@ internal sealed class ModelBuilder
         this.options = options;
         types = new TypeBuilder(elf.IsLittleEndian, locations);
         filter = new RemovedVariableFilter(elf);
+        functionReader = new FunctionReader(elf, types, locations);
     }
 
     /// <summary>Reads all units.</summary>
@@ -76,6 +78,7 @@ internal sealed class ModelBuilder
             File = SourceLocationReader.GetUnitFile(unit),
             Variables = variables,
             Functions = functions,
+            Subprograms = options.IncludeFunctions ? functionReader.Read(unit) : [],
         };
     }
 
@@ -165,7 +168,19 @@ internal sealed class ModelBuilder
             functions.Add(new FunctionScope { Name = function.Name, StaticLocals = Merge(function.StaticLocals, merger) });
         }
 
-        return new FirmwareUnit { File = unit.File, Variables = Merge(unit.Variables, merger), Functions = functions };
+        List<FirmwareFunction> subprograms = new List<FirmwareFunction>();
+        foreach (FirmwareFunction function in unit.Subprograms)
+        {
+            List<FunctionParameter> parameters = new List<FunctionParameter>();
+            foreach (FunctionParameter parameter in function.Parameters)
+            {
+                parameters.Add(parameter with { Type = merger.GetMerged(parameter.Type) });
+            }
+
+            subprograms.Add(function with { Parameters = parameters, ResultType = merger.GetMerged(function.ResultType) });
+        }
+
+        return new FirmwareUnit { File = unit.File, Variables = Merge(unit.Variables, merger), Functions = functions, Subprograms = subprograms };
     }
 
     private static List<Variable> Merge(IReadOnlyList<Variable> variables, TypeMerger merger)
@@ -195,6 +210,18 @@ internal sealed class ModelBuilder
                 foreach (Variable variable in function.StaticLocals)
                 {
                     CollectNamedTypes(variable.Type, visited, namedTypes);
+                }
+            }
+        }
+
+        foreach (FirmwareUnit unit in units)
+        {
+            foreach (FirmwareFunction function in unit.Subprograms)
+            {
+                CollectNamedTypes(function.ResultType, visited, namedTypes);
+                foreach (FunctionParameter parameter in function.Parameters)
+                {
+                    CollectNamedTypes(parameter.Type, visited, namedTypes);
                 }
             }
         }

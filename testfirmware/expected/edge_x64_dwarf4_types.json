@@ -676,6 +676,48 @@
       }
      ]
     }
+   ],
+   "subprograms": [
+    {
+     "name": "_start",
+     "linkage": "_start",
+     "address": 4198496,
+     "external": true,
+     "obstacle": null,
+     "declared": "EdgeCases/first.c:33",
+     "parameters": [],
+     "result": {
+      "kind": "void"
+     },
+     "spelling": "void"
+    },
+    {
+     "name": "use",
+     "linkage": "use",
+     "address": 4198400,
+     "external": true,
+     "obstacle": null,
+     "declared": "EdgeCases/first.c:27",
+     "parameters": [
+      {
+       "name": "n",
+       "type": {
+        "kind": "base",
+        "name": "int",
+        "encoding": "signed",
+        "size": 4
+       },
+       "spelling": "int"
+      }
+     ],
+     "result": {
+      "kind": "base",
+      "name": "int",
+      "encoding": "signed",
+      "size": 4
+     },
+     "spelling": "int"
+    }
    ]
   },
   {
@@ -913,7 +955,36 @@
      }
     }
    ],
-   "functions": []
+   "functions": [],
+   "subprograms": [
+    {
+     "name": "second",
+     "linkage": "second",
+     "address": 4198528,
+     "external": true,
+     "obstacle": null,
+     "declared": "EdgeCases/second.c:6",
+     "parameters": [
+      {
+       "name": "n",
+       "type": {
+        "kind": "base",
+        "name": "int",
+        "encoding": "signed",
+        "size": 4
+       },
+       "spelling": "int"
+      }
+     ],
+     "result": {
+      "kind": "base",
+      "name": "int",
+      "encoding": "signed",
+      "size": 4
+     },
+     "spelling": "int"
+    }
+   ]
   }
  ],
  "types": [

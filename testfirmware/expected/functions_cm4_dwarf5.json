@@ -1,0 +1,2383 @@
+{
+ "units": [
+  {
+   "path": "Functions/functions.c",
+   "variables": [
+    {
+     "name": "rpc",
+     "address": 536870928,
+     "const": false,
+     "external": true,
+     "spelling": "dwarflink_rpc_server_t",
+     "declared": "Functions/functions.c:12",
+     "type": {
+      "kind": "struct",
+      "name": "dwarflink_rpc_server_t",
+      "size": 616,
+      "declaration": false,
+      "declared": "../runtimes/c/dwarflink_rpc.h:65",
+      "members": [
+       {
+        "name": "magic",
+        "offset": 0,
+        "const": false,
+        "spelling": "uint32_t",
+        "declared": "../runtimes/c/dwarflink_rpc.h:66",
+        "type": {
+         "kind": "base",
+         "name": "long unsigned int",
+         "encoding": "unsigned",
+         "size": 4
+        }
+       },
+       {
+        "name": "buffer_size",
+        "offset": 4,
+        "const": false,
+        "spelling": "uint16_t",
+        "declared": "../runtimes/c/dwarflink_rpc.h:67",
+        "type": {
+         "kind": "base",
+         "name": "short unsigned int",
+         "encoding": "unsigned",
+         "size": 2
+        }
+       },
+       {
+        "name": "version",
+        "offset": 6,
+        "const": false,
+        "spelling": "uint8_t",
+        "declared": "../runtimes/c/dwarflink_rpc.h:68",
+        "type": {
+         "kind": "base",
+         "name": "unsigned char",
+         "encoding": "unsigned_char",
+         "size": 1
+        }
+       },
+       {
+        "name": "abi",
+        "offset": 7,
+        "const": false,
+        "spelling": "uint8_t",
+        "declared": "../runtimes/c/dwarflink_rpc.h:69",
+        "type": {
+         "kind": "base",
+         "name": "unsigned char",
+         "encoding": "unsigned_char",
+         "size": 1
+        }
+       },
+       {
+        "name": "request",
+        "offset": 8,
+        "const": false,
+        "spelling": "volatile uint8_t",
+        "declared": "../runtimes/c/dwarflink_rpc.h:70",
+        "type": {
+         "kind": "base",
+         "name": "unsigned char",
+         "encoding": "unsigned_char",
+         "size": 1
+        }
+       },
+       {
+        "name": "response",
+        "offset": 9,
+        "const": false,
+        "spelling": "volatile uint8_t",
+        "declared": "../runtimes/c/dwarflink_rpc.h:71",
+        "type": {
+         "kind": "base",
+         "name": "unsigned char",
+         "encoding": "unsigned_char",
+         "size": 1
+        }
+       },
+       {
+        "name": "status",
+        "offset": 10,
+        "const": false,
+        "spelling": "volatile uint8_t",
+        "declared": "../runtimes/c/dwarflink_rpc.h:72",
+        "type": {
+         "kind": "base",
+         "name": "unsigned char",
+         "encoding": "unsigned_char",
+         "size": 1
+        }
+       },
+       {
+        "name": "reserved",
+        "offset": 11,
+        "const": false,
+        "spelling": "uint8_t",
+        "declared": "../runtimes/c/dwarflink_rpc.h:73",
+        "type": {
+         "kind": "base",
+         "name": "unsigned char",
+         "encoding": "unsigned_char",
+         "size": 1
+        }
+       },
+       {
+        "name": "function",
+        "offset": 12,
+        "const": false,
+        "spelling": "uint32_t",
+        "declared": "../runtimes/c/dwarflink_rpc.h:74",
+        "type": {
+         "kind": "base",
+         "name": "long unsigned int",
+         "encoding": "unsigned",
+         "size": 4
+        }
+       },
+       {
+        "name": "stack_size",
+        "offset": 16,
+        "const": false,
+        "spelling": "uint32_t",
+        "declared": "../runtimes/c/dwarflink_rpc.h:75",
+        "type": {
+         "kind": "base",
+         "name": "long unsigned int",
+         "encoding": "unsigned",
+         "size": 4
+        }
+       },
+       {
+        "name": "reserved2",
+        "offset": 20,
+        "const": false,
+        "spelling": "uint32_t",
+        "declared": "../runtimes/c/dwarflink_rpc.h:76",
+        "type": {
+         "kind": "base",
+         "name": "long unsigned int",
+         "encoding": "unsigned",
+         "size": 4
+        }
+       },
+       {
+        "name": "registers",
+        "offset": 24,
+        "const": false,
+        "spelling": "uint32_t[20]",
+        "declared": "../runtimes/c/dwarflink_rpc.h:77",
+        "type": {
+         "kind": "array",
+         "dims": [
+          20
+         ],
+         "element": {
+          "kind": "base",
+          "name": "long unsigned int",
+          "encoding": "unsigned",
+          "size": 4
+         }
+        }
+       },
+       {
+        "name": "buffer",
+        "offset": 104,
+        "const": false,
+        "spelling": "uint8_t[512]",
+        "declared": "../runtimes/c/dwarflink_rpc.h:78",
+        "type": {
+         "kind": "array",
+         "dims": [
+          512
+         ],
+         "element": {
+          "kind": "base",
+          "name": "unsigned char",
+          "encoding": "unsigned_char",
+          "size": 1
+         }
+        }
+       }
+      ]
+     }
+    },
+    {
+     "name": "pid",
+     "address": 536870912,
+     "const": false,
+     "external": true,
+     "spelling": "Pid_t",
+     "declared": "Functions/functions.c:13",
+     "type": {
+      "kind": "struct",
+      "name": "Pid_t",
+      "size": 12,
+      "declaration": false,
+      "declared": "Functions/functions.c:6",
+      "members": [
+       {
+        "name": "kp",
+        "offset": 0,
+        "const": false,
+        "spelling": "float",
+        "declared": "Functions/functions.c:6",
+        "type": {
+         "kind": "base",
+         "name": "float",
+         "encoding": "float",
+         "size": 4
+        }
+       },
+       {
+        "name": "ki",
+        "offset": 4,
+        "const": false,
+        "spelling": "float",
+        "declared": "Functions/functions.c:6",
+        "type": {
+         "kind": "base",
+         "name": "float",
+         "encoding": "float",
+         "size": 4
+        }
+       },
+       {
+        "name": "kd",
+        "offset": 8,
+        "const": false,
+        "spelling": "float",
+        "declared": "Functions/functions.c:6",
+        "type": {
+         "kind": "base",
+         "name": "float",
+         "encoding": "float",
+         "size": 4
+        }
+       }
+      ]
+     }
+    },
+    {
+     "name": "calls",
+     "address": 536871548,
+     "const": false,
+     "external": true,
+     "spelling": "int32_t",
+     "declared": "Functions/functions.c:14",
+     "type": {
+      "kind": "base",
+      "name": "long int",
+      "encoding": "signed",
+      "size": 4
+     }
+    },
+    {
+     "name": "idle",
+     "address": 536871544,
+     "const": false,
+     "external": true,
+     "spelling": "volatile uint32_t",
+     "declared": "Functions/functions.c:15",
+     "type": {
+      "kind": "base",
+      "name": "long unsigned int",
+      "encoding": "unsigned",
+      "size": 4
+     }
+    },
+    {
+     "name": "dwarflink_rpc_keep_add",
+     "address": 134220696,
+     "const": true,
+     "external": false,
+     "spelling": "void (*const)(void)",
+     "declared": "Functions/functions.c:60",
+     "type": {
+      "kind": "pointer",
+      "size": 4,
+      "const": false,
+      "target": {
+       "kind": "function"
+      }
+     }
+    },
+    {
+     "name": "dwarflink_rpc_keep_count",
+     "address": 134220692,
+     "const": true,
+     "external": false,
+     "spelling": "void (*const)(void)",
+     "declared": "Functions/functions.c:61",
+     "type": {
+      "kind": "pointer",
+      "size": 4,
+      "const": false,
+      "target": {
+       "kind": "function"
+      }
+     }
+    },
+    {
+     "name": "dwarflink_rpc_keep_negate",
+     "address": 134220688,
+     "const": true,
+     "external": false,
+     "spelling": "void (*const)(void)",
+     "declared": "Functions/functions.c:62",
+     "type": {
+      "kind": "pointer",
+      "size": 4,
+      "const": false,
+      "target": {
+       "kind": "function"
+      }
+     }
+    },
+    {
+     "name": "dwarflink_rpc_keep_is_running",
+     "address": 134220684,
+     "const": true,
+     "external": false,
+     "spelling": "void (*const)(void)",
+     "declared": "Functions/functions.c:63",
+     "type": {
+      "kind": "pointer",
+      "size": 4,
+      "const": false,
+      "target": {
+       "kind": "function"
+      }
+     }
+    },
+    {
+     "name": "dwarflink_rpc_keep_fail",
+     "address": 134220680,
+     "const": true,
+     "external": false,
+     "spelling": "void (*const)(void)",
+     "declared": "Functions/functions.c:64",
+     "type": {
+      "kind": "pointer",
+      "size": 4,
+      "const": false,
+      "target": {
+       "kind": "function"
+      }
+     }
+    },
+    {
+     "name": "dwarflink_rpc_keep_mix",
+     "address": 134220676,
+     "const": true,
+     "external": false,
+     "spelling": "void (*const)(void)",
+     "declared": "Functions/functions.c:65",
+     "type": {
+      "kind": "pointer",
+      "size": 4,
+      "const": false,
+      "target": {
+       "kind": "function"
+      }
+     }
+    },
+    {
+     "name": "dwarflink_rpc_keep_scale",
+     "address": 134220672,
+     "const": true,
+     "external": false,
+     "spelling": "void (*const)(void)",
+     "declared": "Functions/functions.c:66",
+     "type": {
+      "kind": "pointer",
+      "size": 4,
+      "const": false,
+      "target": {
+       "kind": "function"
+      }
+     }
+    },
+    {
+     "name": "dwarflink_rpc_keep_make_record",
+     "address": 134220668,
+     "const": true,
+     "external": false,
+     "spelling": "void (*const)(void)",
+     "declared": "Functions/functions.c:67",
+     "type": {
+      "kind": "pointer",
+      "size": 4,
+      "const": false,
+      "target": {
+       "kind": "function"
+      }
+     }
+    },
+    {
+     "name": "dwarflink_rpc_keep_sum",
+     "address": 134220664,
+     "const": true,
+     "external": false,
+     "spelling": "void (*const)(void)",
+     "declared": "Functions/functions.c:68",
+     "type": {
+      "kind": "pointer",
+      "size": 4,
+      "const": false,
+      "target": {
+       "kind": "function"
+      }
+     }
+    },
+    {
+     "name": "dwarflink_rpc_keep_sort",
+     "address": 134220660,
+     "const": true,
+     "external": false,
+     "spelling": "void (*const)(void)",
+     "declared": "Functions/functions.c:69",
+     "type": {
+      "kind": "pointer",
+      "size": 4,
+      "const": false,
+      "target": {
+       "kind": "function"
+      }
+     }
+    },
+    {
+     "name": "dwarflink_rpc_keep_set_pid",
+     "address": 134220656,
+     "const": true,
+     "external": false,
+     "spelling": "void (*const)(void)",
+     "declared": "Functions/functions.c:70",
+     "type": {
+      "kind": "pointer",
+      "size": 4,
+      "const": false,
+      "target": {
+       "kind": "function"
+      }
+     }
+    },
+    {
+     "name": "dwarflink_rpc_keep_kp_of",
+     "address": 134220652,
+     "const": true,
+     "external": false,
+     "spelling": "void (*const)(void)",
+     "declared": "Functions/functions.c:71",
+     "type": {
+      "kind": "pointer",
+      "size": 4,
+      "const": false,
+      "target": {
+       "kind": "function"
+      }
+     }
+    },
+    {
+     "name": "dwarflink_rpc_keep_apply",
+     "address": 134220648,
+     "const": true,
+     "external": false,
+     "spelling": "void (*const)(void)",
+     "declared": "Functions/functions.c:72",
+     "type": {
+      "kind": "pointer",
+      "size": 4,
+      "const": false,
+      "target": {
+       "kind": "function"
+      }
+     }
+    },
+    {
+     "name": "dwarflink_rpc_keep_print",
+     "address": 134220644,
+     "const": true,
+     "external": false,
+     "spelling": "void (*const)(void)",
+     "declared": "Functions/functions.c:73",
+     "type": {
+      "kind": "pointer",
+      "size": 4,
+      "const": false,
+      "target": {
+       "kind": "function"
+      }
+     }
+    },
+    {
+     "name": "dwarflink_rpc_keep_spread",
+     "address": 134220640,
+     "const": true,
+     "external": false,
+     "spelling": "void (*const)(void)",
+     "declared": "Functions/functions.c:74",
+     "type": {
+      "kind": "pointer",
+      "size": 4,
+      "const": false,
+      "target": {
+       "kind": "function"
+      }
+     }
+    },
+    {
+     "name": "dwarflink_rpc_keep_swap",
+     "address": 134220636,
+     "const": true,
+     "external": false,
+     "spelling": "void (*const)(void)",
+     "declared": "Functions/functions.c:75",
+     "type": {
+      "kind": "pointer",
+      "size": 4,
+      "const": false,
+      "target": {
+       "kind": "function"
+      }
+     }
+    },
+    {
+     "name": "dwarflink_rpc_keep_mirror",
+     "address": 134220632,
+     "const": true,
+     "external": false,
+     "spelling": "void (*const)(void)",
+     "declared": "Functions/functions.c:76",
+     "type": {
+      "kind": "pointer",
+      "size": 4,
+      "const": false,
+      "target": {
+       "kind": "function"
+      }
+     }
+    },
+    {
+     "name": "dwarflink_rpc_keep_twice",
+     "address": 134220628,
+     "const": true,
+     "external": false,
+     "spelling": "void (*const)(void)",
+     "declared": "Functions/functions.c:77",
+     "type": {
+      "kind": "pointer",
+      "size": 4,
+      "const": false,
+      "target": {
+       "kind": "function"
+      }
+     }
+    },
+    {
+     "name": "dwarflink_rpc_keep_first_of_two",
+     "address": 134220624,
+     "const": true,
+     "external": false,
+     "spelling": "void (*const)(void)",
+     "declared": "Functions/functions.c:78",
+     "type": {
+      "kind": "pointer",
+      "size": 4,
+      "const": false,
+      "target": {
+       "kind": "function"
+      }
+     }
+    },
+    {
+     "name": "dwarflink_rpc_keep_second_of_two",
+     "address": 134220620,
+     "const": true,
+     "external": false,
+     "spelling": "void (*const)(void)",
+     "declared": "Functions/functions.c:79",
+     "type": {
+      "kind": "pointer",
+      "size": 4,
+      "const": false,
+      "target": {
+       "kind": "function"
+      }
+     }
+    },
+    {
+     "name": "dwarflink_rpc_keep_halt",
+     "address": 134220616,
+     "const": true,
+     "external": false,
+     "spelling": "void (*const)(void)",
+     "declared": "Functions/functions.c:80",
+     "type": {
+      "kind": "pointer",
+      "size": 4,
+      "const": false,
+      "target": {
+       "kind": "function"
+      }
+     }
+    },
+    {
+     "name": "dwarflink_rpc_keep_hang",
+     "address": 134220612,
+     "const": true,
+     "external": false,
+     "spelling": "void (*const)(void)",
+     "declared": "Functions/functions.c:81",
+     "type": {
+      "kind": "pointer",
+      "size": 4,
+      "const": false,
+      "target": {
+       "kind": "function"
+      }
+     }
+    },
+    {
+     "name": "dwarflink_rpc_keep_nested",
+     "address": 134220608,
+     "const": true,
+     "external": false,
+     "spelling": "void (*const)(void)",
+     "declared": "Functions/functions.c:82",
+     "type": {
+      "kind": "pointer",
+      "size": 4,
+      "const": false,
+      "target": {
+       "kind": "function"
+      }
+     }
+    }
+   ],
+   "functions": [],
+   "subprograms": [
+    {
+     "name": "_start",
+     "linkage": "_start",
+     "address": 134218412,
+     "external": true,
+     "obstacle": null,
+     "declared": "Functions/functions.c:89",
+     "parameters": [],
+     "result": {
+      "kind": "void"
+     },
+     "spelling": "void"
+    },
+    {
+     "name": "main",
+     "linkage": "main",
+     "address": 134218384,
+     "external": true,
+     "obstacle": null,
+     "declared": "Functions/functions.c:84",
+     "parameters": [],
+     "result": {
+      "kind": "base",
+      "name": "int",
+      "encoding": "signed",
+      "size": 4
+     },
+     "spelling": "int"
+    },
+    {
+     "name": "nested",
+     "linkage": "nested",
+     "address": 134218364,
+     "external": true,
+     "obstacle": null,
+     "declared": "Functions/functions.c:57",
+     "parameters": [],
+     "result": {
+      "kind": "base",
+      "name": "long int",
+      "encoding": "signed",
+      "size": 4
+     },
+     "spelling": "int32_t"
+    },
+    {
+     "name": "hang",
+     "linkage": "hang",
+     "address": 134218348,
+     "external": true,
+     "obstacle": null,
+     "declared": "Functions/functions.c:55",
+     "parameters": [],
+     "result": {
+      "kind": "void"
+     },
+     "spelling": "void"
+    },
+    {
+     "name": "halt",
+     "linkage": "halt",
+     "address": 134218332,
+     "external": true,
+     "obstacle": "no_return",
+     "declared": "Functions/functions.c:54",
+     "parameters": [],
+     "result": {
+      "kind": "void"
+     },
+     "spelling": "void"
+    },
+    {
+     "name": "second_of_two",
+     "linkage": "second_of_two",
+     "address": 134218376,
+     "external": true,
+     "obstacle": null,
+     "declared": "Functions/functions.c:53",
+     "parameters": [
+      {
+       "name": "a",
+       "type": {
+        "kind": "base",
+        "name": "long int",
+        "encoding": "signed",
+        "size": 4
+       },
+       "spelling": "int32_t"
+      }
+     ],
+     "result": {
+      "kind": "base",
+      "name": "long int",
+      "encoding": "signed",
+      "size": 4
+     },
+     "spelling": "int32_t"
+    },
+    {
+     "name": "twice",
+     "linkage": "twice",
+     "address": 134218320,
+     "external": false,
+     "obstacle": null,
+     "declared": "Functions/functions.c:50",
+     "parameters": [
+      {
+       "name": "value",
+       "type": {
+        "kind": "base",
+        "name": "long int",
+        "encoding": "signed",
+        "size": 4
+       },
+       "spelling": "int32_t"
+      }
+     ],
+     "result": {
+      "kind": "base",
+      "name": "long int",
+      "encoding": "signed",
+      "size": 4
+     },
+     "spelling": "int32_t"
+    },
+    {
+     "name": "mirror",
+     "linkage": "mirror",
+     "address": 134218288,
+     "external": true,
+     "obstacle": null,
+     "declared": "Functions/functions.c:49",
+     "parameters": [
+      {
+       "name": "p",
+       "type": {
+        "kind": "struct",
+        "name": "Point_t",
+        "size": 16,
+        "declaration": false,
+        "declared": "Functions/functions.c:8",
+        "members": [
+         {
+          "name": "x",
+          "offset": 0,
+          "const": false,
+          "spelling": "double",
+          "declared": "Functions/functions.c:8",
+          "type": {
+           "kind": "base",
+           "name": "double",
+           "encoding": "float",
+           "size": 8
+          }
+         },
+         {
+          "name": "y",
+          "offset": 8,
+          "const": false,
+          "spelling": "double",
+          "declared": "Functions/functions.c:8",
+          "type": {
+           "kind": "base",
+           "name": "double",
+           "encoding": "float",
+           "size": 8
+          }
+         }
+        ]
+       },
+       "spelling": "Point_t"
+      }
+     ],
+     "result": {
+      "kind": "struct",
+      "name": "Point_t",
+      "size": 16,
+      "declaration": false,
+      "declared": "Functions/functions.c:8",
+      "members": [
+       {
+        "name": "x",
+        "offset": 0,
+        "const": false,
+        "spelling": "double",
+        "declared": "Functions/functions.c:8",
+        "type": {
+         "kind": "base",
+         "name": "double",
+         "encoding": "float",
+         "size": 8
+        }
+       },
+       {
+        "name": "y",
+        "offset": 8,
+        "const": false,
+        "spelling": "double",
+        "declared": "Functions/functions.c:8",
+        "type": {
+         "kind": "base",
+         "name": "double",
+         "encoding": "float",
+         "size": 8
+        }
+       }
+      ]
+     },
+     "spelling": "Point_t"
+    },
+    {
+     "name": "swap",
+     "linkage": "swap",
+     "address": 134218272,
+     "external": true,
+     "obstacle": null,
+     "declared": "Functions/functions.c:48",
+     "parameters": [
+      {
+       "name": "w",
+       "type": {
+        "kind": "union",
+        "name": "Word_t",
+        "size": 4,
+        "declaration": false,
+        "declared": "Functions/functions.c:10",
+        "members": [
+         {
+          "name": "word",
+          "offset": 0,
+          "const": false,
+          "spelling": "uint32_t",
+          "declared": "Functions/functions.c:10",
+          "type": {
+           "kind": "base",
+           "name": "long unsigned int",
+           "encoding": "unsigned",
+           "size": 4
+          }
+         },
+         {
+          "name": "bytes",
+          "offset": 0,
+          "const": false,
+          "spelling": "uint8_t[4]",
+          "declared": "Functions/functions.c:10",
+          "type": {
+           "kind": "array",
+           "dims": [
+            4
+           ],
+           "element": {
+            "kind": "base",
+            "name": "unsigned char",
+            "encoding": "unsigned_char",
+            "size": 1
+           }
+          }
+         }
+        ]
+       },
+       "spelling": "Word_t"
+      }
+     ],
+     "result": {
+      "kind": "union",
+      "name": "Word_t",
+      "size": 4,
+      "declaration": false,
+      "declared": "Functions/functions.c:10",
+      "members": [
+       {
+        "name": "word",
+        "offset": 0,
+        "const": false,
+        "spelling": "uint32_t",
+        "declared": "Functions/functions.c:10",
+        "type": {
+         "kind": "base",
+         "name": "long unsigned int",
+         "encoding": "unsigned",
+         "size": 4
+        }
+       },
+       {
+        "name": "bytes",
+        "offset": 0,
+        "const": false,
+        "spelling": "uint8_t[4]",
+        "declared": "Functions/functions.c:10",
+        "type": {
+         "kind": "array",
+         "dims": [
+          4
+         ],
+         "element": {
+          "kind": "base",
+          "name": "unsigned char",
+          "encoding": "unsigned_char",
+          "size": 1
+         }
+        }
+       }
+      ]
+     },
+     "spelling": "Word_t"
+    },
+    {
+     "name": "spread",
+     "linkage": "spread",
+     "address": 134218064,
+     "external": true,
+     "obstacle": null,
+     "declared": "Functions/functions.c:47",
+     "parameters": [
+      {
+       "name": "a",
+       "type": {
+        "kind": "base",
+        "name": "float",
+        "encoding": "float",
+        "size": 4
+       },
+       "spelling": "float"
+      },
+      {
+       "name": "p",
+       "type": {
+        "kind": "struct",
+        "name": "Point_t",
+        "size": 16,
+        "declaration": false,
+        "declared": "Functions/functions.c:8",
+        "members": [
+         {
+          "name": "x",
+          "offset": 0,
+          "const": false,
+          "spelling": "double",
+          "declared": "Functions/functions.c:8",
+          "type": {
+           "kind": "base",
+           "name": "double",
+           "encoding": "float",
+           "size": 8
+          }
+         },
+         {
+          "name": "y",
+          "offset": 8,
+          "const": false,
+          "spelling": "double",
+          "declared": "Functions/functions.c:8",
+          "type": {
+           "kind": "base",
+           "name": "double",
+           "encoding": "float",
+           "size": 8
+          }
+         }
+        ]
+       },
+       "spelling": "Point_t"
+      },
+      {
+       "name": "b",
+       "type": {
+        "kind": "base",
+        "name": "float",
+        "encoding": "float",
+        "size": 4
+       },
+       "spelling": "float"
+      },
+      {
+       "name": "c",
+       "type": {
+        "kind": "base",
+        "name": "long int",
+        "encoding": "signed",
+        "size": 4
+       },
+       "spelling": "int32_t"
+      },
+      {
+       "name": "d",
+       "type": {
+        "kind": "base",
+        "name": "long int",
+        "encoding": "signed",
+        "size": 4
+       },
+       "spelling": "int32_t"
+      },
+      {
+       "name": "block",
+       "type": {
+        "kind": "struct",
+        "name": "Block_t",
+        "size": 12,
+        "declaration": false,
+        "declared": "Functions/functions.c:9",
+        "members": [
+         {
+          "name": "bytes",
+          "offset": 0,
+          "const": false,
+          "spelling": "uint8_t[12]",
+          "declared": "Functions/functions.c:9",
+          "type": {
+           "kind": "array",
+           "dims": [
+            12
+           ],
+           "element": {
+            "kind": "base",
+            "name": "unsigned char",
+            "encoding": "unsigned_char",
+            "size": 1
+           }
+          }
+         }
+        ]
+       },
+       "spelling": "Block_t"
+      },
+      {
+       "name": "e",
+       "type": {
+        "kind": "base",
+        "name": "unsigned char",
+        "encoding": "unsigned_char",
+        "size": 1
+       },
+       "spelling": "uint8_t"
+      }
+     ],
+     "result": {
+      "kind": "base",
+      "name": "double",
+      "encoding": "float",
+      "size": 8
+     },
+     "spelling": "double"
+    },
+    {
+     "name": "print",
+     "linkage": "print",
+     "address": 134218052,
+     "external": true,
+     "obstacle": "variable_arguments",
+     "declared": "Functions/functions.c:45",
+     "parameters": [
+      {
+       "name": "format",
+       "type": {
+        "kind": "pointer",
+        "size": 4,
+        "const": true,
+        "target": {
+         "kind": "base",
+         "name": "char",
+         "encoding": "unsigned_char",
+         "size": 1
+        }
+       },
+       "spelling": "const char *"
+      }
+     ],
+     "result": {
+      "kind": "base",
+      "name": "long int",
+      "encoding": "signed",
+      "size": 4
+     },
+     "spelling": "int32_t"
+    },
+    {
+     "name": "apply",
+     "linkage": "apply",
+     "address": 134218040,
+     "external": true,
+     "obstacle": null,
+     "declared": "Functions/functions.c:44",
+     "parameters": [
+      {
+       "name": "f",
+       "type": {
+        "kind": "pointer",
+        "size": 4,
+        "const": false,
+        "target": {
+         "kind": "function"
+        }
+       },
+       "spelling": "int32_t (*)(int32_t, int32_t)"
+      },
+      {
+       "name": "a",
+       "type": {
+        "kind": "base",
+        "name": "long int",
+        "encoding": "signed",
+        "size": 4
+       },
+       "spelling": "int32_t"
+      },
+      {
+       "name": "b",
+       "type": {
+        "kind": "base",
+        "name": "long int",
+        "encoding": "signed",
+        "size": 4
+       },
+       "spelling": "int32_t"
+      }
+     ],
+     "result": {
+      "kind": "base",
+      "name": "long int",
+      "encoding": "signed",
+      "size": 4
+     },
+     "spelling": "int32_t"
+    },
+    {
+     "name": "kp_of",
+     "linkage": "kp_of",
+     "address": 134218036,
+     "external": true,
+     "obstacle": null,
+     "declared": "Functions/functions.c:43",
+     "parameters": [
+      {
+       "name": "p",
+       "type": {
+        "kind": "pointer",
+        "size": 4,
+        "const": false,
+        "target": {
+         "kind": "struct",
+         "name": "Pid_t",
+         "size": 12,
+         "declaration": false,
+         "declared": "Functions/functions.c:6",
+         "members": [
+          {
+           "name": "kp",
+           "offset": 0,
+           "const": false,
+           "spelling": "float",
+           "declared": "Functions/functions.c:6",
+           "type": {
+            "kind": "base",
+            "name": "float",
+            "encoding": "float",
+            "size": 4
+           }
+          },
+          {
+           "name": "ki",
+           "offset": 4,
+           "const": false,
+           "spelling": "float",
+           "declared": "Functions/functions.c:6",
+           "type": {
+            "kind": "base",
+            "name": "float",
+            "encoding": "float",
+            "size": 4
+           }
+          },
+          {
+           "name": "kd",
+           "offset": 8,
+           "const": false,
+           "spelling": "float",
+           "declared": "Functions/functions.c:6",
+           "type": {
+            "kind": "base",
+            "name": "float",
+            "encoding": "float",
+            "size": 4
+           }
+          }
+         ]
+        }
+       },
+       "spelling": "Pid_t *"
+      }
+     ],
+     "result": {
+      "kind": "pointer",
+      "size": 4,
+      "const": false,
+      "target": {
+       "kind": "base",
+       "name": "float",
+       "encoding": "float",
+       "size": 4
+      }
+     },
+     "spelling": "float *"
+    },
+    {
+     "name": "set_pid",
+     "linkage": "set_pid",
+     "address": 134218020,
+     "external": true,
+     "obstacle": null,
+     "declared": "Functions/functions.c:42",
+     "parameters": [
+      {
+       "name": "value",
+       "type": {
+        "kind": "pointer",
+        "size": 4,
+        "const": true,
+        "target": {
+         "kind": "struct",
+         "name": "Pid_t",
+         "size": 12,
+         "declaration": false,
+         "declared": "Functions/functions.c:6",
+         "members": [
+          {
+           "name": "kp",
+           "offset": 0,
+           "const": false,
+           "spelling": "float",
+           "declared": "Functions/functions.c:6",
+           "type": {
+            "kind": "base",
+            "name": "float",
+            "encoding": "float",
+            "size": 4
+           }
+          },
+          {
+           "name": "ki",
+           "offset": 4,
+           "const": false,
+           "spelling": "float",
+           "declared": "Functions/functions.c:6",
+           "type": {
+            "kind": "base",
+            "name": "float",
+            "encoding": "float",
+            "size": 4
+           }
+          },
+          {
+           "name": "kd",
+           "offset": 8,
+           "const": false,
+           "spelling": "float",
+           "declared": "Functions/functions.c:6",
+           "type": {
+            "kind": "base",
+            "name": "float",
+            "encoding": "float",
+            "size": 4
+           }
+          }
+         ]
+        }
+       },
+       "spelling": "const Pid_t *"
+      }
+     ],
+     "result": {
+      "kind": "void"
+     },
+     "spelling": "void"
+    },
+    {
+     "name": "sort",
+     "linkage": "sort",
+     "address": 134217964,
+     "external": true,
+     "obstacle": null,
+     "declared": "Functions/functions.c:36",
+     "parameters": [
+      {
+       "name": "values",
+       "type": {
+        "kind": "pointer",
+        "size": 4,
+        "const": false,
+        "target": {
+         "kind": "base",
+         "name": "long int",
+         "encoding": "signed",
+         "size": 4
+        }
+       },
+       "spelling": "int32_t *"
+      },
+      {
+       "name": "length",
+       "type": {
+        "kind": "base",
+        "name": "long unsigned int",
+        "encoding": "unsigned",
+        "size": 4
+       },
+       "spelling": "uint32_t"
+      }
+     ],
+     "result": {
+      "kind": "void"
+     },
+     "spelling": "void"
+    },
+    {
+     "name": "sum",
+     "linkage": "sum",
+     "address": 134217936,
+     "external": true,
+     "obstacle": null,
+     "declared": "Functions/functions.c:30",
+     "parameters": [
+      {
+       "name": "values",
+       "type": {
+        "kind": "pointer",
+        "size": 4,
+        "const": true,
+        "target": {
+         "kind": "base",
+         "name": "short unsigned int",
+         "encoding": "unsigned",
+         "size": 2
+        }
+       },
+       "spelling": "const uint16_t *"
+      },
+      {
+       "name": "length",
+       "type": {
+        "kind": "base",
+        "name": "long unsigned int",
+        "encoding": "unsigned",
+        "size": 4
+       },
+       "spelling": "uint32_t"
+      }
+     ],
+     "result": {
+      "kind": "base",
+      "name": "long unsigned int",
+      "encoding": "unsigned",
+      "size": 4
+     },
+     "spelling": "uint32_t"
+    },
+    {
+     "name": "make_record",
+     "linkage": "make_record",
+     "address": 134217868,
+     "external": true,
+     "obstacle": null,
+     "declared": "Functions/functions.c:24",
+     "parameters": [
+      {
+       "name": "id",
+       "type": {
+        "kind": "base",
+        "name": "long int",
+        "encoding": "signed",
+        "size": 4
+       },
+       "spelling": "int32_t"
+      },
+      {
+       "name": "value",
+       "type": {
+        "kind": "base",
+        "name": "double",
+        "encoding": "float",
+        "size": 8
+       },
+       "spelling": "double"
+      },
+      {
+       "name": "name",
+       "type": {
+        "kind": "pointer",
+        "size": 4,
+        "const": true,
+        "target": {
+         "kind": "base",
+         "name": "char",
+         "encoding": "unsigned_char",
+         "size": 1
+        }
+       },
+       "spelling": "const char *"
+      }
+     ],
+     "result": {
+      "kind": "struct",
+      "name": "Record_t",
+      "size": 24,
+      "declaration": false,
+      "declared": "Functions/functions.c:7",
+      "members": [
+       {
+        "name": "id",
+        "offset": 0,
+        "const": false,
+        "spelling": "int32_t",
+        "declared": "Functions/functions.c:7",
+        "type": {
+         "kind": "base",
+         "name": "long int",
+         "encoding": "signed",
+         "size": 4
+        }
+       },
+       {
+        "name": "value",
+        "offset": 8,
+        "const": false,
+        "spelling": "double",
+        "declared": "Functions/functions.c:7",
+        "type": {
+         "kind": "base",
+         "name": "double",
+         "encoding": "float",
+         "size": 8
+        }
+       },
+       {
+        "name": "name",
+        "offset": 16,
+        "const": false,
+        "spelling": "char[8]",
+        "declared": "Functions/functions.c:7",
+        "type": {
+         "kind": "array",
+         "dims": [
+          8
+         ],
+         "element": {
+          "kind": "base",
+          "name": "char",
+          "encoding": "unsigned_char",
+          "size": 1
+         }
+        }
+       }
+      ]
+     },
+     "spelling": "Record_t"
+    },
+    {
+     "name": "scale",
+     "linkage": "scale",
+     "address": 134217848,
+     "external": true,
+     "obstacle": null,
+     "declared": "Functions/functions.c:23",
+     "parameters": [
+      {
+       "name": "p",
+       "type": {
+        "kind": "struct",
+        "name": "Pid_t",
+        "size": 12,
+        "declaration": false,
+        "declared": "Functions/functions.c:6",
+        "members": [
+         {
+          "name": "kp",
+          "offset": 0,
+          "const": false,
+          "spelling": "float",
+          "declared": "Functions/functions.c:6",
+          "type": {
+           "kind": "base",
+           "name": "float",
+           "encoding": "float",
+           "size": 4
+          }
+         },
+         {
+          "name": "ki",
+          "offset": 4,
+          "const": false,
+          "spelling": "float",
+          "declared": "Functions/functions.c:6",
+          "type": {
+           "kind": "base",
+           "name": "float",
+           "encoding": "float",
+           "size": 4
+          }
+         },
+         {
+          "name": "kd",
+          "offset": 8,
+          "const": false,
+          "spelling": "float",
+          "declared": "Functions/functions.c:6",
+          "type": {
+           "kind": "base",
+           "name": "float",
+           "encoding": "float",
+           "size": 4
+          }
+         }
+        ]
+       },
+       "spelling": "Pid_t"
+      },
+      {
+       "name": "factor",
+       "type": {
+        "kind": "base",
+        "name": "float",
+        "encoding": "float",
+        "size": 4
+       },
+       "spelling": "float"
+      }
+     ],
+     "result": {
+      "kind": "struct",
+      "name": "Pid_t",
+      "size": 12,
+      "declaration": false,
+      "declared": "Functions/functions.c:6",
+      "members": [
+       {
+        "name": "kp",
+        "offset": 0,
+        "const": false,
+        "spelling": "float",
+        "declared": "Functions/functions.c:6",
+        "type": {
+         "kind": "base",
+         "name": "float",
+         "encoding": "float",
+         "size": 4
+        }
+       },
+       {
+        "name": "ki",
+        "offset": 4,
+        "const": false,
+        "spelling": "float",
+        "declared": "Functions/functions.c:6",
+        "type": {
+         "kind": "base",
+         "name": "float",
+         "encoding": "float",
+         "size": 4
+        }
+       },
+       {
+        "name": "kd",
+        "offset": 8,
+        "const": false,
+        "spelling": "float",
+        "declared": "Functions/functions.c:6",
+        "type": {
+         "kind": "base",
+         "name": "float",
+         "encoding": "float",
+         "size": 4
+        }
+       }
+      ]
+     },
+     "spelling": "Pid_t"
+    },
+    {
+     "name": "mix",
+     "linkage": "mix",
+     "address": 134217776,
+     "external": true,
+     "obstacle": null,
+     "declared": "Functions/functions.c:22",
+     "parameters": [
+      {
+       "name": "a",
+       "type": {
+        "kind": "base",
+        "name": "unsigned char",
+        "encoding": "unsigned_char",
+        "size": 1
+       },
+       "spelling": "uint8_t"
+      },
+      {
+       "name": "b",
+       "type": {
+        "kind": "base",
+        "name": "long long int",
+        "encoding": "signed",
+        "size": 8
+       },
+       "spelling": "int64_t"
+      },
+      {
+       "name": "c",
+       "type": {
+        "kind": "base",
+        "name": "float",
+        "encoding": "float",
+        "size": 4
+       },
+       "spelling": "float"
+      },
+      {
+       "name": "d",
+       "type": {
+        "kind": "base",
+        "name": "double",
+        "encoding": "float",
+        "size": 8
+       },
+       "spelling": "double"
+      },
+      {
+       "name": "e",
+       "type": {
+        "kind": "base",
+        "name": "short unsigned int",
+        "encoding": "unsigned",
+        "size": 2
+       },
+       "spelling": "uint16_t"
+      },
+      {
+       "name": "f",
+       "type": {
+        "kind": "base",
+        "name": "long long int",
+        "encoding": "signed",
+        "size": 8
+       },
+       "spelling": "int64_t"
+      }
+     ],
+     "result": {
+      "kind": "base",
+      "name": "long long int",
+      "encoding": "signed",
+      "size": 8
+     },
+     "spelling": "int64_t"
+    },
+    {
+     "name": "fail",
+     "linkage": "fail",
+     "address": 134217768,
+     "external": true,
+     "obstacle": null,
+     "declared": "Functions/functions.c:21",
+     "parameters": [],
+     "result": {
+      "kind": "enum",
+      "name": "Mode_t",
+      "size": 1,
+      "signed": true,
+      "items": [
+       [
+        "MODE_STOP",
+        0
+       ],
+       [
+        "MODE_RUN",
+        1
+       ],
+       [
+        "MODE_FAULT",
+        -1
+       ]
+      ],
+      "declared": "Functions/functions.c:5"
+     },
+     "spelling": "Mode_t"
+    },
+    {
+     "name": "is_running",
+     "linkage": "is_running",
+     "address": 134217756,
+     "external": true,
+     "obstacle": null,
+     "declared": "Functions/functions.c:20",
+     "parameters": [
+      {
+       "name": "mode",
+       "type": {
+        "kind": "enum",
+        "name": "Mode_t",
+        "size": 1,
+        "signed": true,
+        "items": [
+         [
+          "MODE_STOP",
+          0
+         ],
+         [
+          "MODE_RUN",
+          1
+         ],
+         [
+          "MODE_FAULT",
+          -1
+         ]
+        ],
+        "declared": "Functions/functions.c:5"
+       },
+       "spelling": "Mode_t"
+      }
+     ],
+     "result": {
+      "kind": "base",
+      "name": "_Bool",
+      "encoding": "bool",
+      "size": 1
+     },
+     "spelling": "_Bool"
+    },
+    {
+     "name": "negate",
+     "linkage": "negate",
+     "address": 134217748,
+     "external": true,
+     "obstacle": null,
+     "declared": "Functions/functions.c:19",
+     "parameters": [
+      {
+       "name": "value",
+       "type": {
+        "kind": "base",
+        "name": "signed char",
+        "encoding": "signed_char",
+        "size": 1
+       },
+       "spelling": "int8_t"
+      }
+     ],
+     "result": {
+      "kind": "base",
+      "name": "signed char",
+      "encoding": "signed_char",
+      "size": 1
+     },
+     "spelling": "int8_t"
+    },
+    {
+     "name": "count",
+     "linkage": "count",
+     "address": 134217732,
+     "external": true,
+     "obstacle": null,
+     "declared": "Functions/functions.c:18",
+     "parameters": [],
+     "result": {
+      "kind": "void"
+     },
+     "spelling": "void"
+    },
+    {
+     "name": "add",
+     "linkage": "add",
+     "address": 134217728,
+     "external": true,
+     "obstacle": null,
+     "declared": "Functions/functions.c:17",
+     "parameters": [
+      {
+       "name": "a",
+       "type": {
+        "kind": "base",
+        "name": "long int",
+        "encoding": "signed",
+        "size": 4
+       },
+       "spelling": "int32_t"
+      },
+      {
+       "name": "b",
+       "type": {
+        "kind": "base",
+        "name": "long int",
+        "encoding": "signed",
+        "size": 4
+       },
+       "spelling": "int32_t"
+      }
+     ],
+     "result": {
+      "kind": "base",
+      "name": "long int",
+      "encoding": "signed",
+      "size": 4
+     },
+     "spelling": "int32_t"
+    },
+    {
+     "name": "first_of_two",
+     "linkage": "first_of_two",
+     "address": 134218324,
+     "external": true,
+     "obstacle": null,
+     "declared": "Functions/functions.c:52",
+     "parameters": [
+      {
+       "name": "a",
+       "type": {
+        "kind": "base",
+        "name": "long int",
+        "encoding": "signed",
+        "size": 4
+       },
+       "spelling": "int32_t"
+      }
+     ],
+     "result": {
+      "kind": "base",
+      "name": "long int",
+      "encoding": "signed",
+      "size": 4
+     },
+     "spelling": "int32_t"
+    }
+   ]
+  },
+  {
+   "path": "../runtimes/c/dwarflink_rpc.c",
+   "variables": [],
+   "functions": [],
+   "subprograms": [
+    {
+     "name": "dwarflink_rpc_poll",
+     "linkage": "dwarflink_rpc_poll",
+     "address": 134218496,
+     "external": true,
+     "obstacle": null,
+     "declared": "../runtimes/c/dwarflink_rpc.c:53",
+     "parameters": [
+      {
+       "name": "server",
+       "type": {
+        "kind": "pointer",
+        "size": 4,
+        "const": false,
+        "target": {
+         "kind": "struct",
+         "name": "dwarflink_rpc_server_t",
+         "size": 616,
+         "declaration": false,
+         "declared": "../runtimes/c/dwarflink_rpc.h:65",
+         "members": [
+          {
+           "name": "magic",
+           "offset": 0,
+           "const": false,
+           "spelling": "uint32_t",
+           "declared": "../runtimes/c/dwarflink_rpc.h:66",
+           "type": {
+            "kind": "base",
+            "name": "long unsigned int",
+            "encoding": "unsigned",
+            "size": 4
+           }
+          },
+          {
+           "name": "buffer_size",
+           "offset": 4,
+           "const": false,
+           "spelling": "uint16_t",
+           "declared": "../runtimes/c/dwarflink_rpc.h:67",
+           "type": {
+            "kind": "base",
+            "name": "short unsigned int",
+            "encoding": "unsigned",
+            "size": 2
+           }
+          },
+          {
+           "name": "version",
+           "offset": 6,
+           "const": false,
+           "spelling": "uint8_t",
+           "declared": "../runtimes/c/dwarflink_rpc.h:68",
+           "type": {
+            "kind": "base",
+            "name": "unsigned char",
+            "encoding": "unsigned_char",
+            "size": 1
+           }
+          },
+          {
+           "name": "abi",
+           "offset": 7,
+           "const": false,
+           "spelling": "uint8_t",
+           "declared": "../runtimes/c/dwarflink_rpc.h:69",
+           "type": {
+            "kind": "base",
+            "name": "unsigned char",
+            "encoding": "unsigned_char",
+            "size": 1
+           }
+          },
+          {
+           "name": "request",
+           "offset": 8,
+           "const": false,
+           "spelling": "volatile uint8_t",
+           "declared": "../runtimes/c/dwarflink_rpc.h:70",
+           "type": {
+            "kind": "base",
+            "name": "unsigned char",
+            "encoding": "unsigned_char",
+            "size": 1
+           }
+          },
+          {
+           "name": "response",
+           "offset": 9,
+           "const": false,
+           "spelling": "volatile uint8_t",
+           "declared": "../runtimes/c/dwarflink_rpc.h:71",
+           "type": {
+            "kind": "base",
+            "name": "unsigned char",
+            "encoding": "unsigned_char",
+            "size": 1
+           }
+          },
+          {
+           "name": "status",
+           "offset": 10,
+           "const": false,
+           "spelling": "volatile uint8_t",
+           "declared": "../runtimes/c/dwarflink_rpc.h:72",
+           "type": {
+            "kind": "base",
+            "name": "unsigned char",
+            "encoding": "unsigned_char",
+            "size": 1
+           }
+          },
+          {
+           "name": "reserved",
+           "offset": 11,
+           "const": false,
+           "spelling": "uint8_t",
+           "declared": "../runtimes/c/dwarflink_rpc.h:73",
+           "type": {
+            "kind": "base",
+            "name": "unsigned char",
+            "encoding": "unsigned_char",
+            "size": 1
+           }
+          },
+          {
+           "name": "function",
+           "offset": 12,
+           "const": false,
+           "spelling": "uint32_t",
+           "declared": "../runtimes/c/dwarflink_rpc.h:74",
+           "type": {
+            "kind": "base",
+            "name": "long unsigned int",
+            "encoding": "unsigned",
+            "size": 4
+           }
+          },
+          {
+           "name": "stack_size",
+           "offset": 16,
+           "const": false,
+           "spelling": "uint32_t",
+           "declared": "../runtimes/c/dwarflink_rpc.h:75",
+           "type": {
+            "kind": "base",
+            "name": "long unsigned int",
+            "encoding": "unsigned",
+            "size": 4
+           }
+          },
+          {
+           "name": "reserved2",
+           "offset": 20,
+           "const": false,
+           "spelling": "uint32_t",
+           "declared": "../runtimes/c/dwarflink_rpc.h:76",
+           "type": {
+            "kind": "base",
+            "name": "long unsigned int",
+            "encoding": "unsigned",
+            "size": 4
+           }
+          },
+          {
+           "name": "registers",
+           "offset": 24,
+           "const": false,
+           "spelling": "uint32_t[20]",
+           "declared": "../runtimes/c/dwarflink_rpc.h:77",
+           "type": {
+            "kind": "array",
+            "dims": [
+             20
+            ],
+            "element": {
+             "kind": "base",
+             "name": "long unsigned int",
+             "encoding": "unsigned",
+             "size": 4
+            }
+           }
+          },
+          {
+           "name": "buffer",
+           "offset": 104,
+           "const": false,
+           "spelling": "uint8_t[512]",
+           "declared": "../runtimes/c/dwarflink_rpc.h:78",
+           "type": {
+            "kind": "array",
+            "dims": [
+             512
+            ],
+            "element": {
+             "kind": "base",
+             "name": "unsigned char",
+             "encoding": "unsigned_char",
+             "size": 1
+            }
+           }
+          }
+         ]
+        }
+       },
+       "spelling": "dwarflink_rpc_server_t *"
+      }
+     ],
+     "result": {
+      "kind": "base",
+      "name": "int",
+      "encoding": "signed",
+      "size": 4
+     },
+     "spelling": "int"
+    },
+    {
+     "name": "invoke",
+     "linkage": "invoke",
+     "address": 134218440,
+     "external": false,
+     "obstacle": null,
+     "declared": "../runtimes/c/dwarflink_rpc.c:7",
+     "parameters": [
+      {
+       "name": "registers",
+       "type": {
+        "kind": "pointer",
+        "size": 4,
+        "const": false,
+        "target": {
+         "kind": "base",
+         "name": "long unsigned int",
+         "encoding": "unsigned",
+         "size": 4
+        }
+       },
+       "spelling": "uint32_t *"
+      },
+      {
+       "name": "stack",
+       "type": {
+        "kind": "pointer",
+        "size": 4,
+        "const": true,
+        "target": {
+         "kind": "void"
+        }
+       },
+       "spelling": "const void *"
+      },
+      {
+       "name": "stack_size",
+       "type": {
+        "kind": "base",
+        "name": "long unsigned int",
+        "encoding": "unsigned",
+        "size": 4
+       },
+       "spelling": "uint32_t"
+      },
+      {
+       "name": "function",
+       "type": {
+        "kind": "base",
+        "name": "long unsigned int",
+        "encoding": "unsigned",
+        "size": 4
+       },
+       "spelling": "uint32_t"
+      }
+     ],
+     "result": {
+      "kind": "void"
+     },
+     "spelling": "void"
+    }
+   ]
+  },
+  {
+   "path": "../../../../../../libgcc/config/arm/ieee754-df.S",
+   "variables": [],
+   "functions": [],
+   "subprograms": []
+  },
+  {
+   "path": "../../../../../../libgcc/libgcc2.c",
+   "variables": [],
+   "functions": [],
+   "subprograms": [
+    {
+     "name": "__fixsfdi",
+     "linkage": "__fixsfdi",
+     "address": 134219464,
+     "external": true,
+     "obstacle": null,
+     "declared": "../../../../../../libgcc/libgcc2.c:1487",
+     "parameters": [
+      {
+       "name": "a",
+       "type": {
+        "kind": "base",
+        "name": "float",
+        "encoding": "float",
+        "size": 4
+       },
+       "spelling": "SFtype"
+      }
+     ],
+     "result": {
+      "kind": "base",
+      "name": "long long int",
+      "encoding": "signed",
+      "size": 8
+     },
+     "spelling": "DItype"
+    }
+   ]
+  },
+  {
+   "path": "../../../../../../libgcc/libgcc2.c",
+   "variables": [],
+   "functions": [],
+   "subprograms": [
+    {
+     "name": "__fixdfdi",
+     "linkage": "__fixdfdi",
+     "address": 134219504,
+     "external": true,
+     "obstacle": null,
+     "declared": "../../../../../../libgcc/libgcc2.c:1413",
+     "parameters": [
+      {
+       "name": "a",
+       "type": {
+        "kind": "base",
+        "name": "double",
+        "encoding": "float",
+        "size": 8
+       },
+       "spelling": "DFtype"
+      }
+     ],
+     "result": {
+      "kind": "base",
+      "name": "long long int",
+      "encoding": "signed",
+      "size": 8
+     },
+     "spelling": "DItype"
+    }
+   ]
+  },
+  {
+   "path": "../../../../../../libgcc/libgcc2.c",
+   "variables": [],
+   "functions": [],
+   "subprograms": [
+    {
+     "name": "__fixunssfdi",
+     "linkage": "__fixunssfdi",
+     "address": 134219552,
+     "external": true,
+     "obstacle": null,
+     "declared": "../../../../../../libgcc/libgcc2.c:1423",
+     "parameters": [
+      {
+       "name": "a",
+       "type": {
+        "kind": "base",
+        "name": "float",
+        "encoding": "float",
+        "size": 4
+       },
+       "spelling": "SFtype"
+      }
+     ],
+     "result": {
+      "kind": "base",
+      "name": "long long unsigned int",
+      "encoding": "unsigned",
+      "size": 8
+     },
+     "spelling": "UDItype"
+    }
+   ]
+  },
+  {
+   "path": "../../../../../../libgcc/libgcc2.c",
+   "variables": [],
+   "functions": [],
+   "subprograms": [
+    {
+     "name": "__fixunsdfdi",
+     "linkage": "__fixunsdfdi",
+     "address": 134219616,
+     "external": true,
+     "obstacle": null,
+     "declared": "../../../../../../libgcc/libgcc2.c:1394",
+     "parameters": [
+      {
+       "name": "a",
+       "type": {
+        "kind": "base",
+        "name": "double",
+        "encoding": "float",
+        "size": 8
+       },
+       "spelling": "DFtype"
+      }
+     ],
+     "result": {
+      "kind": "base",
+      "name": "long long unsigned int",
+      "encoding": "unsigned",
+      "size": 8
+     },
+     "spelling": "UDItype"
+    }
+   ]
+  },
+  {
+   "path": "../../../../../../libgcc/config/arm/ieee754-df.S",
+   "variables": [],
+   "functions": [],
+   "subprograms": []
+  },
+  {
+   "path": "../../../../../../libgcc/config/arm/ieee754-df.S",
+   "variables": [],
+   "functions": [],
+   "subprograms": []
+  },
+  {
+   "path": "../../../../../../libgcc/config/arm/ieee754-df.S",
+   "variables": [],
+   "functions": [],
+   "subprograms": []
+  }
+ ],
+ "types": [
+  {
+   "kind": "struct",
+   "name": "dwarflink_rpc_server_t",
+   "size": 616,
+   "declared": "../runtimes/c/dwarflink_rpc.h:65"
+  },
+  {
+   "kind": "struct",
+   "name": "Pid_t",
+   "size": 12,
+   "declared": "Functions/functions.c:6"
+  },
+  {
+   "kind": "struct",
+   "name": "Point_t",
+   "size": 16,
+   "declared": "Functions/functions.c:8"
+  },
+  {
+   "kind": "union",
+   "name": "Word_t",
+   "size": 4,
+   "declared": "Functions/functions.c:10"
+  },
+  {
+   "kind": "struct",
+   "name": "Block_t",
+   "size": 12,
+   "declared": "Functions/functions.c:9"
+  },
+  {
+   "kind": "struct",
+   "name": "Record_t",
+   "size": 24,
+   "declared": "Functions/functions.c:7"
+  },
+  {
+   "kind": "enum",
+   "name": "Mode_t",
+   "size": 1,
+   "declared": "Functions/functions.c:5"
+  }
+ ],
+ "removed": []
+}
