@@ -483,7 +483,7 @@ SymbolInfo info = Firmware.Symbols["main.motor.speed"];
   version check, command line, `target export`.
 - [x] 3.4 C# target: `target.json`, profiles `idiomatic` and `c-names`,
   templates, snapshots.
-- [ ] 3.5 End-to-end test: generate C# for the test firmware, compile it in
+- [x] 3.5 End-to-end test: generate C# for the test firmware, compile it in
   the test, run it against `MemoryImage` initialized from the ELF and check
   initial values (`motor.speed == 1.5f`, `motor.mode == MODE_RUN`, ...).
 - [ ] 3.6 Documentation: getting started, configuration reference, writing a
@@ -625,6 +625,14 @@ firmware (D13). Concept: `docs/rpc.md`.
   section 4: `rootName` and the naming rules `folder`, `view` and `snapshot`.
   The idiomatic profile writes enumerators in Pascal case, as in the sketch of
   section 7. The command line moved to 3.3, where there is something to run.
+- 2026-12-22 – 8.0 – Concept for remote procedure calls (`docs/rpc.md`) and
+  prototype: a generic server in C for Cortex-M and the PC side in Python,
+  tested in an emulator with random signatures (clang and gcc, hard and soft
+  float); virtual C++ functions work with the same server.
+- 2026-12-22 – 8.1 – RPC server in `runtimes/c/` with examples for a main loop
+  and a FreeRTOS task; tested by `tools/prototype/rpc/test_rpc.py`. gcc for
+  bare-metal Arm has no attribute `retain`, so `DWARFLINK_RPC_KEEP` puts a
+  pointer into a section that the server refers to.
 - 2026-12-22 – 3.2 – `Projector` turns the model into the view model
   (`FirmwareView`): names, types, groups, symbols and files. Section 4 now has
   the rules for equal names. Decided the open question about unions: their
@@ -645,11 +653,9 @@ firmware (D13). Concept: `docs/rpc.md`.
   `VariableGroup`, `OpaqueView`, `RawSnapshot`, `SnapshotArray`, and the bit
   position in `SymbolInfo`. A test compiles the code for all test ELFs with both
   profiles, and for all groupings, files and folders, with warnings as errors.
-- 2026-12-22 – 8.0 – Concept for remote procedure calls (`docs/rpc.md`) and
-  prototype: a generic server in C for Cortex-M and the PC side in Python,
-  tested in an emulator with random signatures (clang and gcc, hard and soft
-  float); virtual C++ functions work with the same server.
-- 2026-12-22 – 8.1 – RPC server in `runtimes/c/` with examples for a main loop
-  and a FreeRTOS task; tested by `tools/prototype/rpc/test_rpc.py`. gcc for
-  bare-metal Arm has no attribute `retain`, so `DWARFLINK_RPC_KEEP` puts a
-  pointer into a section that the server refers to.
+- 2026-12-22 – 3.5 – `CSharpTargetTests` runs the generated code against the
+  memory images of the test ELFs: `MotorChecks` follows the sketch of section 7,
+  `EdgeCaseChecks` covers both byte orders, bit fields across byte borders,
+  unnamed unions, recursive types and flexible arrays, `WritableConstChecks`
+  decision D12. The checks are C# files compiled together with the generated
+  code, so they show how it is used.
