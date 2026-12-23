@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Not part of DwarfLink.sln: run.py generates the code in out/generated that this program is compiled with. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="Program.cs;ProcessMemory.cs;TestProcess.cs;ProgramChecks.cs" />
+    <Compile Include="../out/generated/**/*.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../../../runtimes/dotnet/DwarfLink.Runtime/DwarfLink.Runtime.csproj" />
+  </ItemGroup>
+
+</Project>

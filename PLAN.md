@@ -102,7 +102,8 @@ DwarfLink/
 │  ├─ DwarfLink.Runtime.Tests/
 │  └─ DwarfLink.Generator.Tests/ renders every built-in template against the
 │                                test firmware; compiles the generated C#
-│  └─ matlab/                    checks of the MATLAB code, run by Generator.Tests in Octave
+│  ├─ matlab/                    checks of the MATLAB code, run by Generator.Tests in Octave
+│  └─ linux/                     programs for x86 Linux, checked with gdb and in the running process; run by hand
 ├─ testfirmware/                 sources, build.sh, test ELFs, expected/*.json
 ├─ tools/prototype/              Python prototype of the model builder
 ├─ docs/
@@ -566,6 +567,10 @@ firmware (D13). Concept: `docs/rpc.md`.
 
 - 2026-12-21 – Type units in DWARF 5 (`-fdebug-types-section`) are not
   supported by ElfTools.NET, as in pyelftools; DWARF 4 type units are.
+- 2026-12-23 – Problems found by `tests/linux` (`docs/linux-tests.md`), not solved yet: the storage of bit fields in packed
+  structs with `DW_AT_bit_offset` (gcc, DWARF 4 and older) is too small, so access throws; struct entries that only have
+  `DW_AT_signature` (type units, DWARF 4) are not followed, so their variables are left out; with gcc `-flto` all variables
+  are in a unit `<artificial>`, although `DW_AT_abstract_origin` leads to the unit of the source file.
 - 2026-12-21 – License of DwarfLink (MIT if published, otherwise none for
   now); ElfTools.NET has no `LICENSE` file either.
 - 2026-12-21 – JavaScript target as TypeScript? Decide at M7.
@@ -724,3 +729,6 @@ firmware (D13). Concept: `docs/rpc.md`.
   `symbolsType`, which describe other languages, too; the view model got `TypeView.Enumeration` and `FirmwareView.SymbolsName`,
   which does not break templates. New rule: a name that is equal to an escaped keyword (`end_` and `end`) is a collision. The
   checks in `tests/matlab` follow those of C#; `packageChecks` also reads and writes all data of all test ELFs.
+- 2026-12-23 – tests on Linux – Requested by the user: tests without embedded hardware. `tests/linux` compiles a C program for
+  x86 in 20 variants, compares the symbol table with gdb, and reads and writes the variables of the running process with the
+  generated C#. All variants pass; the problems found are in the open questions. Not in CI, because it needs compilers and gdb.

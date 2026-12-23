@@ -36,5 +36,6 @@ building DwarfLink.
 - [Configuration](docs/configuration.md)
 - [Writing a target](docs/writing-a-target.md)
 - Class diagrams: [model](docs/model-classes.md), [.NET runtime](docs/runtime-classes.md)
+- [Tests with programs for Linux](docs/linux-tests.md)
 - [CI setup](docs/ci-setup.md)
 - [Plan and design decisions](PLAN.md)

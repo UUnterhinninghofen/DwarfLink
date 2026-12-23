@@ -1,0 +1,155 @@
+// Template: run.py writes one copy per variant and replaces VARIANT with its name.
+using System;
+using DwarfLink.Runtime;
+using Generated.VARIANT;
+
+namespace LiveCheck.VARIANT;
+
+/// <summary>Uses the generated code as a program on the PC does; the values are those of <c>program/*.c</c>.</summary>
+internal sealed class VariantChecks : ProgramChecks
+{
+    /// <inheritdoc />
+    internal override SymbolCollection Symbols => Firmware.Symbols;
+
+    /// <inheritdoc />
+    protected override void CheckInitialValues(IMemoryAccess memory)
+    {
+        Firmware mcu = new Firmware(memory);
+        Equal(1.5f, mcu.Device.Speed);
+        Equal((short)7, mcu.Device.PolePairs);
+        Equal(Mode.ModeRun, mcu.Device.Mode);
+        Equal(0.25f, mcu.Device.Pid.Ki);
+        Equal(1e100, mcu.Device.Pid.Limit);
+        Equal(1u, mcu.Device.Flags.Enable);
+        Equal(33u, mcu.Device.Flags.Prescaler);
+        Equal(-5, mcu.Device.Flags.Trim);
+        Equal(0xBEEFu, mcu.Device.Flags.Count);
+        Equal(0x123456789AUL, mcu.Device.Flags.Wide);
+        Equal(1.0f, mcu.Device.Raw.Real);
+        Equal((byte)0x3F, mcu.Device.Raw.Bytes[3]);
+        Equal("1,2,3,4,5,6,7,65535", string.Join(',', mcu.Device.Samples.ReadAll()));
+        Equal((sbyte)-128, mcu.Device.Matrix[1][2]);
+        Equal((ushort)0x1234, mcu.Device.CodeHigh);
+        Equal(0.5f, mcu.Device.ActivePid.Dereference().Kp);
+        Equal(mcu.Device.Pid.Address, mcu.Device.ActivePid.TargetAddress);
+        Equal(true, mcu.Device.Callback.TargetAddress != 0);
+        Equal("x86", mcu.Device.Name.ReadCString());
+        Equal("second", mcu.Devices[1].Name.ReadCString());
+        Equal(Mode.ModeFault, mcu.Devices[1].Read().Mode);
+        Equal(0u, mcu.Tick);
+        Equal(true, mcu.Ready);
+        Equal((sbyte)'A', mcu.Letter);
+        Equal((sbyte)-100, mcu.SignedChar);
+        Equal((byte)200, mcu.UnsignedChar);
+        Equal((short)-30000, mcu.ShortValue);
+        Equal((ushort)60000, mcu.UnsignedShort);
+        Equal(-2000000000, mcu.IntValue);
+        Equal(4000000000u, mcu.UnsignedInt);
+
+        // "long" has 32 or 64 bits, so the property is an int or a long.
+        Equal(-2000000000L, (long)mcu.LongValue);
+        Equal(4000000000UL, (ulong)mcu.UnsignedLong);
+        Equal(long.MinValue, mcu.LongLong);
+        Equal(ulong.MaxValue, mcu.UnsignedLongLong);
+        Equal(3.25f, mcu.FloatValue);
+        Equal(-1.0 / 3.0, mcu.DoubleValue);
+        Equal("10,20,30,40", string.Join(',', mcu.Table.ReadAll()));
+        Equal(7.5f, mcu.Grid[1][2]);
+        Equal(-1.0f, mcu.Grid[2][3]);
+        Equal((byte)1, mcu.Packet.Id);
+        Equal(0xCAFEBABEu, mcu.Packet.Value);
+        Equal("5,1025,2", $"{mcu.Packet.Low},{mcu.Packet.Middle},{mcu.Packet.High}");
+        Equal(1, mcu.List.Dereference().Value);
+        Equal(2, mcu.ListPointer.Dereference().Dereference().Next.Dereference().Value);
+        Equal(0UL, mcu.SecondNode.Next.TargetAddress);
+        Equal("text in .rodata", mcu.Text.ReadCString(64));
+        Equal(11, mcu.AtomicValue);
+        Equal(1000, mcu.Main.Counter);
+        Equal(100u, mcu.Main.NextCallFunction.Calls);
+        Equal(2.5, mcu.Sensors.Local.Average);
+        Equal(-7L, mcu.Sensors.Local.Read().Sum);
+        Equal(2000, mcu.Sensors.Counter);
+        Equal(Big.BigHigh, mcu.Big);
+
+        // The two static locals of one name are in nested blocks.
+        Equal(51, mcu.Sensors.SensorsStepFunction.State + mcu.Sensors.SensorsStepFunction.State2);
+    }
+
+    /// <inheritdoc />
+    protected override void CheckStep(IMemoryAccess memory)
+    {
+        Firmware mcu = new Firmware(memory);
+        Equal(11u, mcu.Tick);
+        Equal(1001, mcu.Main.Counter);
+        Equal(3.0f, mcu.Device.Speed);
+        Equal(0xBEF0u, mcu.Device.Flags.Count);
+        Equal(33u, mcu.Device.Flags.Prescaler);
+        Equal((ushort)0, mcu.Device.Samples[7]);
+        Equal(101u, mcu.Main.NextCallFunction.Calls);
+        Equal(1999, mcu.Sensors.Counter);
+        Equal(-8L, mcu.Sensors.Local.Sum);
+        Equal(Mode.ModeRun, mcu.LastMode);
+        Equal(53, mcu.Sensors.SensorsStepFunction.State + mcu.Sensors.SensorsStepFunction.State2);
+    }
+
+    /// <inheritdoc />
+    protected override void Write(IMemoryAccess memory)
+    {
+        Firmware mcu = new Firmware(memory);
+        mcu.Device.Speed = 12.5f;
+        mcu.Device.Mode = Mode.ModeFault;
+        PidValue pid = mcu.Device.Pid.Read();
+        pid.Limit = -2.5;
+        mcu.Device.Pid.Write(pid);
+        mcu.Device.Flags.Prescaler = 63;
+        mcu.Device.Flags.Trim = -16;
+        mcu.Device.Flags.Count = 0xBEEF;
+        mcu.Device.Flags.Wide = 0xFEDCBA9876;
+        mcu.Device.Raw.Real = -1.0f;
+        mcu.Device.Samples[3] = 1234;
+        mcu.Device.Matrix[1][2] = 99;
+        mcu.Device.Code = 0x12345678;
+        mcu.Device.CodeHigh = 0xABCD;
+        DeviceValue second = mcu.Devices[1].Read();
+        second.Speed = 8.0f;
+        mcu.Devices[1].Write(second);
+        mcu.Ready = false;
+        mcu.Letter = (sbyte)'z';
+        mcu.SignedChar = -128;
+        mcu.UnsignedChar = 255;
+        mcu.ShortValue = -1;
+        mcu.UnsignedShort = 1;
+        mcu.IntValue = 123456789;
+        mcu.UnsignedInt = 1;
+        mcu.LongValue = -5;
+        mcu.UnsignedLong = 6;
+        mcu.LongLong = 1L << 40;
+        mcu.UnsignedLongLong = 1UL << 63;
+        mcu.FloatValue = -0.5f;
+        mcu.DoubleValue = 1e-300;
+        mcu.Grid[1][2] = 2.0f;
+        mcu.Packet.Value = 0x01020304;
+        mcu.Packet.Middle = 2046;
+        mcu.List.Dereference().Next.TargetAddress = mcu.FirstNode.Address;
+        mcu.SecondNode.Value = 77;
+        mcu.AtomicValue = 12;
+        mcu.Main.Counter = -1;
+        mcu.Sensors.Counter = -2;
+        LocalValue local = new LocalValue { Average = 0.125, Sum = 9 };
+        mcu.Sensors.Local.Write(local);
+        mcu.Big = Big.BigLow;
+
+        // Constant data has no setter, and its views refuse to write.
+        bool isRefused = false;
+        try
+        {
+            mcu.Table[0] = 0;
+        }
+        catch (NotSupportedException)
+        {
+            isRefused = true;
+        }
+
+        Equal(true, isRefused);
+    }
+}
