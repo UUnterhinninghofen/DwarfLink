@@ -481,3 +481,6 @@ $RECYCLE.BIN/
 # Vim temporary swap files
 *.swp
 
+
+# Output of tests/linux/run.py
+tests/linux/out/
