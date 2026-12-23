@@ -10,6 +10,7 @@ python3 tests/linux/run.py
 ```
 
 The packages are those of Ubuntu 24.04. `run.py --list` prints the variants, and `run.py Gcc64Dwarf5O0` runs a single one.
+Variants whose compiler is not installed are skipped.
 The programs and the generated code stay in `tests/linux/out`.
 
 For each variant (gcc and clang, 32 and 64 bits, DWARF 2 to 5, with and without optimization) the script

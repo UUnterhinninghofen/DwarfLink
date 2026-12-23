@@ -138,6 +138,14 @@ def main():
         print('\n'.join(f'{name}: {" ".join(command)}' for name, command in variants().items()))
         return 0 if args.list else 2
 
+    missing = {command[0] for command in selected.values() if not shutil.which(command[0])}
+    skipped = [name for name, command in selected.items() if command[0] in missing]
+    if skipped:
+        print(f'skipped, because {" and ".join(sorted(missing))} is not installed: {", ".join(skipped)}')
+        selected = {name: command for name, command in selected.items() if name not in skipped}
+    if not selected:
+        return 2
+
     shutil.rmtree(OUT, ignore_errors=True)
     OUT.mkdir()
     run('dotnet', 'build', ROOT / 'src/DwarfLink.Cli', '-c', 'Release')
