@@ -6,6 +6,7 @@ to use it is described in [docs/matlab.md](../../docs/matlab.md).
 | Class | Purpose |
 |---|---|
 | `MemoryAccess`, `FunctionAccess` | the transport: base class, and one that calls two functions |
+| `GdbServerAccess` | the memory of a running Linux program, through gdbserver |
 | `MemoryImage` | memory on the PC, with the initial values of an ELF file |
 | `TargetMemory` | reads and writes values with the byte order of the target |
 | `StructView`, `ValueArrayView`, `ViewArrayView`, `PointerView`, `ValuePointerView`, `ViewPointerView`, `OpaqueView` | data in the target |
@@ -30,3 +31,4 @@ motorChecks('testfirmware/fw_cm4_dwarf5.elf')
 ```
 
 Both functions return without output if everything works. `edgeCaseChecks` needs the code for `edge_x64_dwarf5.elf`.
+`gdbServerChecks` needs the code for `fw_x64_dwarf3.elf`, which `gdbserver :3333` runs in Linux.
