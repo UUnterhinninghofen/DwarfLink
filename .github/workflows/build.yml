@@ -63,13 +63,15 @@ jobs:
           python -m pip install --disable-pip-version-check unicorn==2.1.4 pyelftools==0.33
           python -c "import sys; print('DWARFLINK_EMULATOR_PYTHON=' + sys.executable)" >> "$GITHUB_ENV"
 
-      # Runs the generated MATLAB code. One operating system is enough, because the code is the same.
-      - name: Install Octave
+      # Runs the generated MATLAB code, also with a running program. One operating system is enough, because the code is
+      # the same.
+      - name: Install Octave and gdbserver
         if: runner.os == 'Linux'
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y -qq --no-install-recommends octave
+          sudo apt-get install -y -qq --no-install-recommends octave octave-instrument-control gdbserver
           echo "DWARFLINK_OCTAVE=$(which octave-cli)" >> "$GITHUB_ENV"
+          echo "DWARFLINK_GDBSERVER=$(which gdbserver)" >> "$GITHUB_ENV"
 
       - name: Build
         run: dotnet build DwarfLink.sln --configuration Release

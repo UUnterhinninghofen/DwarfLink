@@ -78,6 +78,39 @@ Some things to know:
 - `files` and `folders` cannot be changed: MATLAB finds a class by its folder and file.
 - 128 bit integers, `long double` and complex numbers can only be accessed as bytes.
 
+## Access a running Linux program (WSL)
+
+A Linux program can take the place of the firmware, for example in WSL while MATLAB runs in Windows. `gdbserver`
+gives access to its memory. This part needs MATLAB R2020b or later.
+
+1. In WSL, install gdbserver, build the program with debug information and at fixed addresses, and start it:
+
+   ```sh
+   sudo apt install gdbserver
+   gcc -g -no-pie main.c -o firmware
+   gdbserver :3333 ./firmware
+   ```
+
+   For a program that already runs: `sudo gdbserver --attach :3333 <process id>`.
+2. Generate the MATLAB code from exactly this file `firmware`, as described above. Repeat this after every build.
+3. In MATLAB:
+
+   ```text
+   clear fw link                                        % closes the connection of an earlier run
+   link = dwarflink.GdbServerAccess('127.0.0.1', 3333);
+   fw = mcu.Firmware(link);
+   fw.Tick                                              % the program runs; read again for the next value
+   ```
+
+- The program waits at its start until MATLAB connects. After that it keeps running, also during accesses and after
+  the connection is closed.
+- gdbserver serves one connection at a time: a second one fails with `dwarflink:gdb:noAnswer`.
+- Every transfer is a request over the network. Use `read()` and `(:)` for structs and arrays.
+- If MATLAB cannot connect to `127.0.0.1`, use the address that `hostname -I` prints in WSL.
+- gdbserver has no access control and also listens for other computers, whatever address it is given. Use it only in
+  a network that you trust.
+- Functions of the program cannot be called: calls support only Cortex-M.
+
 ## Transport
 
 The runtime needs two functions that transfer bytes. For an existing proxy, pass function handles:

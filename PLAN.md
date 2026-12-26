@@ -531,6 +531,8 @@ SymbolInfo info = Firmware.Symbols["main.motor.speed"];
 - [ ] 4.3 Run the checks in MATLAB itself (`runtimes/matlab/README.md`); so far only in Octave (8.4, 9.4, 10.3 and 11).
 - [ ] 4.4 Optional: `legacy-proxy` profile emitting the prototype's `get_<type>`/`set_<type>` form. Needs the prototype,
   which is not in the repository.
+- [x] 4.5 Transport `GdbServerAccess`: the memory of a running Linux program through gdbserver (MATLAB in Windows, program in WSL).
+- [ ] 4.6 Run `gdbServerChecks` in MATLAB in Windows with a program in WSL; so far only in Octave in Linux.
 
 ### M5 – Python target, M6 – VB.NET target, M7 – JavaScript target
 - Defined when the previous milestone is complete.
@@ -555,7 +557,7 @@ firmware (D13). Concept: `docs/rpc.md`.
   calls of member functions, also virtual ones (`docs/rpc.md`). Defined after M8.
 
 ### Later
-- Transports: GDB Remote Serial Protocol (OpenOCD, ST-LINK GDB server,
+- Transports: GDB Remote Serial Protocol for .NET, and for debug probes (OpenOCD, ST-LINK GDB server,
   J-Link GDB server, pyOCD), own protocol over UART/USB with a C counterpart,
   which carries memory accesses and thereby calls, too.
 - Custom grouping rules; YAML configuration; access-width hint.
@@ -724,3 +726,8 @@ firmware (D13). Concept: `docs/rpc.md`.
   `symbolsType`, which describe other languages, too; the view model got `TypeView.Enumeration` and `FirmwareView.SymbolsName`,
   which does not break templates. New rule: a name that is equal to an escaped keyword (`end_` and `end`) is a collision. The
   checks in `tests/matlab` follow those of C#; `packageChecks` also reads and writes all data of all test ELFs.
+- 2026-12-26 – 4.5 – Requested by the user: MATLAB in Windows accesses a program in WSL. `dwarflink.GdbServerAccess` speaks the GDB
+  remote protocol over `tcpclient`, which is part of MATLAB; the program needs no change except `-no-pie`, which is checked.
+  gdbserver only accesses memory of a running program in non-stop mode; after `QNonStop` the reported stop has to be acknowledged
+  (`vStopped`) before `vCont;c` has an effect. OpenOCD has no non-stop mode, so debug probes need a different start of the
+  connection. `gdbServerChecks` runs `fw_x64_dwarf3.elf`, which is a Linux program, in CI.

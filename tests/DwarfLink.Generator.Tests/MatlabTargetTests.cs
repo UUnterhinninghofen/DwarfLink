@@ -18,6 +18,9 @@ public sealed class MatlabTargetTests
     /// <summary>The environment variable with the path of <c>octave-cli</c>.</summary>
     private const string OctaveVariable = "DWARFLINK_OCTAVE";
 
+    /// <summary>The environment variable with the path of <c>gdbserver</c>.</summary>
+    private const string GdbServerVariable = "DWARFLINK_GDBSERVER";
+
     private static readonly TimeSpan timeout = TimeSpan.FromMinutes(5);
 
     /// <summary>Every file contains one class or function with the name of the file.</summary>
@@ -114,6 +117,36 @@ public sealed class MatlabTargetTests
             $"access = EmulatedFirmware({Quote(python ?? string.Empty)}, {Quote(script)}, {Quote(elf)}, '{cpu}'); functionChecks(access, {add}); access.stop();");
     }
 
+    /// <summary>The generated code accesses a running Linux program through gdbserver.</summary>
+    [Fact]
+    public void AccessesRunningProgram()
+    {
+        string? server = Environment.GetEnvironmentVariable(GdbServerVariable);
+        Assert.SkipWhen(string.IsNullOrEmpty(server) || OperatingSystem.IsWindows(), $"The environment variable {GdbServerVariable} is not set.");
+        using TemporaryFolder folder = new TemporaryFolder();
+        Generate(folder, "fw_x64_dwarf3");
+        string program = Path.Combine(folder.Path, "firmware");
+        File.Copy(GeneratedProject.GetElfPath("fw_x64_dwarf3"), program);
+        if (!OperatingSystem.IsWindows())
+        {
+            File.SetUnixFileMode(program, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
+        }
+
+        // Port 0: gdbserver takes a free one and prints it.
+        ProcessStartInfo start = new ProcessStartInfo(server ?? string.Empty, [":0", program]) { RedirectStandardError = true };
+        using Process process = Process.Start(start) ?? throw new InvalidOperationException("gdbserver does not start.");
+        try
+        {
+            string processId = ReadNumber(process.StandardError, @"pid = (\d+)");
+            string port = ReadNumber(process.StandardError, @"Listening on port (\d+)");
+            RunOctave([folder.Path], $"pkg load instrument-control; gdbServerChecks({port}, {processId});");
+        }
+        finally
+        {
+            process.Kill(entireProcessTree: true);
+        }
+    }
+
     /// <summary>The MATLAB examples of the documentation run.</summary>
     [Fact]
     public void DocumentationExample()
@@ -124,6 +157,20 @@ public sealed class MatlabTargetTests
         using TemporaryFolder folder = new TemporaryFolder();
         Generate(folder, "fw_cm4_dwarf5");
         RunOctave([folder.Path], example.Replace("'firmware.elf'", Quote(GeneratedProject.GetElfPath("fw_cm4_dwarf5")), StringComparison.Ordinal));
+    }
+
+    private static string ReadNumber(StreamReader reader, string pattern)
+    {
+        while (reader.ReadLine() is string line)
+        {
+            Match match = Regex.Match(line, pattern);
+            if (match.Success)
+            {
+                return match.Groups[1].Value;
+            }
+        }
+
+        throw new InvalidOperationException($"gdbserver does not print '{pattern}'.");
     }
 
     private static IEnumerable<string> GetFirmware()
